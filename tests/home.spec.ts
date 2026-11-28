@@ -37,10 +37,9 @@ test("hero shows who, what, proof from the API, and both CTAs", async ({
     "Farhan Zulkarnain Harahap",
   );
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  // Fase K2: role and place are paired technical labels (Kinetic hero).
-  const hero = page.locator("#hero-title").locator("xpath=ancestor::section[1]");
-  await expect(hero.getByText(/Full-stack engineer\s*Creative developer/)).toBeVisible();
-  await expect(hero.getByText(/Based in\s*Medan, Indonesia/)).toBeVisible();
+  await expect(
+    page.getByText("Full-stack engineer · Medan, Indonesia"),
+  ).toBeVisible();
   await expect(
     page.getByText("Open to full-time roles and freelance projects"),
   ).toBeVisible();
@@ -51,8 +50,7 @@ test("hero shows who, what, proof from the API, and both CTAs", async ({
   await expect(page.locator(".legacy-root")).toHaveCount(0);
   await expect(page.locator("[data-fzh-asset]")).toHaveCount(0);
   await expect(page.locator("canvas")).toHaveCount(0);
-  // Fase K2: the CTA reads "Explore projects" (master prompt wording).
-  await page.getByRole("link", { name: "Explore projects" }).click();
+  await page.getByRole("link", { name: "View projects" }).click();
   await expect(page).toHaveURL(/\/projects$/);
   await page.goto("/");
   await page

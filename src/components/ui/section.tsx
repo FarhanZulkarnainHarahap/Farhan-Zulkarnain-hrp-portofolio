@@ -2,41 +2,19 @@ import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { Container } from "./container";
 
-/**
- * Technical label: mono, uppercase, led by a short rule. Optional `index` ("01") prints as a
- * coordinate before the text. Used above headings and as interface metadata.
- */
+/** Mono uppercase label above headings. */
 export function Eyebrow({
   className,
-  index,
-  children,
   ...props
-}: ComponentPropsWithoutRef<"p"> & { index?: string }) {
+}: ComponentPropsWithoutRef<"p">) {
   return (
     <p
-      className={cn(
-        "flex items-center gap-3 font-meta text-label text-muted uppercase",
-        className,
-      )}
+      className={cn("font-meta text-label text-muted uppercase", className)}
       {...props}
-    >
-      <span
-        aria-hidden="true"
-        className="h-(--border-hairline) w-(--label-rule-width) shrink-0 bg-current opacity-60"
-      />
-      {index && (
-        <span className="text-ink tabular-nums">{index}</span>
-      )}
-      <span>{children}</span>
-    </p>
+    />
   );
 }
 
-/**
- * Editorial section header on the 12-column grid: the label sits in its own narrow column, the
- * heading and description take the wide one (asymmetric on purpose), an optional action aligns
- * to the baseline on the right. Stacks on small screens.
- */
 export function SectionHeader({
   eyebrow,
   title,
@@ -58,34 +36,26 @@ export function SectionHeader({
     <div
       data-reveal
       className={cn(
-        "grid gap-6 border-t border-hairline pt-6 lg:grid-cols-12 lg:gap-x-(--spacing-grid-gap)",
+        "flex flex-col gap-6 md:flex-row md:items-end md:justify-between",
         className,
       )}
     >
-      {eyebrow ? (
-        <Eyebrow className="lg:col-span-3">{eyebrow}</Eyebrow>
-      ) : (
-        <span aria-hidden="true" className="hidden lg:col-span-3 lg:block" />
-      )}
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between lg:col-span-9">
-        <div className="flex max-w-[52rem] flex-col gap-4">
-          <Heading
-            id={id}
-            className={cn(
-              "font-heading text-ink text-balance",
-              Heading === "h1" ? "text-display-lg" : "text-headline",
-            )}
-          >
-            {title}
-          </Heading>
-          {description && (
-            <p className="max-w-reading text-copy-lg text-body text-pretty">
-              {description}
-            </p>
+      <div className="flex max-w-reading flex-col gap-3">
+        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+        <Heading
+          id={id}
+          className={cn(
+            "font-heading text-ink text-balance",
+            Heading === "h1" ? "text-display-lg" : "text-headline",
           )}
-        </div>
-        {action && <div className="shrink-0">{action}</div>}
+        >
+          {title}
+        </Heading>
+        {description && (
+          <p className="text-copy-lg text-body text-pretty">{description}</p>
+        )}
       </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
@@ -117,9 +87,8 @@ export function Section({
     <section
       id={id}
       aria-labelledby={title ? headingId : undefined}
-      // Anchor offset below the sticky header comes from html's scroll-padding-top (globals.css);
-      // a scroll-margin here too would double it (Fase K3 fix).
       className={cn(
+        "scroll-mt-(--nav-height)",
         spacing === "compact" ? "py-section-sm" : "py-section",
         className,
       )}
