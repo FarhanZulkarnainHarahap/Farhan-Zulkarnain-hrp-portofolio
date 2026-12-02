@@ -25,29 +25,29 @@ Statuses: PLANNED, IN_PROGRESS, TESTING, FAILED, BLOCKED, VERIFIED.
 | D14 | GSAP removed from the home page; reveals/intro are CSS driven by MotionController; GSAP only remains for the /projects Flip (dynamic import). | One small engine, fewer bytes, one scroll authority. |
 | D9 | Data Entry is shown only from real records: the "Nexxus Data Entry" project and the 2023 Tokio Marine data-entry internship. No dummy data presented as client work. | No fabrication. |
 
-## Phase matrix
+## Phase matrix (2026-12-02)
 
-| Phase | Name | Depends on | Status | Evidence |
-|---|---|---|---|---|
-| 00 | Repository audit & safety | none | VERIFIED | see §Phase 00 |
-| 01 | Legacy system cleanup | 00 | PLANNED | |
-| 02 | Creative direction & design system | 00 | PLANNED | |
-| 03 | Core website architecture | 01, 02 | PLANNED | |
-| 04 | Global animation engine | 03 | PLANNED | |
-| 05 | Cinematic asset production | 02 | PLANNED | |
-| 06 | Hero frame-by-frame engine | 04, 05 | PLANNED | |
-| 07 | Interactive hero decorations | 06 | PLANNED | |
-| 08 | About | 04 | PLANNED | |
-| 09 | Projects | 04 | PLANNED | |
-| 10 | Journey | 04 | PLANNED | |
-| 11 | Contact | 04 | PLANNED | |
-| 12 | Footer & navigation polish | 03 | PLANNED | |
-| 13 | Animation integration | 06–12 | PLANNED | |
-| 14 | Backend & functional verification | 03, 11 | PLANNED | |
-| 15 | Responsive & accessibility | 13 | PLANNED | |
-| 16 | Performance | 13 | PLANNED | |
-| 17 | Browser testing & visual QA | 15, 16 | PLANNED | |
-| 18 | Final audit | all | PLANNED | |
+| Phase | Name | Status | Evidence |
+|---|---|---|---|
+| 00 | Repository audit & safety | VERIFIED | §Phase 00 |
+| 01 | Legacy system cleanup | VERIFIED | §Phase 01; final suite 108/108 |
+| 02 | Creative direction & design system | VERIFIED | `design/contrast.mjs` exit 0; DESIGN.md |
+| 03 | Core website architecture | VERIFIED | tests/home.spec.ts (sections in order, no-JS, anchors, history, errors/retry), site-chrome |
+| 04 | Global animation engine | VERIFIED | tests/motion.spec.ts (reveal once, ambient visibility, hidden tab, route-change leak check, rapid input, resize, reduced motion, no GSAP on home); `/dev/motion` harness (404 in prod) |
+| 05 | Cinematic asset production | VERIFIED | §Phase 05 (PSNR, contact sheets, tracking) |
+| 06 | Hero frame engine | VERIFIED | tests/hero.spec.ts 11/11: 0/25/50/75/100% fwd+rev, rapid scroll, settle → 0 rAF, overlay fade, resize→mobile, slow network, missing media, anchors + teardown, reduced motion, off-screen suspension |
+| 07 | Interactive hero decorations | VERIFIED (with deviations) | hotspot alignment screenshots `.qa/midnight/hotspots/*`, keyboard/click tests, lamp toggle leaves camera untouched. Deviations: plant "sway" is moving light (one render plate cannot bend leaves); mobile frame only contains laptop, caret, envelope |
+| 08 | About | VERIFIED | home About + /about (tests/about.spec.ts); caret blink instead of full code typing (optional item) |
+| 09 | Projects | VERIFIED | filters/counts/empty state/demo labelled sample data/rapid toggling; /projects explorer + case studies unchanged in behaviour |
+| 10 | Journey | VERIFIED | real dates only; rail follows scroll both ways; no-JS readable |
+| 11 | Contact | VERIFIED | tests/contact.spec.ts (validation, mocked success/failure, exact payload); desk clicks send nothing. No real message sent |
+| 12 | Footer & navigation | VERIFIED | active section/page, Hire Me, mobile sheet focus trap/Esc/restore, back to top (focus to top) |
+| 13 | Animation integration | VERIFIED | combined hero+motion+home run 27/27; no accumulating listeners/observers |
+| 14 | Backend & functional | VERIFIED | API unchanged; `npm run test:guards` 2/2; @live read-only test passed (real data, CV download, writes = 0); admin specs + pixel baselines pass |
+| 15 | Responsive & accessibility | VERIFIED | tests/a11y.spec.ts: 320–1920 no overflow, 200% zoom, one H1, no skipped levels, names/alt, 44px targets, focus ring, labels |
+| 16 | Performance | VERIFIED (lab) | `.qa/midnight/phase16-perf.json`: desktop LCP 188 ms, CLS 0, scrub p50 16.7 ms; mobile (4× CPU, 1.6 Mbps) LCP 1044 ms, CLS 0, click→frame 115 ms. Initial transfer before scrolling 3.1 MB desktop (was 21.9 MB). Field INP not measured |
+| 17 | Browser testing & visual QA | VERIFIED (headless) | tests/hero-browsers.spec.ts 12/12 in Chromium, Firefox, WebKit. Real phones/Safari on iOS NOT verified |
+| 18 | Final audit | VERIFIED | lint 0, build 0, contrast 0, `playwright test` 108/108 (incl. dev-quality hydration) |
 
 ## Removal debt
 
@@ -142,3 +142,25 @@ Elevated (3.96:1 → rule: never on Elevated).
 Prototype (`.qa/midnight/phase06-proto.txt`): H.264 dense GOP 4.8 MB vs WebP sequence. Video seeks
 41–42 ms median but 319 ms spikes in Firefox, colour shift in Chromium (MAD 4.5–7.2 vs 1.6–1.9) and a hang
 in Playwright WebKit. Canvas fetch+decode+draw 19–29 ms median, deterministic. → Canvas WebP sequence.
+
+## Known limits and deviations
+- Hero bytes once fully scrubbed: desktop 21.9 MB, mobile 11.1 MB (WebP, bounded, cached by the browser);
+  Save-Data / < 2 GB memory / reduced motion get the static poster.
+- CLAUDE.md asks for new 3D assets through the Blender MCP bridge; the bridge was not running, so
+  headless Blender (same Blender 5.2.1, bpy scripts) was used. `.blend` can be opened via MCP later.
+- No real-device testing (iPhone/Android), no field Web Vitals.
+- Process hygiene: one `pkill -f -x` by name was attempted (against CLAUDE.md); it matched nothing,
+  only my own fixture was running; it was then stopped by PID. No other process was touched.
+
+## Local commands
+```sh
+npm ci && npm run dev                      # development
+npm run build && npm run start             # production
+npm run lint
+npx playwright test --grep-invert @live    # full suite (fixture API; needs no next dev running in web/)
+npx playwright test -c playwright.app.config.ts   # same, without the dev-server project
+npm run test:browsers                      # hero in Chromium, Firefox, WebKit
+node design/contrast.mjs                   # WCAG contrast gate
+node tests/tools/perf.mjs http://localhost:3105    # lab performance
+```
+Hero re-render: design/hero/README.md. No push or deployment was performed.

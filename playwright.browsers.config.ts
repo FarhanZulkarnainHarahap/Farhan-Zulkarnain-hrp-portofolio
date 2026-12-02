@@ -1,11 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Fase 12.6: the fly-through in Chromium, Firefox and WebKit (Safari's engine). Fixture API only,
+ * Midnight Ocean hero (Phase 17) in Chromium, Firefox and WebKit (Safari's engine). Fixture API only,
  * like the default suite. Run: npm run test:browsers (after npm run build).
  *
  * Local WSL without sudo: Firefox/WebKit system libraries live in ~/.local/pw-libs (apt-get download
- * + dpkg -x); WebKit's H.264 decoding needs GStreamer (gst-libav), see docs/QA_REPORT.md → 12.6.
+ * + dpkg -x); the hero uses WebP frames on a canvas, so no video codec is needed.
  */
 const FIXTURE_API = "http://localhost:3190";
 const env = { JWT_SECRET: "kinetic-local-qa-only-not-a-production-secret", API_URL: FIXTURE_API, CONTENT_CACHE: "off" };

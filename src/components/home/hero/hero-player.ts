@@ -9,7 +9,9 @@
  * Memory: encoded WebP blobs are kept (bounded by the sequence, ±25 MB desktop); decoded
  * ImageBitmaps live in a small LRU (DECODED_MAX). Never all frames decoded at once.
  * Loading: frame 1 first, then a coarse-to-fine sweep (every 32nd, 16th, … 1st) at low
- * concurrency, with frames near the current position promoted. Suspended (decoded cache released,
+ * concurrency, with frames near the current position promoted. Until the visitor scrolls into the
+ * hero only the coarse layer (every COARSE-th frame, ±1/8 of the bytes) is fetched; the rest is
+ * fetched once the hero is actually being scrubbed. Suspended (decoded cache released,
  * no scheduler subscription) while the hero is off screen or the tab is hidden.
  * Failure: if the manifest or the first frame fails, the poster stays and html.hero-scrub is
  * removed (static hero). Content never depends on the canvas.
@@ -24,6 +26,7 @@ export type FrameListener = (state: { variant: Variant; frame: number; frames: n
 
 const DECODED_MAX = 10;
 const CONCURRENCY = 4;
+const COARSE = 8;
 const SETTLE_RATE = 14; // 1/s
 const MOBILE_QUERY = "(max-aspect-ratio: 4/5)";
 
@@ -58,6 +61,7 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
   let visible = true;
   let destroyed = false;
   let generation = 0;
+  let unlocked = false; // full sequence allowed (set on the first real scroll into the track)
 
   const url = (i: number) => `${base}/${seq!.path.replace("{0000}", String(i + 1).padStart(seq!.pad, "0"))}`;
   const setState = (state: string) => (section.dataset.heroState = state);
@@ -84,7 +88,9 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
 
   function pump() {
     while (active < CONCURRENCY && queue.length && !destroyed) {
-      const i = queue.shift()!;
+      const next = unlocked ? 0 : queue.findIndex((j) => j % COARSE === 0);
+      if (next < 0) break; // only fine frames left: wait for the visitor to scroll
+      const i = queue.splice(next, 1)[0];
       if (blobs[i] || inflight.has(i)) continue;
       active++;
       fetchFrame(i).finally(() => {
@@ -116,6 +122,7 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
     const near: number[] = [];
     for (let d = 0; d <= 6; d++) for (const j of [i + d, i - d]) if (j >= 0 && j < (seq?.frames ?? 0) && !blobs[j] && !near.includes(j)) near.push(j);
     queue = [...near, ...queue.filter((j) => !near.includes(j))];
+    for (const j of near.slice(0, 3)) if (!unlocked && j % COARSE !== 0) void fetchFrame(j); // the exact frames being looked at
     pump();
   }
 
@@ -208,6 +215,10 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
   function onScheduler(frame: FrameInfo) {
     if (!seq || destroyed) return;
     const p = progressOf(frame);
+    if (!unlocked && p > 0.002) {
+      unlocked = true;
+      pump();
+    }
     target = p * (seq.frames - 1);
     const dt = lastTime ? Math.min(0.1, (frame.time - lastTime) / 1000) : 1 / 60;
     lastTime = frame.time;
@@ -273,6 +284,7 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
     section.dataset.heroFrames = String(seq.frames);
     resize();
     queue = plan(seq.frames);
+    unlocked = false;
     // First frame (or the frame for the current scroll position) before anything else.
     const start = Math.round(progressOf({ scrollY: window.scrollY, vh: window.innerHeight, vw: 0, time: 0 }) * (seq.frames - 1));
     current = target = start;

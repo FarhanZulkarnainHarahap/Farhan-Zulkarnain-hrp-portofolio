@@ -6,10 +6,12 @@ import base from "./playwright.config";
  * refuses two dev servers for one project). Hydration warnings (dev-quality) need the full config.
  *   npx playwright test -c playwright.app.config.ts
  */
-export default {
+const config = {
   ...base,
   projects: base.projects?.filter((project) => project.name === "app"),
   webServer: Array.isArray(base.webServer)
     ? base.webServer.filter((server) => !String(server.command).includes("next dev"))
     : base.webServer,
 };
+
+export default config;
