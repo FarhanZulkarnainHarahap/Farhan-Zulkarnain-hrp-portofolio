@@ -1,6 +1,6 @@
 # Farhan Zulkarnain Harahap — Portfolio
 
-Next.js portfolio for Farhan Zulkarnain Harahap. Visual rules live in [DESIGN.md](DESIGN.md); tokens in `src/app/globals.css`. The admin dashboard keeps its own scoped styles in `src/app/dashboard/admin.css`.
+Next.js portfolio for Farhan Zulkarnain Harahap. Visual and motion rules live in [DESIGN.md](DESIGN.md); tokens in `src/app/globals.css`. Redesign progress: [docs/PORTFOLIO_REDESIGN_PROGRESS.md](docs/PORTFOLIO_REDESIGN_PROGRESS.md). The admin dashboard keeps its own scoped styles in `src/app/dashboard/admin.css`.
 
 ## Run
 
@@ -25,7 +25,9 @@ Copy `.env.example` to `.env` and configure the API origin and server-only JWT s
 - `src/proxy.ts` verifies JWTs and enforces ADMIN for both `/admin/*` aliases and `/dashboard/admin/*` routes. Admin layouts also verify the profile with the backend.
 - Project details render only stored fields. Journey uses existing profile milestones when no dated experiences are published; it does not invent dates.
 - Cloudinary image previews use responsive `srcset` widths and automatic formats through a Next Image loader. Invalid or failed images show a local fallback.
-- 3D is an accent only: one original Blender model in the home hero (three.js + meshopt, loaded on demand on capable desktops, with theme posters as fallback). Source: `design/blender/portfolio-3d.blend`; exports in `public/3d/`. See [docs/3D_PLAN.md](docs/3D_PLAN.md).
+- Design: "Midnight Ocean" (dark only), see [DESIGN.md](DESIGN.md). The home page is one page with anchors: Hero `#home`, About, Projects, Journey, Contact, Footer.
+- Hero: a scroll-scrubbed Canvas image sequence (600 desktop / 360 mobile WebP frames in `public/hero/v1/`) rendered in Blender from `design/blender/office-hero.blend`; pipeline in [design/hero/README.md](design/hero/README.md). Reduced motion, Save-Data, low memory or a media failure fall back to the poster with all text and controls.
+- Motion: one scroll authority (`src/lib/motion/scheduler.ts`), CSS-driven reveals via `MotionController`, every animation declared in `src/lib/motion/registry.ts`; dev harness at `/dev/motion` (development only).
 
 ## Supported admin operations
 

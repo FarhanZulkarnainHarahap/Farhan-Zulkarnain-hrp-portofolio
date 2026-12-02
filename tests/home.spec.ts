@@ -1,8 +1,7 @@
 /**
- * Home page (Fase 5/5.1). Data is rendered on the server from the fixture API
- * (tests/fixture-api.mjs via API_URL); scenarios are switched per test. Browser retries go
- * through /api/public/* → Next server → the same fixture API. A guard fails the test if the
- * browser ever contacts the production API.
+ * Home (Midnight Ocean, Phase 03/08–12): one page, six parts in order, server-rendered from the
+ * fixture API (tests/fixture-api.mjs). Runs with reduced motion (playwright.config.ts) unless a
+ * test opts in. A guard fails a test whose browser contacts the production API.
  */
 import { test, expect } from "@playwright/test";
 import { withFixtureApi, setScenario } from "./helpers/fixture";
@@ -11,222 +10,126 @@ import experiencesFixture from "./fixtures/experiences.json";
 
 withFixtureApi();
 
-const workSection = "Projects with the full story.";
-const stackSection = "Tools I work with every day.";
-const journeySection = "Where I've worked and learned.";
+const ORDER = ["home", "about", "projects", "journey", "contact"];
 
-test("initial HTML (no JavaScript) contains the H1, featured project titles and skill names", async ({
-  request,
-}) => {
+test("initial HTML (no JavaScript) has every section in order with API data", async ({ request }) => {
   const html = await (await request.get("/")).text();
-  expect(html).toContain("Farhan Zulkarnain Harahap</h1>");
-  for (const project of projectsFixture.data
-    .filter((p) => p.caseProblem || p.caseSolution || p.caseResult)
-    .slice(0, 6))
-    expect(html).toContain(project.title.trim());
-  for (const name of ["PostgreSQL", "VS Code", "Tailwind CSS", "Next.js"])
-    expect(html).toContain(name);
-  expect(html).toContain("Full-Stack Developer");
+  expect(html).toContain("Building digital experiences. Bringing order to data.</h1>");
+  const positions = ORDER.map((id) => html.indexOf(`id="${id}"`));
+  for (const p of positions) expect(p).toBeGreaterThan(-1);
+  expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+  expect(html.indexOf("<footer")).toBeGreaterThan(positions.at(-1)!);
+  for (const project of projectsFixture.data.slice(0, 5)) expect(html).toContain(project.title.trim());
+  for (const name of ["PostgreSQL", "Tailwind CSS", "Next.js"]) expect(html).toContain(name);
+  for (const role of experiencesFixture.data) expect(html).toContain(role.title);
+  expect(html).toContain("Skip intro");
+  expect(html).toContain("Send a message");
 });
 
-test("hero shows who, what, proof from the API, and both CTAs", async ({
-  page,
-}) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Farhan Zulkarnain Harahap",
-  );
-  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-  await expect(
-    page.getByText("Full-stack engineer · Medan, Indonesia"),
-  ).toBeVisible();
-  await expect(
-    page.getByText("Open to full-time roles and freelance projects"),
-  ).toBeVisible();
-  const proof = page.getByTestId("hero-proof");
-  await expect(proof).toContainText(`${projectsFixture.data.length} projects`);
-  await expect(proof).toContainText("technologies");
-  // No legacy home content or 3D on the new home page.
-  await expect(page.locator(".legacy-root")).toHaveCount(0);
-  await expect(page.locator("[data-fzh-asset]")).toHaveCount(0);
-  await expect(page.locator("canvas")).toHaveCount(0);
-  await page.getByRole("link", { name: "View projects" }).click();
-  await expect(page).toHaveURL(/\/projects$/);
-  await page.goto("/");
-  await page
-    .getByRole("main")
-    .getByRole("link", { name: "Get in touch" })
-    .first()
-    .click();
-  await expect(page).toHaveURL(/\/contact$/);
-});
-
-test("proof line is hidden when projects and skills are unavailable", async ({
-  page,
-  request,
-}) => {
-  await setScenario(request, {
-    scenario: "normal",
-    fail: ["portofolios", "skills"],
-  });
-  await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByTestId("hero-proof")).toHaveCount(0);
-});
-
-test("selected work cards lead to case studies and survive extreme data", async ({
-  page,
-  request,
-}) => {
-  await setScenario(request, { scenario: "extreme" });
-  for (const width of [390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/");
-    const cards = page
-      .getByRole("region", { name: workSection })
-      .getByRole("article");
-    await expect(cards.first()).toBeVisible();
-    expect(await cards.count()).toBeGreaterThanOrEqual(3);
-    expect(await cards.count()).toBeLessThanOrEqual(6);
-    const card = cards.first();
-    // Case type split by comma and de-duplicated; 4 tags + "+28"; features never on cards.
-    await expect(card.getByText("Dashboard", { exact: true })).toBeVisible();
-    await expect(card.getByText("Web App", { exact: true })).toHaveCount(1);
-    await expect(
-      card.getByRole("listitem").filter({ hasText: /^Tag \d+$/ }),
-    ).toHaveCount(4);
-    const more = card.getByRole("button", { name: "28 more technologies" });
-    await expect(more).toBeVisible();
-    await expect(card).not.toContainText("Feature 1");
-    // Card images are lazy: below the fly-through they load (and fail) only once scrolled near.
-    await card.scrollIntoViewIfNeeded();
-    await expect(card.getByText("Image unavailable")).toBeVisible();
-    expect(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-    ).toBe(true);
-    // The "+N" toggle reveals all tags without navigating.
-    await more.click();
-    await expect(page).toHaveURL(/\/$/);
-    await expect(
-      card.getByRole("listitem").filter({ hasText: /^Tag \d+$/ }),
-    ).toHaveCount(32);
-  }
-  await page
-    .getByRole("region", { name: workSection })
-    .getByRole("link", { name: projectsFixture.data[0].title })
-    .click();
-  await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+$/);
-});
-
-test("journey preview is hidden without experiences and shows the 3 latest otherwise", async ({
-  page,
-  request,
-}) => {
-  await setScenario(request, { scenario: "normal", empty: ["experiences"] });
-  await page.goto("/");
-  await expect(
-    page.getByRole("heading", { name: "Three habits behind every project." }),
-  ).toBeVisible();
-  await expect(page.getByRole("heading", { name: journeySection })).toHaveCount(
-    0,
-  );
-
-  await setScenario(request, { scenario: "normal" });
-  await page.goto("/");
-  const journey = page.getByRole("region", { name: journeySection });
-  await expect(journey.getByRole("listitem")).toHaveCount(3);
-  const current = experiencesFixture.data.find((item) => item.current)!;
-  await expect(journey.getByRole("heading", { level: 3 }).first()).toHaveText(
-    current.title,
-  );
-  await expect(journey).toContainText("Present");
-  await expect(journey).not.toContainText("Oldest Role");
-  await expect(journey).toContainText("PostgreSQL");
-});
-
-test("a failed collection shows ErrorState in its own section and recovers with retry", async ({
-  page,
-  request,
-}) => {
-  await setScenario(request, {
-    scenario: "normal",
-    fail: ["portofolios", "skills"],
-  });
-  await page.goto("/");
-  const work = page.getByRole("region", { name: workSection });
-  const stack = page.getByRole("region", { name: stackSection });
-  await expect(work.getByRole("alert")).toContainText(
-    "Projects couldn't be loaded.",
-  );
-  await expect(stack.getByRole("alert")).toBeVisible();
-  // Other sections and the page itself are unaffected.
-  await expect(
-    page.getByRole("region", { name: journeySection }).getByRole("listitem"),
-  ).toHaveCount(3);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // Retry goes through useCollection in the browser (/api/public → fixture API).
-  await setScenario(request, { scenario: "normal" });
-  await work.getByRole("button", { name: "Try again" }).click();
-  await expect(work.getByRole("article").first()).toBeVisible();
-  await stack.getByRole("button", { name: "Try again" }).click();
-  await expect(stack.getByText("PostgreSQL")).toBeVisible();
-});
-
-test("retry that fails again keeps the error state with another retry", async ({
-  page,
-  request,
-}) => {
-  await setScenario(request, { scenario: "normal", fail: ["portofolios"] });
-  await page.goto("/");
-  const work = page.getByRole("region", { name: workSection });
-  await work.getByRole("button", { name: "Try again" }).click();
-  await expect(work.getByRole("alert")).toBeVisible();
-  await expect(work.getByRole("button", { name: "Try again" })).toBeVisible();
-});
-
-test("empty collections show calm empty states", async ({ page, request }) => {
-  await setScenario(request, { scenario: "empty" });
-  await page.goto("/");
-  await expect(page.getByRole("region", { name: workSection })).toContainText(
-    "Projects will appear here soon.",
-  );
-  await expect(page.getByRole("region", { name: stackSection })).toContainText(
-    "The stack will be listed here soon.",
-  );
-  await expect(page.getByRole("heading", { name: journeySection })).toHaveCount(
-    0,
-  );
-  await expect(page.getByTestId("hero-proof")).toHaveCount(0);
-});
-
-test("stack groups API skills by category with display names", async ({
-  page,
-}) => {
-  await page.goto("/");
-  const stack = page.getByRole("region", { name: stackSection });
-  for (const label of ["Frontend", "Backend", "Tools", "Other"])
-    await expect(
-      stack.getByRole("heading", { level: 3, name: new RegExp(`^${label}`) }),
-    ).toBeVisible();
-  await expect(stack.getByText("VS Code")).toBeVisible();
-  await expect(stack.getByText("Tailwind CSS")).toBeVisible();
-  await expect(
-    stack.getByRole("link", { name: "Full stack on About" }),
-  ).toHaveAttribute("href", "/about#stack");
-});
-
-test("contact band copies the email address", async ({ browser }) => {
-  const context = await browser.newContext({
-    permissions: ["clipboard-read", "clipboard-write"],
-  });
+test("without JavaScript every section is readable and nothing is hidden", async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: "no-preference" });
   const page = await context.newPage();
   await page.goto("/");
-  await page.getByRole("button", { name: /copy email address/ }).click();
-  await expect(page.getByText("Email address copied.")).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
-    "@",
-  );
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  for (const id of ORDER.slice(1)) {
+    const heading = page.locator(`#${id} h2`).first();
+    await heading.scrollIntoViewIfNeeded();
+    await expect(heading).toBeVisible();
+    expect(await heading.evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+  }
+  await expect(page.locator("#hero-title")).toBeVisible();
   await context.close();
+});
+
+test("hero: one H1, proof from the API, CTAs and skip link reach their sections", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(page.getByTestId("hero-proof")).toContainText(`${projectsFixture.data.length} projects`);
+  await page.getByRole("link", { name: "Explore Projects" }).click();
+  await expect(page).toHaveURL(/#projects$/);
+  await expect(page.locator("#projects-title")).toBeInViewport();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$|#home$/);
+  // Skip intro is the first focusable element inside the hero.
+  const first = await page.locator("#home").evaluate((el) => (el.querySelector("a, button") as HTMLElement).textContent?.trim());
+  expect(first).toBe("Skip intro");
+  await page.getByRole("link", { name: "Skip intro" }).click();
+  await expect(page).toHaveURL(/#about$/);
+  await expect(page.locator("#about-title")).toBeInViewport();
+});
+
+test("navigation anchors, deep links and browser history", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const [label, id] of [["About", "about"], ["Projects", "projects"], ["Journey", "journey"], ["Contact", "contact"]]) {
+    await nav.getByRole("link", { name: label }).click();
+    await expect(page).toHaveURL(new RegExp(`#${id}$`));
+    await expect(page.locator(`#${id}-title`)).toBeInViewport();
+  }
+  await page.goBack();
+  await expect(page).toHaveURL(/#journey$/);
+  await page.goto("/#journey");
+  await expect(page.locator("#journey-title")).toBeInViewport();
+  // Hire Me is the amber CTA to the contact section.
+  await page.getByRole("banner").getByRole("link", { name: "Hire Me" }).click();
+  await expect(page).toHaveURL(/#contact$/);
+  // From a standalone page the anchors return to the home sections.
+  await page.goto("/journey");
+  await nav.getByRole("link", { name: "Projects" }).click();
+  await expect(page).toHaveURL(/\/#projects$/);
+  await expect(page.locator("#projects-title")).toBeInViewport();
+});
+
+test("projects: category filters with counts, live status, demo labelled as sample data", async ({ page }) => {
+  await page.goto("/#projects");
+  const group = page.getByRole("group", { name: "Filter projects by category" });
+  const all = group.getByRole("button", { name: /^All/ });
+  await expect(all).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByTestId("projects-status")).toContainText(`of ${projectsFixture.data.length}`);
+  await group.getByRole("button", { name: /^Full Stack/ }).click();
+  await expect(group.getByRole("button", { name: /^Full Stack/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator("#projects [data-project]").first()).toBeVisible();
+  // The fixture has no data-entry project: honest empty state, and the demo says it is sample data.
+  await group.getByRole("button", { name: /^Data Entry/ }).click();
+  await expect(page.getByText("No Data Entry projects yet.")).toBeVisible();
+  const demo = page.getByTestId("data-demo");
+  await expect(demo).toContainText("sample data, not client data");
+  await demo.getByRole("button", { name: "Amount" }).click();
+  await expect(demo.locator("th[aria-sort='ascending']")).toHaveCount(1);
+  // Rapid toggling leaves exactly one list, no stale items.
+  for (let i = 0; i < 6; i++) await group.getByRole("button", { name: i % 2 ? /^All/ : /^Full Stack/ }).click();
+  await expect(page.locator("#projects [data-filter-swap]")).toHaveCount(1);
+});
+
+test("a failed collection stays inside its section and recovers with retry", async ({ page, request }) => {
+  await setScenario(request, { scenario: "normal", fail: ["portofolios"] });
+  await page.goto("/#projects");
+  const section = page.locator("#projects");
+  await expect(section.getByText("Projects couldn't be loaded.")).toBeVisible();
+  await expect(page.locator("#about-title")).toBeVisible();
+  await setScenario(request, { scenario: "normal" });
+  await section.getByRole("button", { name: "Try again" }).click();
+  await expect(section.getByText(projectsFixture.data[0].title.trim()).first()).toBeVisible();
+});
+
+test("journey lists experience with its real dates and projects as 'added to portfolio'", async ({ page }) => {
+  await page.goto("/#journey");
+  const list = page.getByTestId("journey-list");
+  await expect(list.locator("[data-kind='experience']")).toHaveCount(experiencesFixture.data.length);
+  await expect(list).toContainText("Added to portfolio");
+  // Oldest first.
+  await expect(list.locator("[data-milestone]").first()).toContainText("Oldest Role");
+});
+
+test("contact desk: lamp toggles, envelope focuses the form, decorative clicks send nothing", async ({ page }) => {
+  const posts: string[] = [];
+  page.on("request", (r) => r.method() === "POST" && posts.push(r.url()));
+  await page.goto("/#contact");
+  const lamp = page.getByRole("button", { name: "Desk lamp", exact: true });
+  await expect(lamp).toHaveAttribute("aria-pressed", "true");
+  await lamp.click();
+  await expect(lamp).toHaveAttribute("aria-pressed", "false");
+  await page.getByRole("button", { name: "Open the envelope" }).click();
+  await expect(page.locator("#contact form input").first()).toBeFocused();
+  expect(posts).toEqual([]);
 });

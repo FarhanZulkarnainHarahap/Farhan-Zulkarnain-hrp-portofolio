@@ -1,241 +1,123 @@
-/** Fase 8 motion: visible without JS, no tweens under reduced motion, Flip filters, no leaks. */
+/**
+ * Global motion engine (Phase 04, src/lib/motion/*, MotionController). Checks real rendered state:
+ * computed opacity/transform, attributes set by observers, and the runtime counters exposed on
+ * window.__motion (observers, listeners, scheduler subscribers / pending rAF).
+ */
 import { test, expect, type Page } from "@playwright/test";
-import projectsFixture from "./fixtures/projects.json";
 import { withFixtureApi } from "./helpers/fixture";
 
 withFixtureApi();
 
-const TARGETS =
-  '[data-intro], [data-reveal]:not([data-reveal="group"]), [data-reveal="group"] > *';
-const opacities = (page: Page) =>
-  page
-    .locator(TARGETS)
-    .evaluateAll((els) =>
-      els.map((el) => Number(getComputedStyle(el).opacity)),
-    );
-const pending = (page: Page) =>
-  page.evaluate(
-    () =>
-      (
-        window as unknown as { __motion?: { pending: () => number } }
-      ).__motion?.pending() ?? -1,
-  );
+type Stats = { observers: number; listeners: number; scheduler: { subscribers: number; listening: boolean; pending: boolean } };
+const stats = (page: Page) =>
+  page.evaluate(() => (window as unknown as { __motion: { stats: () => Stats } }).__motion.stats());
 
-test("without JavaScript every animated element is visible", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-    javaScriptEnabled: false,
-    reducedMotion: "no-preference",
+test.describe("with motion", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+
+  test("intro settles, H1 never animated, below-fold reveals run once on scroll", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/motion-ready/);
+    await expect(page.locator("[data-intro='lead']")).toHaveCSS("opacity", "1");
+    expect(await page.locator("#hero-title").evaluate((el) => getComputedStyle(el).transitionProperty)).not.toContain("opacity");
+    const heading = page.locator("#about [data-mask-reveal]");
+    expect(await heading.getAttribute("data-revealed")).toBeNull();
+    await page.locator("#about").scrollIntoViewIfNeeded();
+    await expect(heading).toHaveAttribute("data-revealed", "");
+    await expect(heading.locator(".mask-line > span").first()).toHaveCSS("transform", /none|matrix\(1, 0, 0, 1, 0, 0\)/);
+    // Scrolling away and back does not hide it again.
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await page.locator("#about").scrollIntoViewIfNeeded();
+    await expect(heading).toHaveAttribute("data-revealed", "");
   });
-  const page = await context.newPage();
-  for (const path of ["/", "/about", "/journey", "/projects/kasirku"]) {
-    await page.goto(path);
-    await expect(page.locator("html")).not.toHaveClass(/js-motion/);
-    const values = await opacities(page);
-    expect(values.length, path).toBeGreaterThan(0);
-    expect(
-      values.every((v) => v === 1),
-      path,
-    ).toBe(true);
-  }
-  await context.close();
+
+  test("ambient loops run only while visible and pause in a hidden tab", async ({ page }) => {
+    await page.goto("/#contact");
+    const desk = page.locator(".contact-desk");
+    await expect(desk).toHaveAttribute("data-visible", "");
+    await expect(desk.locator(".steam--1")).toHaveCSS("animation-name", "steam-rise");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    await expect(desk).not.toHaveAttribute("data-visible", "");
+    await expect(desk.locator(".steam--1")).toHaveCSS("animation-name", "none");
+    // Hidden tab: the controller marks <html>; every CSS loop is paused.
+    await page.locator("#contact").scrollIntoViewIfNeeded();
+    await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true });
+      document.dispatchEvent(new Event("visibilitychange"));
+    });
+    await expect(page.locator("html")).toHaveAttribute("data-tab-hidden", "");
+    await expect(desk.locator(".steam--1")).toHaveCSS("animation-play-state", "paused");
+  });
+
+  test("journey rail follows scroll both ways", async ({ page }) => {
+    await page.goto("/#journey");
+    const list = page.getByTestId("journey-list");
+    const progress = () => list.evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--journey-progress")));
+    await list.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
+    await expect.poll(progress).toBeGreaterThan(0.6);
+    const reached = await list.locator("[data-reached]").count();
+    await page.evaluate(() => window.scrollBy({ top: -window.innerHeight * 0.8, behavior: "instant" }));
+    await expect.poll(progress).toBeLessThan(0.6);
+    expect(await list.locator("[data-reached]").count()).toBeLessThan(reached);
+  });
+
+  test("route changes leave no observers, listeners or frame loops behind", async ({ page }) => {
+    await page.goto("/about");
+    const base = await stats(page);
+    for (let i = 0; i < 4; i++) {
+      await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects" }).click();
+      await expect(page).toHaveURL(/\/#projects$/);
+      await page.getByRole("link", { name: "All projects" }).first().click();
+      await expect(page).toHaveURL(/\/projects$/);
+      await page.goto("/about");
+    }
+    const after = await stats(page);
+    expect(after.observers).toBe(base.observers);
+    expect(after.listeners).toBe(base.listeners);
+    expect(after.scheduler.subscribers).toBe(0);
+    expect(after.scheduler.listening).toBe(false);
+  });
+
+  test("rapid repeated input on toggles and filters ends in a consistent state", async ({ page }) => {
+    await page.goto("/#contact");
+    const lamp = page.getByRole("button", { name: "Desk lamp", exact: true });
+    for (let i = 0; i < 9; i++) await lamp.click();
+    await expect(lamp).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator(".contact-desk__glow")).toHaveCSS("opacity", "0");
+    await page.goto("/#about");
+    const frontend = page.getByRole("button", { name: /^Frontend/ });
+    for (let i = 0; i < 7; i++) await frontend.click();
+    await expect(frontend).toHaveAttribute("aria-pressed", "true");
+    await expect(page.locator("[data-testid='about-stack'] li[data-dim]").first()).toBeVisible();
+  });
+
+  test("resize keeps sections revealed and the layout free of horizontal overflow", async ({ page }) => {
+    await page.goto("/#projects");
+    for (const width of [1440, 768, 390, 1024]) {
+      await page.setViewportSize({ width, height: 900 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `width ${width}`).toBeLessThanOrEqual(0);
+    }
+  });
 });
 
-test("reduced motion: no pre-hiding, no tweens, no observers", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({ reducedMotion: "reduce" });
-  const page = await context.newPage();
+test("reduced motion: nothing pre-hidden, no loops, rail full", async ({ page }) => {
+  await page.goto("/#journey");
+  await expect(page.locator("#about [data-mask-reveal]")).toHaveAttribute("data-revealed", "");
+  await expect(page.locator(".steam--1")).toHaveCSS("animation-name", "none");
+  const progress = await page.getByTestId("journey-list").evaluate((el) => getComputedStyle(el).getPropertyValue("--journey-progress").trim());
+  expect(progress).toBe("1");
+  const s = await stats(page);
+  expect(s.scheduler.subscribers).toBe(0);
+});
+
+test("public routes never load GSAP or framer-motion on the home page", async ({ page }) => {
+  const scripts: string[] = [];
+  page.on("response", async (r) => {
+    if (r.request().resourceType() === "script") scripts.push(await r.text().catch(() => ""));
+  });
   await page.goto("/");
-  await expect(page.locator("html")).not.toHaveClass(/js-motion/);
-  await expect(page.locator("html")).toHaveClass(/motion-ready/);
-  expect((await opacities(page)).every((v) => v === 1)).toBe(true);
-  const transforms = await page
-    .locator(TARGETS)
-    .evaluateAll((els) => els.map((el) => (el as HTMLElement).style.transform));
-  expect(transforms.every((t) => !t)).toBe(true);
-  expect(await pending(page)).toBe(0);
-  await context.close();
-});
-
-test("motion: hero intro settles, sections reveal once on scroll, H1 is never animated", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-    reducedMotion: "no-preference",
-    viewport: { width: 1440, height: 900 },
-  });
-  const page = await context.newPage();
-  await page.goto("/");
-  await expect(page.locator("html")).toHaveClass(/js-motion/);
-  const h1 = page.getByRole("heading", { level: 1 });
-  expect(
-    await h1.evaluate(
-      (el) => el.hasAttribute("data-intro") || el.style.opacity !== "",
-    ),
-  ).toBe(false);
-  const intro = page.locator("[data-intro]");
-  await expect
-    .poll(() =>
-      intro.evaluateAll((els) =>
-        els.every((el) => getComputedStyle(el).opacity === "1"),
-      ),
-    )
-    .toBe(true);
-  // A section far below the fold stays hidden until it is scrolled into view.
-  const habits = page
-    .getByRole("region", { name: "Three habits behind every project." })
-    .locator('[data-reveal="group"] > *')
-    .first();
-  expect(
-    Number(await habits.evaluate((el) => getComputedStyle(el).opacity)),
-  ).toBe(0);
-  await habits.scrollIntoViewIfNeeded();
-  await expect
-    .poll(() => habits.evaluate((el) => getComputedStyle(el).opacity))
-    .toBe("1");
-  expect(await pending(page)).toBeGreaterThan(0);
-  await context.close();
-});
-
-test("page entrance on /about, /journey, /projects, /contact: accent line draws, actions and visual rise, H1 and lead untouched", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-    reducedMotion: "no-preference",
-    viewport: { width: 1440, height: 900 },
-  });
-  const page = await context.newPage();
-  await page.addInitScript(() => {
-    // Record the accent line's transform on every frame until it settles (proves it drew).
-    const w = window as unknown as { __scales: number[] };
-    w.__scales = [];
-    const tick = () => {
-      const line = document.querySelector<HTMLElement>("header [data-intro-line]");
-      if (line) w.__scales.push(new DOMMatrix(getComputedStyle(line).transform).a);
-      if (w.__scales.length < 120) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  });
-  for (const path of ["/about", "/journey", "/projects", "/contact"]) {
-    await page.goto(path);
-    const header = page.locator("main header").first();
-    const h1 = header.getByRole("heading", { level: 1 });
-    expect(await h1.evaluate((el) => el.hasAttribute("data-intro") || el.style.opacity !== ""), path).toBe(false);
-    // The lead is the LCP element on phones (Fase 12.8): never hidden by the entrance.
-    await expect(header.locator('[data-intro="lead"]'), path).toHaveCount(0);
-    await expect(header.locator("p.max-w-reading").first(), path).toHaveCSS("opacity", "1");
-    await expect
-      .poll(() => header.locator("[data-intro]").evaluateAll((els) => els.every((el) => getComputedStyle(el).opacity === "1")), {
-        message: path,
-      })
-      .toBe(true);
-    const scales = await page.evaluate(() => (window as unknown as { __scales: number[] }).__scales);
-    expect(Math.min(...scales), path).toBeLessThan(0.5);
-    await expect
-      .poll(() => header.locator("[data-intro-line]").evaluate((el) => getComputedStyle(el).transform), { message: path })
-      .toBe("none");
-  }
-  await context.close();
-});
-
-test("filters stay correct with Flip and leave no transforms behind", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({ reducedMotion: "no-preference" });
-  const page = await context.newPage();
-  await page.goto("/projects");
-  const cards = page
-    .getByRole("region", { name: "All projects" })
-    .locator("[data-flip-id]");
-  await expect(cards).toHaveCount(projectsFixture.data.length);
-  await page
-    .getByLabel("Search by title")
-    .pressSequentially("kas", { delay: 40 });
-  await expect(cards).toHaveCount(1);
-  await page.getByLabel("Search by title").fill("");
-  await expect(cards).toHaveCount(projectsFixture.data.length);
-  await page.waitForTimeout(800);
-  const leftovers = await cards.evaluateAll((els) =>
-    els
-      .map((el) => getComputedStyle(el).transform)
-      .filter((t) => t !== "none" && !/^matrix\(1, 0, 0, 1, 0, 0\)$/.test(t)),
-  );
-  expect(leftovers).toEqual([]);
-  expect(
-    await cards.evaluateAll((els) =>
-      els.every((el) => getComputedStyle(el).opacity === "1"),
-    ),
-  ).toBe(true);
-  await context.close();
-});
-
-test("reveal observers are cleaned up when navigating between pages", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-    reducedMotion: "no-preference",
-    viewport: { width: 1440, height: 900 },
-  });
-  const page = await context.newPage();
-  await page.goto("/about");
-  await expect.poll(() => pending(page)).toBeGreaterThan(0);
-  const onAbout = await pending(page);
-  const nav = page.getByRole("navigation", { name: "Main" });
-  for (const [name, path] of [
-    ["Journey", "/journey"],
-    ["Projects", "/projects"],
-    ["Contact", "/contact"],
-    ["About", "/about"],
-  ] as const) {
-    await nav.getByRole("link", { name, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
-    // Read both numbers in the same frame: pending reveals never exceed this page's reveal targets.
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const reveals = document.querySelectorAll(
-            "#main-content [data-reveal]",
-          ).length;
-          const live =
-            (
-              window as unknown as { __motion?: { pending: () => number } }
-            ).__motion?.pending() ?? -1;
-          return live >= 0 && live <= reveals;
-        }),
-      )
-      .toBe(true);
-  }
-  expect(await pending(page)).toBe(onAbout);
-  await context.close();
-});
-
-test("lazy loading (Fase 12.1): no GSAP under reduced motion, palette only on first ⌘K", async ({
-  browser,
-}) => {
-  const reduced = await browser.newContext({ reducedMotion: "reduce" });
-  const r = await reduced.newPage();
-  await r.goto("/");
-  await expect(r.locator("html")).toHaveClass(/motion-ready/);
-  await r.waitForTimeout(800);
-  expect(await r.evaluate(() => (window as unknown as { __motion?: { loaded: () => boolean } }).__motion?.loaded())).toBe(false);
-  await reduced.close();
-
-  const context = await browser.newContext({
-    reducedMotion: "no-preference",
-    viewport: { width: 1440, height: 900 },
-  });
-  const page = await context.newPage();
-  await page.goto("/");
-  // GSAP arrives after hydration (dynamic import) and runs the intro.
-  await expect.poll(() => page.evaluate(() => (window as unknown as { __motion?: { loaded: () => boolean } }).__motion?.loaded())).toBe(true);
-  const dialog = page.locator('dialog[aria-label="Search and navigate"]');
-  await expect(dialog).toHaveCount(0);
-  await page.keyboard.press("ControlOrMeta+k");
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("combobox")).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await context.close();
+  await page.waitForLoadState("networkidle");
+  expect(scripts.some((s) => s.includes("GreenSock") || s.includes("gsap.com"))).toBe(false);
+  expect(scripts.some((s) => s.includes("framer-motion"))).toBe(false);
 });

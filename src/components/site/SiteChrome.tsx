@@ -13,9 +13,13 @@ export function SiteChrome({ children }: { children: ReactNode }) {
     <TooltipProvider>
       {/* .site-frame marks public pages (scrollbar gutter rules in globals.css). */}
       <div id="top" className="site-frame contents">
+        {/* Focus target for "Back to top" (BackToTop.tsx): the next Tab lands on the skip link. */}
+        <span id="top-focus" tabIndex={-1} className="sr-only">
+          Top of page
+        </span>
         <a
           href="#main-content"
-          className="site-scheme fixed top-[max(0.5rem,env(safe-area-inset-top,0px))] left-[max(0.5rem,env(safe-area-inset-left,0px))] z-(--z-toast) inline-flex min-h-(--hit-area-min) -translate-y-[200%] items-center rounded-pill bg-ink px-4 font-body text-small text-canvas focus-visible:translate-y-0"
+          className="site-scheme fixed top-[max(0.5rem,env(safe-area-inset-top,0px))] left-[max(0.5rem,env(safe-area-inset-left,0px))] z-(--z-toast) inline-flex min-h-(--hit-area-min) -translate-y-[200%] items-center rounded-pill bg-amber px-4 font-body text-small font-semibold text-on-amber focus-visible:translate-y-0"
         >
           Skip to content
         </a>

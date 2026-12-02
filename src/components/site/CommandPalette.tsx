@@ -5,9 +5,7 @@ import {
   Copy,
   CornerDownLeft,
   FileText,
-  Moon,
   Search,
-  Sun,
   X,
 } from "lucide-react";
 import {
@@ -24,8 +22,7 @@ import { getProjectSlug } from "@/lib/portfolio/projects";
 import { profile } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/services/api";
-import { useTheme } from "./ThemeProvider";
-import { primaryLinks } from "./nav";
+import { pageLinks, primaryLinks } from "./nav";
 
 type Command = {
   id: string;
@@ -51,7 +48,6 @@ function Palette({
   cv: string;
 }) {
   const router = useRouter();
-  const { theme, toggleTheme } = useTheme();
   const projects = useCollection<Project>("/api/portofolios");
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
@@ -60,15 +56,19 @@ function Palette({
   const listRef = useRef<HTMLDivElement>(null);
 
   const commands = useMemo<Command[]>(() => {
-    const nextTheme = theme === "dark" ? "light" : "dark";
     return [
-      { id: "page-home", group: "Pages", label: "Home", href: "/" },
       ...primaryLinks.map((link) => ({
+        id: `section-${link.id}`,
+        group: "Pages" as const,
+        label: link.label,
+        href: link.href,
+        keywords: `${link.id} section ${link.label === "Journey" ? "experience timeline" : ""}`,
+      })),
+      ...pageLinks.map((link) => ({
         id: `page-${link.href}`,
         group: "Pages" as const,
         label: link.label,
         href: link.href,
-        keywords: link.label === "Journey" ? "experience" : undefined,
       })),
       ...projects.data.map((project) => ({
         id: `project-${project.id}`,
@@ -120,21 +120,8 @@ function Palette({
           }
         },
       },
-      {
-        id: "action-theme",
-        group: "Actions",
-        label: `Switch to ${nextTheme} theme`,
-        keywords: "theme appearance dark light mode",
-        icon:
-          nextTheme === "dark" ? (
-            <Moon aria-hidden="true" />
-          ) : (
-            <Sun aria-hidden="true" />
-          ),
-        run: toggleTheme,
-      },
     ];
-  }, [projects.data, cv, theme, toggleTheme]);
+  }, [projects.data, cv]);
 
   const needle = query.trim().toLowerCase();
   const matches = needle

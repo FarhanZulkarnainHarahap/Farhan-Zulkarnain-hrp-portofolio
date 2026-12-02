@@ -174,7 +174,7 @@ test("public routes, project preview, and all requested responsive widths", asyn
   await page.goto("/");
   await settled(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Farhan Zulkarnain Harahap",
+    "Building digital experiences. Bringing order to data.",
   );
   for (const width of [360, 390, 430, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 1000 });
@@ -230,9 +230,10 @@ test("keyboard palette, focus restoration, and mobile menu", async ({
   await page.keyboard.press("Control+k");
   const search = page.getByRole("combobox");
   await expect(search).toBeFocused();
+  // The first match is the Journey section of the one-page home (anchor navigation).
   await search.fill("jour");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/journey$/);
+  await expect(page).toHaveURL(/\/#journey$/);
   await page.getByRole("button", { name: "Search and navigate" }).click();
   await page.keyboard.press("Escape");
   await expect(
@@ -241,15 +242,13 @@ test("keyboard palette, focus restoration, and mobile menu", async ({
   await page.setViewportSize({ width: 390, height: 844 });
   await page.getByRole("button", { name: "Open menu" }).click();
   const menu = page.getByRole("dialog", { name: "Menu" });
-  await expect(menu.getByRole("link", { name: "Projects" })).toBeFocused();
+  await expect(menu.getByRole("link", { name: "Home" })).toBeFocused();
   await page.keyboard.press("Shift+Tab");
   await expect(menu.getByRole("button", { name: "Close menu" })).toBeFocused();
   await menu.getByRole("link", { name: "About" }).click();
-  await expect(page).toHaveURL(/\/about$/);
-  // About (Fase 6.1): the stack is rendered from the API with display names.
-  await expect(
-    page.getByRole("region", { name: "The full toolkit." }),
-  ).toContainText("PostgreSQL");
+  await expect(page).toHaveURL(/\/#about$/);
+  // About section: the stack is rendered from the API with display names.
+  await expect(page.getByTestId("about-stack")).toContainText("PostgreSQL");
 });
 
 test("missing, invalid, and non-admin tokens cannot enter admin routes", async ({

@@ -3,9 +3,8 @@ import { connection } from "next/server";
 import { DocumentsSection } from "@/components/about/DocumentsSection";
 import { FullStack } from "@/components/about/FullStack";
 import { ProfileSection } from "@/components/about/ProfileSection";
-import { HowIWork } from "@/components/home/HowIWork";
+import { HowIWork } from "@/components/about/HowIWork";
 import { NextSteps } from "@/components/site/NextSteps";
-import { StackAnatomy } from "@/components/illustrations/StackAnatomy";
 import { PageHeader } from "@/components/site/PageHeader";
 import { cvHref } from "@/components/site/nav";
 import { loadDocuments, loadSkills } from "@/lib/server/content";
@@ -43,11 +42,6 @@ export default async function AboutPage() {
         eyebrow="About"
         title="Engineer, from interface to database."
         lead="Background, the way I work, the full stack, and my CV."
-        visual={
-          <figure className="rounded-(--card-radius) border border-hairline bg-surface p-4">
-            <StackAnatomy />
-          </figure>
-        }
       />
       <ProfileSection cvHref={cvHref(documents.data)} />
       <FullStack initial={skills} />

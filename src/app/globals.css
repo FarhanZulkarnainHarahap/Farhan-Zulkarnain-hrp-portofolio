@@ -1,98 +1,84 @@
 /*
- * Design system — "Quiet Editorial". Source of truth: DESIGN.md (tokens mirror its YAML).
+ * Design system: "Midnight Ocean". Source of truth: DESIGN.md (values mirror its tables).
  *
  * Three layers:
  *   1. Primitives  (:root, raw values; never used directly in components)
- *   2. Semantic    (--ui-* colors, @theme type/space/radius/ease → utilities such as
+ *   2. Semantic    (--ui-* colors, @theme type/space/radius/ease, exposed as utilities such as
  *                   bg-canvas, text-ink, font-heading, text-display-xl, py-section)
- *   3. Component   (--button-*, --card-*, --chip-*, --field-*, --nav-*)
+ *   3. Component   (--button-*, --card-*, --chip-*, --field-*, --nav-*, --hero-*)
  *
- * Theming: every semantic color is light-dark(<light>, <dark>). It resolves against the
- * element's color-scheme, which follows the OS by default and is pinned by
- * <html data-theme="light|dark"> (set before paint by the inline script in layout.tsx).
- * A section can also force a scheme locally with `color-scheme: dark`.
- *
- * Boundaries (see CLAUDE.md):
+ * The public site is dark only (a nocturnal office). The site frame pins `color-scheme: dark`
+ * through .site-scheme. The admin dashboard keeps its own frozen styles (admin.css) and theme
+ * handling; see CLAUDE.md before touching anything that could leak into it:
  *   - Do not reset or rename Tailwind's default theme namespaces; the dashboard uses them.
- *   - Base element rules here stay minimal (no heading fonts, no global animation resets)
- *     because they also reach the dashboard (admin.css).
+ *   - Base element rules stay minimal (no heading fonts, no global animation resets).
+ *   - After editing this file run `npx playwright test tests/admin-visual.spec.ts`.
  */
 @import "tailwindcss";
 
 /* ── 1. Primitives ─────────────────────────────────────────────────────────── */
 :root {
-  /* Paper: warm neutrals for the light theme */
-  --paper-0: #ffffff;
-  --paper-50: #faf8f4;
-  --paper-100: #f2eee7;
-  --paper-200: #e4ded3;
-  --paper-300: #bdb4a6;
-  --paper-500: #8f877a;
-  --paper-600: #6b6760;
-  --paper-700: #4a4843;
-  --paper-900: #1a1917;
+  /* Ocean: backgrounds and lines, darkest to lightest */
+  --ocean-950: #0b111b; /* background */
+  --ocean-900: #141f2e; /* surface */
+  --ocean-850: #1a2839; /* surface between surface and elevated (hover) */
+  --ocean-800: #233447; /* elevated surface */
+  --ocean-700: #2c4055; /* border */
+  --ocean-600: #3b546d; /* strong decorative border */
+  --ocean-500: #62809b; /* field and control outlines (>= 3:1 on every surface) */
 
-  /* Night: warm neutrals for the dark theme */
-  --night-50: #f2efe8;
-  --night-200: #bab5ab;
-  --night-400: #94907f;
-  --night-500: #77716a;
-  --night-600: #4a463f;
-  --night-700: #2e2b26;
-  --night-800: #24221e;
-  --night-850: #1d1b18;
-  --night-900: #141311;
+  /* Mist: text tiers */
+  --mist-50: #e5edf5; /* primary text */
+  --mist-300: #9cafc1; /* secondary text */
+  --mist-400: #7e92a6; /* muted text */
 
-  /* Clay: the single accent */
-  --clay-50: #f5e6dd;
-  --clay-300: #e9a887;
-  --clay-400: #de916c;
-  --clay-600: #a34a27;
-  --clay-700: #873c1f;
-  --clay-950: #3a2419;
+  /* Harbor blue: the interactive brand color */
+  --blue-400: #78a6c8;
+  --blue-300: #9bc4e0;
+  --blue-900: #1b3043; /* tinted surface for selection / soft accent */
+
+  /* Lamp amber: CTAs and physical light only */
+  --amber-400: #e4b87d;
+  --amber-300: #f0cea0;
+  --amber-900: #3a2c1b;
 
   /* Status */
-  --moss-300: #7cc29c;
-  --moss-600: #2e6a4c;
-  --brick-300: #f2928a;
-  --brick-600: #b3261e;
-  --ochre-300: #e3b45c;
-  --ochre-700: #8a5a00;
+  --sea-green: #86b6a0;
+  --coral: #e58b8b;
 
   /* Font stacks (next/font variables are set on <html> in layout.tsx) */
-  --stack-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
-  --stack-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --stack-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --stack-heading: var(--font-space-grotesk), "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --stack-body: var(--font-manrope), "Segoe UI", system-ui, -apple-system, sans-serif;
+  --stack-mono: ui-monospace, "SFMono-Regular", "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 
-/* ── 2. Semantic tokens (Tailwind theme) ───────────────────────────────────── */
+/* ── 2. Semantic: type, space, radius, easing (become Tailwind utilities) ──── */
 @theme static {
-  /* Families */
-  --font-heading: var(--stack-serif);
-  --font-body: var(--stack-sans);
+  --font-heading: var(--stack-heading);
+  --font-body: var(--stack-body);
   --font-meta: var(--stack-mono);
 
-  /* Type scale (fluid between 360px and 1440px viewports) */
-  --text-display-xl: clamp(2.75rem, 2rem + 3.3333vw, 5rem);
-  --text-display-xl--line-height: 1.04;
-  --text-display-xl--letter-spacing: -0.025em;
-  --text-display-xl--font-weight: 400;
-  --text-display-lg: clamp(2.25rem, 1.75rem + 2.2222vw, 3.75rem);
-  --text-display-lg--line-height: 1.08;
-  --text-display-lg--letter-spacing: -0.02em;
-  --text-display-lg--font-weight: 400;
-  --text-headline: clamp(1.75rem, 1.5rem + 1.1111vw, 2.5rem);
-  --text-headline--line-height: 1.15;
-  --text-headline--letter-spacing: -0.015em;
+  /* Type scale: fluid between 360 px and 1440 px viewports */
+  --text-display-xl: clamp(2.625rem, 1.75rem + 3.889vw, 5.25rem);
+  --text-display-xl--line-height: 1.02;
+  --text-display-xl--letter-spacing: -0.035em;
+  --text-display-xl--font-weight: 500;
+  --text-display-lg: clamp(2.25rem, 1.75rem + 2.222vw, 3.75rem);
+  --text-display-lg--line-height: 1.05;
+  --text-display-lg--letter-spacing: -0.03em;
+  --text-display-lg--font-weight: 500;
+  --text-headline: clamp(1.75rem, 1.4167rem + 1.4815vw, 2.75rem);
+  --text-headline--line-height: 1.1;
+  --text-headline--letter-spacing: -0.02em;
   --text-headline--font-weight: 500;
-  --text-title: clamp(1.25rem, 1.1667rem + 0.3704vw, 1.5rem);
-  --text-title--line-height: 1.3;
+  --text-title: clamp(1.1875rem, 1.0833rem + 0.463vw, 1.5rem);
+  --text-title--line-height: 1.25;
   --text-title--letter-spacing: -0.01em;
   --text-title--font-weight: 500;
   --text-copy-lg: clamp(1.0625rem, 1.0208rem + 0.1852vw, 1.1875rem);
-  --text-copy-lg--line-height: 1.6;
+  --text-copy-lg--line-height: 1.65;
   --text-copy: 1rem;
-  --text-copy--line-height: 1.65;
+  --text-copy--line-height: 1.7;
   --text-small: 0.875rem;
   --text-small--line-height: 1.55;
   --text-meta: 0.8125rem;
@@ -100,34 +86,35 @@
   --text-meta--letter-spacing: 0.01em;
   --text-label: 0.75rem;
   --text-label--line-height: 1.4;
-  --text-label--letter-spacing: 0.08em;
+  --text-label--letter-spacing: 0.12em;
   --text-label--font-weight: 500;
 
-  /* Layout (Tailwind's 4px --spacing base and default breakpoints are kept) */
-  --spacing-gutter: clamp(1.25rem, 0.8333rem + 1.8519vw, 2.5rem);
-  --spacing-section: clamp(4.5rem, 3.3333rem + 5.1852vw, 8rem);
-  --spacing-section-sm: clamp(3rem, 2.3333rem + 2.963vw, 5rem);
-  --container-page: 72rem;
-  --container-wide: 80rem;
-  --container-reading: 42rem;
+  /* Space */
+  --spacing-gutter: clamp(1.25rem, 0.6667rem + 2.5926vw, 3rem);
+  --spacing-section: clamp(5rem, 3.6667rem + 5.9259vw, 9rem);
+  --spacing-section-sm: clamp(3.5rem, 2.6667rem + 3.7037vw, 6rem);
+  --container-page: 74rem;
+  --container-wide: 84rem;
+  --container-reading: 40rem;
 
-  /* Shape */
+  /* Radius: restrained, architectural */
   --radius-control: 0.5rem;
-  --radius-card: 0.75rem;
+  --radius-card: 0.875rem;
   --radius-pill: 9999px;
 
   /* Easing */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --ease-drift: cubic-bezier(0.45, 0, 0.55, 1);
 }
 
-/* Utility names (bg-canvas, text-ink, shadow-raised…) point at per-element tokens.
-   `inline` makes utilities read var(--ui-*) where they are used, so a nested scheme works. */
+/* Semantic colors (resolved per element so .site-scheme can re-declare them) */
 @theme inline {
   --color-canvas: var(--ui-canvas);
   --color-surface: var(--ui-surface);
   --color-raised: var(--ui-raised);
+  --color-elevated: var(--ui-elevated);
   --color-scrim: var(--ui-scrim);
   --color-ink: var(--ui-ink);
   --color-body: var(--ui-body);
@@ -139,84 +126,86 @@
   --color-accent-hover: var(--ui-accent-hover);
   --color-on-accent: var(--ui-on-accent);
   --color-accent-soft: var(--ui-accent-soft);
+  --color-amber: var(--ui-amber);
+  --color-amber-hover: var(--ui-amber-hover);
+  --color-on-amber: var(--ui-on-amber);
+  --color-amber-soft: var(--ui-amber-soft);
   --color-focus: var(--ui-focus);
   --color-selection: var(--ui-selection);
   --color-success: var(--ui-success);
   --color-danger: var(--ui-danger);
   --color-warning: var(--ui-warning);
 
-  /* Elevation (mostly flat; depth comes from tone and hairlines) */
-  --shadow-raised: 0 1px 2px var(--shadow-tint-soft), 0 8px 24px var(--shadow-tint-soft);
-  --shadow-overlay: 0 2px 6px var(--shadow-tint-soft), 0 24px 64px var(--shadow-tint-strong);
+  /* Depth: offset + blur, tinted with the canvas (never a coloured halo) */
+  --shadow-raised: 0 1px 0 rgb(229 237 245 / 0.04) inset, 0 18px 40px -24px rgb(0 0 0 / 0.75);
+  --shadow-overlay: 0 1px 0 rgb(229 237 245 / 0.05) inset, 0 30px 80px -20px rgb(0 0 0 / 0.8);
+  --shadow-media: 0 24px 60px -30px rgb(0 0 0 / 0.9);
 }
 
-/* ── 2b/3. Scheme-dependent tokens ──────────────────────────────────────────
- * Declared on every element that sets its own color-scheme. Lightning CSS compiles
- * light-dark() into variables that resolve where a token is *declared*, so tokens must be
- * re-declared on .site-scheme / .scheme-dark to follow that element's scheme instead of
- * :root's (legacy pages pin :root to dark). */
+/* ── 3. Semantic colors + component tokens ─────────────────────────────────── */
 :root,
 .site-scheme,
 .scheme-dark {
-  /* Surfaces */
-  --ui-canvas: light-dark(var(--paper-50), var(--night-900));
-  --ui-surface: light-dark(var(--paper-100), var(--night-850));
-  --ui-raised: light-dark(var(--paper-0), var(--night-800));
-  --ui-scrim: light-dark(rgb(26 25 23 / 0.4), rgb(0 0 0 / 0.6));
+  --ui-canvas: var(--ocean-950);
+  --ui-surface: var(--ocean-900);
+  --ui-raised: var(--ocean-900);
+  --ui-elevated: var(--ocean-800);
+  --ui-scrim: rgb(5 9 15 / 0.72);
 
-  /* Text */
-  --ui-ink: light-dark(var(--paper-900), var(--night-50));
-  --ui-body: light-dark(var(--paper-700), var(--night-200));
-  --ui-muted: light-dark(var(--paper-600), var(--night-400));
+  --ui-ink: var(--mist-50);
+  --ui-body: var(--mist-300);
+  --ui-muted: var(--mist-400);
 
-  /* Lines */
-  --ui-hairline: light-dark(var(--paper-200), var(--night-700));
-  --ui-hairline-strong: light-dark(var(--paper-300), var(--night-600));
-  --ui-field: light-dark(var(--paper-500), var(--night-500));
+  --ui-hairline: var(--ocean-700);
+  --ui-hairline-strong: var(--ocean-600);
+  --ui-field: var(--ocean-500);
 
-  /* Accent */
-  --ui-accent: light-dark(var(--clay-600), var(--clay-400));
-  --ui-accent-hover: light-dark(var(--clay-700), var(--clay-300));
-  --ui-on-accent: light-dark(var(--paper-0), var(--night-900));
-  --ui-accent-soft: light-dark(var(--clay-50), var(--clay-950));
-  --ui-focus: light-dark(var(--clay-600), var(--clay-400));
-  --ui-selection: light-dark(var(--clay-50), var(--clay-950));
+  --ui-accent: var(--blue-400);
+  --ui-accent-hover: var(--blue-300);
+  --ui-on-accent: var(--ocean-950);
+  --ui-accent-soft: var(--blue-900);
+  --ui-amber: var(--amber-400);
+  --ui-amber-hover: var(--amber-300);
+  --ui-on-amber: var(--ocean-950);
+  --ui-amber-soft: var(--amber-900);
+  --ui-focus: var(--blue-300);
+  --ui-selection: var(--blue-900);
 
-  /* Status (always paired with text or an icon, never color alone) */
-  --ui-success: light-dark(var(--moss-600), var(--moss-300));
-  --ui-danger: light-dark(var(--brick-600), var(--brick-300));
-  --ui-warning: light-dark(var(--ochre-700), var(--ochre-300));
+  --ui-success: var(--sea-green);
+  --ui-danger: var(--coral);
+  --ui-warning: var(--amber-400);
 
-  --shadow-tint-soft: light-dark(rgb(26 25 23 / 0.05), rgb(0 0 0 / 0.3));
-  --shadow-tint-strong: light-dark(rgb(26 25 23 / 0.12), rgb(0 0 0 / 0.5));
-
-  /* ── 3. Component tokens ─────────────────────────────────────────────────── */
+  /* Focus, hit areas, icons */
   --focus-ring-width: 2px;
   --focus-ring-offset: 3px;
-
   --hit-area-min: 2.75rem;
   --icon-sm: 1rem;
   --icon-md: 1.25rem;
-  --overlay-blur: 12px;
+  --overlay-blur: 10px;
 
-  --nav-height: 4rem;
-  --nav-bg: color-mix(in srgb, var(--ui-canvas) 86%, transparent);
+  /* Navigation */
+  --nav-height: 4.25rem;
+  --nav-bg: color-mix(in srgb, var(--ocean-950) 78%, transparent);
   --nav-border: var(--ui-hairline);
-  --nav-blur: 12px;
-  --menu-bg: var(--ui-canvas);
+  --nav-blur: 10px;
+  --menu-bg: var(--ocean-950);
   --palette-width: 40rem;
   --palette-max-height: 26rem;
 
+  /* Buttons: blue = interaction, amber = the one call to action per view */
   --button-height: 2.75rem;
   --button-height-sm: 2.25rem;
   --button-height-lg: 3.25rem;
   --button-padding-x: 1.25rem;
   --button-padding-x-sm: 0.875rem;
-  --button-padding-x-lg: 1.5rem;
+  --button-padding-x-lg: 1.625rem;
   --button-radius: var(--radius-pill);
   --button-primary-bg: var(--ui-accent);
   --button-primary-bg-hover: var(--ui-accent-hover);
   --button-primary-text: var(--ui-on-accent);
+  --button-cta-bg: var(--ui-amber);
+  --button-cta-bg-hover: var(--ui-amber-hover);
+  --button-cta-text: var(--ui-on-amber);
   --button-secondary-bg: transparent;
   --button-secondary-bg-hover: var(--ui-surface);
   --button-secondary-border: var(--ui-hairline-strong);
@@ -227,24 +216,25 @@
   --link-text: var(--ui-ink);
   --link-underline: var(--ui-accent);
   --link-underline-thickness: 1px;
-  --link-underline-offset: 0.22em;
+  --link-underline-offset: 0.24em;
 
-  --card-bg: var(--ui-canvas);
-  --card-bg-hover: var(--ui-surface);
+  /* Cards, media, chips, fields */
+  --card-bg: var(--ui-surface);
+  --card-bg-hover: var(--ocean-850);
   --card-border: var(--ui-hairline);
   --card-radius: var(--radius-card);
   --card-padding: clamp(1.25rem, 1.0833rem + 0.7407vw, 1.75rem);
-  --media-radius: var(--radius-card);
-  --media-bg: var(--ui-surface);
+  --media-radius: 0.75rem;
+  --media-bg: var(--ocean-900);
 
-  --chip-bg: var(--ui-surface);
+  --chip-bg: var(--ocean-900);
   --chip-text: var(--ui-body);
   --chip-border: var(--ui-hairline);
   --chip-radius: var(--radius-pill);
   --chip-padding-x: 0.625rem;
   --chip-height: 1.625rem;
 
-  --field-bg: var(--ui-raised);
+  --field-bg: var(--ocean-900);
   --field-text: var(--ui-ink);
   --field-border: var(--ui-field);
   --field-border-focus: var(--ui-accent);
@@ -257,31 +247,35 @@
   --avatar-lg: 5rem;
   --avatar-bg: var(--ui-surface);
 
-  --tooltip-bg: var(--ui-ink);
-  --tooltip-text: var(--ui-canvas);
+  --tooltip-bg: var(--ocean-800);
+  --tooltip-text: var(--ui-ink);
   --tooltip-radius: var(--radius-control);
 
-  --skeleton-bg: var(--ui-surface);
+  --skeleton-bg: var(--ocean-900);
 
-  /* Hero entrance + fly-through (Fase 10.5): Blender renders with the canvas colour baked in */
-  /* Entrance crop = union of the motion's alpha bounds (568 × 930 of the 1080p render) */
-  --entrance-width: min(34vw, 36rem);
-  /* Interactive Fz card (Fase 12.5): renders 720×900 (About) and 320×400 (footer), 4:5 */
-  --fz-card-about-width: min(100%, 26rem);
-  --fz-card-footer-width: 10rem;
-  --fz-card-fade: var(--duration-fast); /* lg+ only; the poster may be the LCP (preloaded, srcset) */
-  --flight-copy-width: 26rem;
-  --defer-render-size: 60rem; /* placeholder height of a not-yet-rendered home section */
-  --flight-scrim-width: min(60vw, 46rem);
-  --flight-copy-inset: calc(var(--spacing-gutter) * 3);
-  --flight-scrim: color-mix(in srgb, var(--ui-canvas) 88%, transparent);
+  /* Hero: pinned cinematic tilt (Phase 06). Scroll travel tuned for a slow, readable tilt. */
+  --hero-travel: 420svh;
+  --hero-travel-mobile: 320svh;
+  --hero-scrim: linear-gradient(90deg, rgb(11 17 27 / 0.86) 0%, rgb(11 17 27 / 0.55) 38%, rgb(11 17 27 / 0) 66%);
+  --hero-scrim-mobile: linear-gradient(0deg, rgb(11 17 27 / 0.92) 0%, rgb(11 17 27 / 0.55) 45%, rgb(11 17 27 / 0) 75%);
+  --hotspot-size: 2.75rem;
+  --hotspot-ring: var(--ui-amber);
 
-  /* Accents (Fase 7, React Bits adaptations) */
-  --shine-color: var(--ui-accent);
-  --shine-duration: 1400ms;
-  --spotlight-color: color-mix(in srgb, var(--ui-accent) 9%, transparent);
-  --spotlight-size: 22rem;
+  /* Decorative light and steam (idle layers) */
+  --lamp-glow: radial-gradient(closest-side, rgb(240 206 160 / 0.42), rgb(228 184 125 / 0.12) 55%, transparent);
+  --steam-color: rgb(229 237 245 / 0.5);
 
+  /* Physical props drawn in SVG (contact desk); same materials as the hero render */
+  --prop-wood: #7a5236;
+  --prop-wood-dark: #3f2717;
+  --prop-metal: #15181c;
+  --prop-metal-soft: #1d242c;
+  --prop-kraft: #c7a477;
+  --prop-kraft-dark: #b8925f;
+  --prop-kraft-line: #a07c4f;
+  --prop-ceramic: #e9e4da;
+
+  --defer-render-size: 60rem;
 }
 
 :root {
@@ -289,16 +283,10 @@
   --duration-fast: 150ms;
   --duration-base: 240ms;
   --duration-slow: 420ms;
-  --duration-reveal: 700ms;
-  --stagger: 60ms;
-  --reveal-distance: 0.5rem;
-  /* Hero intro start times (Fase 10.5; docs/3D_PLAN.md → entrance timeline) */
-  --intro-line: 150ms;
-  --intro-eyebrow: 250ms;
-  --intro-lead: 400ms;
-  --intro-cta: 550ms;
-  --intro-status: 700ms;
-  --intro-hint: 2000ms;
+  --duration-reveal: 720ms;
+  --duration-ambient: 6s;
+  --stagger: 70ms;
+  --reveal-distance: 1rem;
 
   /* Border, z-index */
   --border-hairline: 1px;
@@ -310,8 +298,7 @@
   --z-modal: 50;
   --z-toast: 60;
 
-  /* Theme: follow the OS unless <html data-theme> pins it. :where() keeps specificity at
-     (0,1,0) so admin.css (which pins its own scheme) always wins. */
+  /* The dashboard pins its own scheme; :where() keeps specificity low so admin.css wins. */
   color-scheme: light dark;
 }
 :root:where([data-theme="light"]) {
@@ -320,440 +307,68 @@
 :root:where([data-theme="dark"]) {
   color-scheme: dark;
 }
-
-/* New UI re-asserts the site scheme. Needed while legacy pages pin :root to dark; harmless after. */
-.site-scheme {
-  color-scheme: light dark;
-}
-:root[data-theme="light"] .site-scheme {
-  color-scheme: light;
-}
-:root[data-theme="dark"] .site-scheme {
+.site-scheme,
+.scheme-dark,
+html:has(.site-frame) {
   color-scheme: dark;
 }
+
 /* Public pages (SiteChrome adds .site-frame): reserve the scrollbar gutter so the modal menu's
-   scroll lock does not shift layout, and offset anchors below the sticky header. Scoped so the
-   dashboard keeps its own html rules. */
+   scroll lock does not shift layout, and offset anchors below the sticky header. */
 html:has(.site-frame) {
   scrollbar-gutter: stable;
   scroll-padding-top: var(--nav-height);
+  background: var(--ocean-950);
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.site-frame) {
     scroll-behavior: smooth;
   }
 }
-/* ShinyText (React Bits, adapted): one sweep of the accent across the text. Outside the sweep the
-   text is plain (color token), so it is intact without JS and follows theme changes. */
-.shiny-text[data-shine="run"] {
-  background-image: linear-gradient(
-    110deg,
-    currentColor 0%,
-    currentColor 42%,
-    var(--shine-color) 50%,
-    currentColor 58%,
-    currentColor 100%
-  );
-  background-size: 250% 100%;
-  background-repeat: no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shine-sweep var(--shine-duration) var(--ease-standard) 1 both;
-}
-@keyframes shine-sweep {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0% 0;
-  }
-}
 
-/* Spotlight on project cards (React Bits SpotlightCard, adapted): a soft accent light under the
-   pointer on hover, centred while the card's link has keyboard focus. Decorative only. */
-.card-spotlight {
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(
-    var(--spotlight-size) circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    var(--spotlight-color),
-    transparent 70%
-  );
-  transition: opacity var(--duration-base) var(--ease-standard);
-}
-@media (hover: hover) and (pointer: fine) {
-  .group:hover > .card-spotlight {
-    opacity: 1;
-  }
-}
-.group:has(a[data-card-link]:focus-visible) > .card-spotlight {
-  --spot-x: 50%;
-  --spot-y: 40%;
-  opacity: 1;
-}
-
-
-/* Motion (Fase 8): before GSAP is ready, hide only the intro elements it will animate, and only when
-   JS runs and motion is allowed (html.js-motion is set by the inline script in layout.tsx, removed by
-   a 2.5 s failsafe). After that GSAP controls visibility itself; late content is never hidden.
-   [data-reveal] is not pre-hidden (Fase 12.8): reveals only apply below the first screen, which is not
-   visible at load anyway; hiding them here delayed the LCP of pages whose first block is a reveal. */
-@media (prefers-reduced-motion: no-preference) {
-  html.js-motion:not(.motion-ready) [data-intro] {
-    opacity: 0;
-  }
-  html.js-motion:not(.motion-ready) [data-intro-line] {
-    transform: scaleX(0);
-  }
-  html.js-motion:not(.motion-ready) [data-draw] .draw {
-    stroke-dasharray: 1;
-    stroke-dashoffset: 1;
-  }
-  html.js-motion:not(.motion-ready) [data-draw] .draw-fade {
-    opacity: 0;
-  }
-}
-
-/* ThemedPicture: show the variant of the SITE theme. Before hydration CSS decides (data-theme or
-   the OS); after hydration [data-shown] decides. The hidden variant is display:none + lazy, so it is
-   never downloaded until the theme switches to it. */
-.themed-picture > picture {
-  display: none;
-}
-.themed-picture:not([data-shown]) > .themed-picture__light,
-.themed-picture[data-shown="light"] > .themed-picture__light,
-.themed-picture[data-shown="dark"] > .themed-picture__dark {
-  display: block;
-  height: 100%;
-}
-:root:where([data-theme="dark"]) .themed-picture:not([data-shown]) > .themed-picture__light {
-  display: none;
-}
-:root:where([data-theme="dark"]) .themed-picture:not([data-shown]) > .themed-picture__dark {
-  display: block;
-  height: 100%;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .themed-picture:not([data-shown]) > .themed-picture__light {
-    display: none;
-  }
-  :root:not([data-theme="light"]) .themed-picture:not([data-shown]) > .themed-picture__dark {
-    display: block;
-    height: 100%;
-  }
-}
-
-/* Home fly-through (Fase 10.5). Default (no JS, reduced motion): a plain list of stills + text.
-   With html.js-motion (set before paint) the section becomes a pinned scrub stage; the scrub engine
-   only sets opacity on the media and the copy, so the layout never shifts after hydration. */
-.flight {
-  position: relative;
-}
-.flight-stage {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-section-sm);
-  padding-block: var(--spacing-section-sm);
-}
-.flight-scenes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-section-sm);
-}
-.flight-scene {
-  display: grid;
-  gap: var(--spacing-gutter);
-  padding-inline: var(--spacing-gutter);
-}
-.flight-media {
-  position: relative;
-  overflow: hidden;
-  aspect-ratio: 16 / 9;
-}
-/* Off-screen sections of long pages (Fase 12.1): skipped until near the viewport; the remembered
-   size (auto) keeps the scroll height stable once a section has rendered. */
+/* Sections below the first screens render on approach (content-visibility). */
 .defer-render {
   content-visibility: auto;
   contain-intrinsic-size: auto var(--defer-render-size);
 }
 
-/* Connectors are camera moves between scenes: only part of the pinned film, not of the static list. */
-.flight-scene--connector {
-  display: none;
-}
-.flight-media > *,
-.flight-still img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.flight-video {
-  z-index: 1;
-}
-.flight-skip {
-  align-self: flex-start;
-  margin-inline: var(--spacing-gutter);
-}
+/* Motion pre-hide: only with JS + motion allowed; MotionController adds .motion-ready once the
+   intro has started, and layout.tsx drops .js-motion after 2.5 s if it never does. */
 @media (prefers-reduced-motion: no-preference) {
-  html.js-motion .flight {
-    height: calc(var(--flight-length) * 100svh);
-  }
-  html.js-motion .flight-stage {
-    position: sticky;
-    top: 0;
-    display: block;
-    height: 100svh;
-    overflow: hidden;
-    padding: 0;
-  }
-  html.js-motion .flight-scenes,
-  html.js-motion .flight-scene {
-    position: absolute;
-    inset: 0;
-    display: block;
-    padding: 0;
-  }
-  html.js-motion .flight-media {
-    position: absolute;
-    inset: 0;
-    aspect-ratio: auto;
-  }
-  html.js-motion .flight-scene:not(:first-child) .flight-media,
-  html.js-motion .flight-scene:not(:first-child) .flight-copy {
+  html.js-motion:not(.motion-ready) [data-intro] {
     opacity: 0;
+    transform: translateY(var(--reveal-distance));
   }
-  html.js-motion .flight-media.has-clip .flight-still {
-    opacity: 0;
+  html.js-motion:not(.motion-ready) [data-intro-line] {
+    transform: scaleX(0);
   }
-  /* Copy on a soft scrim of the canvas colour (the renders share it, so the edge is invisible). */
-  html.js-motion .flight-scene::after {
-    content: "";
-    position: absolute;
-    inset: 0 auto 0 0;
-    z-index: 2;
-    width: var(--flight-scrim-width);
-    background: linear-gradient(90deg, var(--flight-scrim) 30%, transparent);
-    pointer-events: none;
+  html.js-motion [data-intro],
+  html.js-motion [data-intro-line] {
+    transition:
+      opacity var(--duration-slow) var(--ease-enter),
+      transform var(--duration-slow) var(--ease-enter);
   }
-  html.js-motion .flight-copy {
-    position: absolute;
-    top: 50%;
-    left: var(--spacing-gutter);
-    z-index: 3;
-    width: min(42vw, var(--flight-copy-width));
-    translate: 0 -50%;
+  html.js-motion [data-intro-line] {
+    transform-origin: left;
+    transition-duration: var(--duration-reveal);
   }
-  html.js-motion .flight-skip {
-    position: absolute;
-    right: var(--spacing-gutter);
-    bottom: var(--spacing-gutter);
-    z-index: 4;
-    margin: 0;
+  html.js-motion [data-intro="lead"] {
+    transition-delay: 120ms;
   }
-}
-@media (prefers-reduced-motion: no-preference) and (max-width: 53.75rem) {
-  html.js-motion .flight-scene::after {
-    inset: auto 0 0 0;
-    width: auto;
-    height: 55%;
-    background: linear-gradient(0deg, var(--flight-scrim) 45%, transparent);
+  html.js-motion [data-intro="cta"],
+  html.js-motion [data-intro="visual"] {
+    transition-delay: 240ms;
   }
-  html.js-motion .flight-copy {
-    top: auto;
-    right: var(--spacing-gutter);
-    bottom: calc(var(--flight-copy-inset) + env(safe-area-inset-bottom));
-    width: auto;
-    translate: none;
-  }
-  html.js-motion .flight-skip {
-    right: auto;
-    left: var(--spacing-gutter);
-    bottom: calc(var(--spacing-gutter) + env(safe-area-inset-bottom));
-  }
-}
-@media (min-width: 64rem) {
-  .flight-scene {
-    grid-template-columns: 7fr 5fr;
-    align-items: center;
+  html.js-motion [data-intro="status"] {
+    transition-delay: 360ms;
   }
 }
 
-/* "Scroll to explore ↓" hides once the page scrolls (inner span, so GSAP's inline opacity on the
-   paragraph is left alone). */
-.scroll-hint > span {
-  transition: opacity var(--duration-base) var(--ease-exit);
-}
-.scroll-hint[data-hidden] > span {
-  opacity: 0;
-}
-
-/* Hero entrance (Fase 10.5). The renders carry the canvas colour, so the visual has no frame.
-   Poster choice before hydration: the first frame (Fz card) only when JS runs with motion allowed
-   (html.js-motion); otherwise the last frame (locked stack). The video shows only while it plays
-   and after it ends (its last frame equals the stack poster). */
-.hero-entrance {
-  display: none;
-  position: relative;
-  aspect-ratio: 4 / 5;
-  width: min(100%, var(--entrance-width));
-  margin-inline: auto;
-}
-/* Desktop only (Checkpoint B2, variant C): on phones the stacked hero puts the visual below the first
-   screen, where it would play unseen and add ≈ 0.6–1.3 s of simulated LCP; the fly-through opens
-   with the same stack there. */
-@media (min-width: 64rem) {
-  .hero-entrance {
-    display: block;
-  }
-}
-.hero-entrance > * {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.hero-entrance__start {
-  display: none;
-}
-/* "done" keeps the same poster: the video's last frame covers it. Swapping in the end poster there
-   would paint a new large image and move the LCP to the end of the clip. */
-html.js-motion .hero-entrance:not([data-state="still"]) .hero-entrance__start {
-  display: block;
-}
-html.js-motion .hero-entrance:not([data-state="still"]) .hero-entrance__end {
-  display: none;
-}
-.hero-entrance__video {
-  object-fit: cover;
-  opacity: 0;
-}
-/* 1px inside the poster (Fase 12.1): with sub-pixel sizes the video box could end up a row of pixels
-   larger than the poster, and Chrome then reported its first frame (≈ 570 ms) as a new, larger LCP
-   candidate. The edge is invisible: the clip and the poster share the canvas colour. */
-.hero-entrance > :is(.hero-entrance__video, .hero-entrance__idle, .hero-entrance__seq) {
-  inset: 1px;
-  width: calc(100% - 2px);
-  height: calc(100% - 2px);
-}
-.hero-entrance:is([data-state="playing"], [data-state="done"], [data-state="idle"], [data-state="tilt"]) .hero-entrance__video {
-  opacity: 1;
-}
-/* Fase 12.5: idle loop and hover tilt over the entrance's last frame (identical first frames). */
-.hero-entrance__idle,
-.hero-entrance__seq {
-  opacity: 0;
-}
-.hero-entrance[data-state="idle"] .hero-entrance__idle,
-.hero-entrance[data-state="tilt"] .hero-entrance__seq {
-  opacity: 1;
-}
-.hero-entrance__seq:not([src]) {
-  visibility: hidden;
-}
-
-/* Interactive Fz card (Fase 12.5, components/interactive/FzCard.tsx). Pre-rendered layers stacked
-   in a locked 4:5 box (no layout shift); only opacity changes. The renders carry the canvas colour of
-   the surface they sit on, so the card has no frame of its own. */
-.fz-card {
-  position: relative;
-  aspect-ratio: 4 / 5;
-}
-.fz-card--about {
-  width: var(--fz-card-about-width);
-}
-.fz-card--footer {
-  width: var(--fz-card-footer-width);
-}
-/* The loaded card fills its lazy slot (LazyFzCard keeps the size before the code arrives). */
-.fz-card.fz-card--fill {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-}
-.fz-card__button {
-  position: absolute;
-  inset: 0;
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: var(--card-radius);
-  background: transparent;
-  cursor: pointer;
-}
-.fz-card__button > * {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.fz-card__button img {
-  width: 100%;
-  height: 100%;
-}
-.fz-card__idle,
-.fz-card__seq,
-.fz-card__back {
-  opacity: 0;
-  transition: opacity var(--fz-card-fade) var(--ease-standard);
-}
-.fz-card[data-layer="idle"] .fz-card__idle,
-.fz-card[data-layer="seq"] .fz-card__seq,
-.fz-card[data-layer="back"] .fz-card__back {
-  opacity: 1;
-}
-.fz-card[data-layer="back"] .fz-card__still {
-  opacity: 0;
-}
-.fz-card__seq:not([src]) {
-  visibility: hidden;
-}
-/* Real contact links over the rendered lines of the back (positions from the Blender projection). */
-.fz-card__contact {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.fz-card__contact a {
-  position: absolute;
-  left: var(--fz-left);
-  max-width: var(--fz-width);
-  translate: 0 -100%;
-  display: inline-flex;
-  min-height: 1.5rem;
-  align-items: flex-end;
-  /* Break only where the markup allows it (the email before "@"); handles never break. */
-  overflow-wrap: normal;
-  white-space: nowrap;
-  pointer-events: auto;
-  font-family: var(--font-body);
-  line-height: var(--text-label--line-height);
-  color: var(--ui-ink);
-  text-decoration: none;
-}
-.fz-card--about .fz-card__contact a {
-  font-size: var(--text-label);
-}
-.fz-card__contact a.fz-card__email {
-  white-space: normal;
-}
-.fz-card--footer .fz-card__contact a {
-  font-size: var(--text-label);
-}
-@media (hover: hover) and (pointer: fine) {
-  .fz-card__contact a:hover {
-    text-decoration: underline;
-  }
-}
-
-/* Locally dark band (footer). */
-.scheme-dark {
-  color-scheme: dark;
+/* Hidden tab: every CSS loop pauses (MotionController sets the attribute). */
+html[data-tab-hidden] *,
+html[data-tab-hidden] *::before,
+html[data-tab-hidden] *::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -767,20 +382,15 @@ html.js-motion .hero-entrance:not([data-state="still"]) .hero-entrance__end {
 }
 
 /* ── Base (minimal on purpose; see header) ─────────────────────────────────── */
-/* In @layer base so utilities (e.g. outline-none) can override it; legacy and admin CSS are
-   unlayered and keep winning on their own pages. */
 @layer base {
   html {
     background: var(--ui-canvas);
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    /* Mobile (Fase 12.4): no grey tap flash; buttons have their own :active feedback. Pull-to-
-       refresh is kept: this is a document, not an app shell. */
     -webkit-tap-highlight-color: transparent;
   }
   body {
     margin: 0;
-    /* viewport-fit=cover (layout.tsx): keep content clear of a landscape notch; 0 elsewhere. */
     padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
     background: var(--ui-canvas);
     color: var(--ui-body);
@@ -791,7 +401,6 @@ html.js-motion .hero-entrance:not([data-state="still"]) .hero-entrance__end {
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
-  /* No double-tap-zoom wait on controls; long-press does not select a control's label. */
   a,
   button,
   summary,
@@ -811,5 +420,593 @@ html.js-motion .hero-entrance:not([data-state="still"]) .hero-entrance__end {
   :focus-visible {
     outline: var(--focus-ring-width) solid var(--ui-focus);
     outline-offset: var(--focus-ring-offset);
+  }
+}
+
+/* ── 4. Components (classes that utilities cannot express cleanly) ─────────── */
+
+/* Hero (DESIGN.md §6). Static by default: one screen, poster + live text. html.hero-scrub (set by
+   the player once frames are ready) turns it into a tall track with a sticky stage. */
+.hero {
+  position: relative;
+  isolation: isolate;
+  background: var(--ui-canvas);
+}
+.hero__stage {
+  position: relative;
+  height: max(100svh, 38rem);
+  overflow: hidden;
+}
+html.hero-scrub .hero {
+  height: var(--hero-travel);
+}
+html.hero-scrub .hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+@media (max-aspect-ratio: 4/5) {
+  html.hero-scrub .hero {
+    height: var(--hero-travel-mobile);
+  }
+}
+.hero__poster,
+.hero__poster img,
+.hero__canvas-slot,
+.hero__canvas-slot > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.hero__poster img,
+.hero__canvas-slot > canvas {
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+.hero__canvas-slot > canvas {
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+.hero__canvas-slot[data-ready] > canvas {
+  opacity: 1;
+}
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--hero-scrim);
+  pointer-events: none;
+}
+.hero__content {
+  position: absolute;
+  inset: auto 0 0 0;
+  pointer-events: none; /* the layer spans the stage; only its own controls take input */
+  padding-block: clamp(5rem, 14svh, 9rem) clamp(4.5rem, 12svh, 8rem);
+  z-index: var(--z-raised);
+}
+.hero__content :is(a, button, p, h1) {
+  pointer-events: auto;
+}
+.hero__skip {
+  position: absolute;
+  right: var(--spacing-gutter);
+  bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+  z-index: calc(var(--z-raised) + 2);
+  display: inline-flex;
+  min-height: var(--hit-area-min);
+  align-items: center;
+  gap: 0.375rem;
+  padding-inline: 1rem;
+  border: 1px solid var(--ui-hairline-strong);
+  border-radius: var(--radius-pill);
+  background: var(--nav-bg);
+  backdrop-filter: blur(var(--nav-blur));
+  color: var(--ui-ink);
+  font-size: var(--text-small);
+  font-weight: 500;
+  transition: border-color var(--duration-fast) var(--ease-standard);
+}
+.hero__skip:hover {
+  border-color: var(--ui-accent);
+}
+.hero__skip svg {
+  width: var(--icon-sm);
+  height: var(--icon-sm);
+}
+@media (max-aspect-ratio: 4/5) {
+  .hero__scrim {
+    background: var(--hero-scrim-mobile);
+  }
+  .hero__content {
+    padding-block: 40svh 5.5rem;
+  }
+}
+
+/* Mask reveal (About/Projects/Journey/Contact headings): each line slides up from behind its own
+   clip. Pre-hidden only with JS + motion; the motion layer adds [data-revealed]. */
+.mask-line {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.mask-line > span {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js-motion [data-mask-reveal]:not([data-revealed]) .mask-line > span {
+    transform: translateY(105%);
+  }
+  html.js-motion [data-mask-reveal] .mask-line > span {
+    transition: transform var(--duration-reveal) var(--ease-enter);
+  }
+  html.js-motion [data-mask-reveal] .mask-line + .mask-line > span,
+  html.js-motion [data-mask-reveal] .mask-line ~ .mask-line > span {
+    transition-delay: var(--stagger);
+  }
+  html.js-motion [data-reveal]:not([data-revealed]):not([data-reveal="group"]),
+  html.js-motion [data-reveal="group"]:not([data-revealed]) > [data-reveal-item] {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance));
+  }
+  html.js-motion [data-reveal]:not([data-reveal="group"]),
+  html.js-motion [data-reveal="group"] > [data-reveal-item] {
+    transition:
+      opacity var(--duration-reveal) var(--ease-enter),
+      transform var(--duration-reveal) var(--ease-enter);
+  }
+  html.js-motion [data-reveal="group"] > [data-reveal-item] {
+    transition-delay: calc(var(--i, 0) * var(--stagger));
+  }
+}
+
+/* Code card caret (About): blinks only while visible and with motion allowed. */
+.code-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.1em;
+  margin-left: 0.15em;
+  vertical-align: -0.2em;
+  background: var(--ui-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-visible] .code-caret {
+    animation: caret-blink 1.1s steps(1) infinite;
+  }
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Projects: a gentle lift + tilt on capable pointers (transform only; no layout shift). */
+.project-tilt {
+  transform: perspective(1200px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) translateY(var(--lift, 0px));
+  transition: transform var(--duration-slow) var(--ease-standard);
+  will-change: auto;
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .group:hover .project-tilt {
+    --lift: -6px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-filter-swap] [data-project] {
+    animation: filter-in var(--duration-slow) var(--ease-enter) both;
+    animation-delay: calc(var(--i, 0) * var(--stagger));
+  }
+}
+@keyframes filter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* Journey rail: a thin line, filled by scroll position (data-journey-progress scaleY). */
+.journey {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  padding-left: 2.25rem;
+}
+.journey__rail {
+  position: absolute;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  left: 0.4375rem;
+  width: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--ui-hairline);
+  overflow: hidden;
+}
+.journey__progress {
+  position: absolute;
+  inset: 0;
+  background: var(--ui-accent);
+  transform-origin: top;
+  transform: scaleY(var(--journey-progress, 1));
+}
+.journey__item {
+  position: relative;
+}
+.journey__dot {
+  position: absolute;
+  top: 0.35rem;
+  left: -2.25rem;
+  width: 1rem;
+  height: 1rem;
+  border: 2px solid var(--ui-accent);
+  border-radius: var(--radius-pill);
+  background: var(--ui-canvas);
+  transition:
+    background-color var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-standard);
+}
+.journey__item[data-kind="experience"] .journey__dot {
+  border-color: var(--ui-amber);
+}
+.journey__item[data-reached] .journey__dot {
+  background: var(--ui-accent);
+}
+.journey__item[data-kind="experience"][data-reached] .journey__dot {
+  background: var(--ui-amber);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js-motion .journey__item:not([data-reached]) > article {
+    opacity: 0.45;
+  }
+  .journey__item > article {
+    transition: opacity var(--duration-slow) var(--ease-standard);
+  }
+}
+
+/* Contact desk illustration */
+.contact-desk {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.contact-desk__art {
+  width: 100%;
+  max-width: 30rem;
+  height: auto;
+}
+.contact-desk__glow {
+  fill: rgb(228 184 125 / 0.22);
+  filter: blur(18px);
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+.contact-desk__bulb {
+  fill: var(--ui-amber-hover);
+  transition: fill var(--duration-base) var(--ease-standard);
+}
+.contact-desk[data-lamp="off"] .contact-desk__glow {
+  opacity: 0;
+}
+.contact-desk[data-lamp="off"] .contact-desk__bulb {
+  fill: var(--prop-metal-soft);
+}
+.contact-desk__flap {
+  fill: var(--prop-kraft-dark);
+  stroke: var(--prop-kraft-line);
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transition: transform var(--duration-slow) var(--ease-enter);
+}
+.contact-desk[data-envelope="open"] .contact-desk__flap {
+  transform: scaleY(-1);
+}
+.steam {
+  fill: none;
+  stroke: var(--steam-color);
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-visible] .steam {
+    animation: steam-rise var(--duration-ambient) var(--ease-drift) infinite;
+  }
+  [data-visible] .steam--2 {
+    animation-delay: calc(var(--duration-ambient) / -2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .steam {
+    opacity: 0.35;
+  }
+}
+@keyframes steam-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+.contact-desk__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.contact-desk__button {
+  display: inline-flex;
+  min-height: var(--hit-area-min);
+  align-items: center;
+  padding-inline: 1rem;
+  border: 1px solid var(--ui-field);
+  border-radius: var(--radius-pill);
+  color: var(--ui-body);
+  font-size: var(--text-small);
+  font-weight: 500;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+.contact-desk__button:hover {
+  color: var(--ui-ink);
+}
+.contact-desk__button[aria-pressed="true"] {
+  border-color: var(--ui-amber);
+  color: var(--ui-ink);
+}
+
+/* Hero hotspots (Phase 07, registry "hero-decor"). Outer .hotspot: position (translate3d written
+   by HeroHotspots) and visibility. Inner layers: idle / hover / press, CSS only. */
+.hero__hotspots {
+  position: absolute;
+  inset: 0;
+  z-index: calc(var(--z-raised) + 1);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+.hero__hotspots[data-active] {
+  opacity: 1;
+}
+.hotspot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--hotspot-size);
+  height: var(--hotspot-size);
+  margin: calc(var(--hotspot-size) / -2) 0 0 calc(var(--hotspot-size) / -2);
+  pointer-events: auto;
+  border-radius: var(--radius-pill);
+  will-change: transform;
+  -webkit-tap-highlight-color: transparent;
+}
+.hotspot[hidden] {
+  display: none;
+}
+.hotspot--decor {
+  pointer-events: none;
+}
+.hotspot__ring {
+  position: absolute;
+  inset: 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--ui-amber);
+  box-shadow: 0 0 0 0.375rem rgb(228 184 125 / 0.28);
+  transition:
+    transform var(--duration-base) var(--ease-standard),
+    box-shadow var(--duration-base) var(--ease-standard);
+}
+.hotspot__label {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.25rem);
+  translate: -50% 0.25rem;
+  white-space: nowrap;
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background: var(--ocean-950);
+  border: 1px solid var(--ui-hairline-strong);
+  color: var(--ui-ink);
+  font-size: var(--text-meta);
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    translate var(--duration-fast) var(--ease-standard);
+}
+.hotspot:focus-visible .hotspot__label,
+.hotspot:active .hotspot__label {
+  opacity: 1;
+  translate: -50% 0;
+}
+.hotspot:focus-visible {
+  outline-offset: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hotspot:hover .hotspot__label {
+    opacity: 1;
+    translate: -50% 0;
+  }
+  .hotspot:hover .hotspot__ring {
+    transform: scale(1.25);
+    box-shadow: 0 0 0 0.5rem rgb(228 184 125 / 0.32);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-visible] .hotspot__ring {
+    animation: hotspot-breathe 3.2s var(--ease-drift) infinite;
+  }
+  .hotspot:hover .hotspot__ring,
+  .hotspot:focus-visible .hotspot__ring {
+    animation: none;
+  }
+}
+@keyframes hotspot-breathe {
+  50% {
+    box-shadow: 0 0 0 0.625rem rgb(228 184 125 / 0.12);
+  }
+}
+.hotspot__fx {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Coffee: steam above the mug (the only steam; none is baked into the render). */
+.hotspot__fx--coffee {
+  left: 50%;
+  bottom: 60%;
+  width: 2.5rem;
+  height: 4.5rem;
+  translate: -50% 0;
+  background:
+    radial-gradient(closest-side, var(--steam-color), transparent) 30% 70% / 0.9rem 2.6rem no-repeat,
+    radial-gradient(closest-side, var(--steam-color), transparent) 65% 40% / 0.8rem 2.4rem no-repeat;
+  filter: blur(3px);
+  opacity: 0.35;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-visible] .hotspot__fx--coffee {
+    animation: steam-drift var(--duration-ambient) var(--ease-drift) infinite;
+  }
+  .hotspot:hover .hotspot__fx--coffee {
+    animation-duration: 3s;
+  }
+  .hotspot[data-ripple="1"] .hotspot__ring,
+  .hotspot[data-ripple="0"]:focus .hotspot__ring {
+    animation: ripple 600ms var(--ease-enter);
+  }
+}
+@keyframes steam-drift {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: translateY(0.5rem) scaleX(0.9);
+  }
+  50% {
+    opacity: 0.55;
+    transform: translateY(-0.75rem) scaleX(1.1);
+  }
+}
+@keyframes ripple {
+  from {
+    box-shadow: 0 0 0 0 rgb(229 237 245 / 0.5);
+  }
+  to {
+    box-shadow: 0 0 0 1.25rem rgb(229 237 245 / 0);
+  }
+}
+
+/* Lamp: a warm pool of light; aria-pressed raises it. Opacity only. */
+.hotspot__fx--lamp {
+  left: 50%;
+  top: 50%;
+  width: 18rem;
+  height: 12rem;
+  translate: -50% -20%;
+  background: var(--lamp-glow);
+  mix-blend-mode: screen;
+  opacity: 0.18;
+  transition: opacity var(--duration-slow) var(--ease-standard);
+}
+.hero__hotspots[data-lamp="on"] .hotspot__fx--lamp {
+  opacity: 0.75;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hotspot:hover .hotspot__fx--lamp {
+    opacity: 0.4;
+  }
+  .hero__hotspots[data-lamp="on"] .hotspot:hover .hotspot__fx--lamp {
+    opacity: 0.85;
+  }
+}
+
+/* Paper and notebook: a soft sheen + lift shadow on hover/focus (light, not a duplicate object). */
+.hotspot__fx--report,
+.hotspot__fx--notebook,
+.hotspot__fx--envelope,
+.hotspot__fx--laptop {
+  left: 50%;
+  top: 50%;
+  width: 9rem;
+  height: 6rem;
+  translate: -50% -50%;
+  border-radius: 0.75rem;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.12) 50%, transparent 70%) 150% 0 / 250% 100% no-repeat;
+  opacity: 0;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    background-position var(--duration-reveal) var(--ease-enter);
+}
+.hotspot:focus-visible .hotspot__fx,
+.hotspot:hover .hotspot__fx {
+  opacity: 1;
+  background-position: -50% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-visible] .hotspot__fx--report {
+    animation: paper-breeze 5s var(--ease-drift) infinite;
+  }
+}
+@keyframes paper-breeze {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.6;
+    background-position: 40% 0;
+  }
+}
+
+/* VS Code caret: blinks over the baked caret; brightens while the laptop link is hovered. */
+.hotspot__decor--caret {
+  position: absolute;
+  inset: -0.5rem -0.125rem;
+  border-radius: 1px;
+  background: rgb(174 175 173 / 0.9);
+  width: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-visible] .hotspot__decor--caret {
+    animation: caret-blink 1.06s steps(1) infinite;
+  }
+}
+.hero__hotspots:has([data-spot="laptop"]:hover, [data-spot="laptop"]:focus-visible) .hotspot__decor--caret {
+  background: var(--ui-accent-hover);
+  box-shadow: 0 0 6px var(--ui-accent);
+}
+
+/* Plant: dappled light drifting over the leaves (the render is one plate, so leaves cannot
+   bend; the light moves instead). */
+.hotspot__decor--plant {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7rem;
+  height: 7rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(240 206 160 / 0.14), transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-visible] .hotspot__decor--plant {
+    animation: leaf-light 7s var(--ease-drift) infinite;
+  }
+}
+@keyframes leaf-light {
+  0%,
+  100% {
+    transform: translate(-6%, 2%) rotate(-4deg);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translate(6%, -3%) rotate(5deg);
+    opacity: 1;
   }
 }

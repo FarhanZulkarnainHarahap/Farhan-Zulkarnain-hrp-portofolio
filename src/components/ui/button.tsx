@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "link";
+export type ButtonVariant = "primary" | "cta" | "secondary" | "ghost" | "link";
 export type ButtonSize = "sm" | "md" | "lg";
 
 const base =
@@ -15,6 +15,8 @@ const base =
 const variants: Record<ButtonVariant, string> = {
   primary:
     "rounded-(--button-radius) bg-(--button-primary-bg) text-(color:--button-primary-text) hover:bg-(--button-primary-bg-hover)",
+  // Amber: the single call to action of a view (DESIGN.md §2).
+  cta: "rounded-(--button-radius) bg-(--button-cta-bg) text-(color:--button-cta-text) hover:bg-(--button-cta-bg-hover)",
   secondary:
     "rounded-(--button-radius) border border-(color:--button-secondary-border) bg-(--button-secondary-bg) text-(color:--button-secondary-text) hover:bg-(--button-secondary-bg-hover)",
   ghost:

@@ -1,8 +1,8 @@
 /**
  * Open Graph / Twitter images (Fase 9.3) rendered with next/og at 1200×630.
- * - Fonts: local OFL woff files in src/assets/og (Newsreader, Geist, Geist Mono; see docs/CREDITS.md);
+ * - Fonts: local OFL woff files in src/assets/og (Space Grotesk 500, Manrope 400; see docs/CREDITS.md);
  *   no font service is called.
- * - Colors: next/og cannot read CSS variables, so OG_COLORS mirrors DESIGN.md → colors.light.
+ * - Colors: next/og cannot read CSS variables, so OG_COLORS mirrors DESIGN.md (Midnight Ocean).
  * - Project images: fetched from the existing image URL (Cloudinary → JPG); any failure falls back
  *   to a text-only layout.
  */
@@ -14,31 +14,32 @@ import { isCloudinaryImage, validImageSource } from "@/lib/image-loader";
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-/** DESIGN.md → colors.light (keep in sync). */
+/** DESIGN.md → Midnight Ocean palette (keep in sync). */
 const OG_COLORS = {
-  canvas: "#FAF8F4",
-  surface: "#F2EEE7",
-  ink: "#1A1917",
-  body: "#4A4843",
-  muted: "#6B6760",
-  hairline: "#E4DED3",
-  accent: "#A34A27",
-  accentSoft: "#F5E6DD",
+  canvas: "#0B111B",
+  surface: "#141F2E",
+  ink: "#E5EDF5",
+  body: "#9CAFC1",
+  muted: "#7E92A6",
+  hairline: "#2C4055",
+  accent: "#E4B87D",
+  accentSoft: "#233447",
 };
 
 let fontData: Promise<
-  { name: string; data: Buffer; weight: 400; style: "normal" }[]
+  { name: string; data: Buffer; weight: 400 | 500; style: "normal" }[]
 > | null = null;
 function fonts() {
   fontData ??= Promise.all(
-    [
-      ["Newsreader", "newsreader-latin-400-normal.woff"],
-      ["Geist", "geist-sans-latin-400-normal.woff"],
-      ["Geist Mono", "geist-mono-latin-400-normal.woff"],
-    ].map(async ([name, file]) => ({
+    (
+      [
+        ["Space Grotesk", "space-grotesk-latin-500-normal.woff", 500],
+        ["Manrope", "manrope-latin-400-normal.woff", 400],
+      ] as const
+    ).map(async ([name, file, weight]) => ({
       name,
       data: await readFile(join(process.cwd(), "src/assets/og", file)),
-      weight: 400 as const,
+      weight,
       style: "normal" as const,
     })),
   );
@@ -95,14 +96,14 @@ export async function renderOg({
         padding: 64,
         backgroundColor: c.canvas,
         color: c.ink,
-        fontFamily: "Geist",
+        fontFamily: "Manrope",
       }}
     >
       <div
         style={{
           display: "flex",
           justifyContent: "space-between",
-          fontFamily: "Geist Mono",
+          fontFamily: "Manrope",
           fontSize: 20,
           color: c.muted,
           letterSpacing: 2,
@@ -132,7 +133,7 @@ export async function renderOg({
                     borderRadius: 999,
                     backgroundColor: c.accentSoft,
                     color: c.ink,
-                    fontFamily: "Geist Mono",
+                    fontFamily: "Manrope",
                     fontSize: 18,
                     letterSpacing: 1,
                   }}
@@ -145,7 +146,7 @@ export async function renderOg({
           <div
             style={{
               display: "flex",
-              fontFamily: "Newsreader",
+              fontFamily: "Space Grotesk",
               fontSize: withImage ? 64 : 84,
               lineHeight: 1.05,
               letterSpacing: -1.5,
@@ -187,7 +188,7 @@ export async function renderOg({
           display: "flex",
           alignItems: "center",
           gap: 20,
-          fontFamily: "Geist Mono",
+          fontFamily: "Manrope",
           fontSize: 20,
           color: c.muted,
         }}

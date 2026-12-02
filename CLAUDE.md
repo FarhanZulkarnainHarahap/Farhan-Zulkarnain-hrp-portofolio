@@ -36,66 +36,36 @@
 ## Lint
 - Lint harus 0 error, tanpa pengecualian file aplikasi di eslint.config.mjs.
 
-## Struktur halaman
-- Setiap halaman punya tujuan sendiri (lihat "Peta Halaman" di docs/PAGE_MAP.md).
-  /about, /journey, /projects, /contact harus menjadi HALAMAN MANDIRI dengan isi lebih dalam dari beranda,
-  bukan potongan beranda.
+## Struktur halaman (Midnight Ocean, lihat DESIGN.md §5)
+- Beranda satu halaman dengan anchor berurutan: Hero `#home` → About `#about` → Projects `#projects` →
+  Journey `#journey` → Contact `#contact` → Footer. Navbar: Home, About, Projects, Journey, Contact, Hire Me.
+- /about, /journey, /projects, /projects/[slug], /contact tetap ada sebagai HALAMAN MANDIRI yang lebih
+  dalam dari section beranda (URL lama dan redirect 308 dipertahankan).
 - Pertahankan: rute yang ada, metadata dan canonical tiap halaman, sitemap.ts, robots.ts,
   skip-to-content, command palette ⌘K, dan form kontak yang berfungsi.
 
 ## Desain
-- DESIGN.md adalah sumber kebenaran visual. Semua warna, font, spacing, radius, dan motion memakai token.
-  Tidak ada nilai hardcode.
-- Gaya: portofolio profesional, bersih, tenang, berkelas. Hilangkan semua istilah "Kinetic Systems",
-  "System Initialized", "Transmission", "Capability Graph", "Trajectory Map", "FZH-001".
-- Copywriting: bahasa Inggris profesional, kecuali saya minta lain.
+- DESIGN.md ("Midnight Ocean") adalah sumber kebenaran visual dan motion. Semua warna, font, spacing,
+  radius, dan motion memakai token di src/app/globals.css. Tidak ada nilai hardcode.
+- Situs publik dark-only (`.site-scheme` / `html:has(.site-frame)` → color-scheme dark). Toggle tema
+  publik sudah dihapus; ThemeProvider tetap dipasang di root hanya demi dashboard.
+- Kontras diukur dengan `node design/contrast.mjs` (harus exit 0). Teks muted tidak boleh di atas Elevated.
+- Copywriting: bahasa Inggris profesional, kecuali saya minta lain. Jangan mengarang kredensial,
+  klien, angka, atau tanggal.
 - Animasi wajib menghormati prefers-reduced-motion dan tidak boleh memperburuk LCP/CLS.
-- Token ada di src/app/globals.css (primitive → semantic `--ui-*` + `@theme` → component). Tema via
-  `light-dark()`; jangan pakai utilitas `dark:`. Elemen yang butuh skema sendiri pakai class
-  `.site-scheme` / `.scheme-dark` (token di-deklarasi ulang di sana), bukan `color-scheme` lepas.
-- Komponen dasar di src/components/ui/, frame situs di src/components/site/ (dipasang lewat
-  src/app/(site)/layout.tsx; app/not-found.tsx memasangnya sendiri).
-- Motion: GSAP lewat src/lib/gsap.ts (token, reduced-motion = tanpa tween). Reveal memakai
-  IntersectionObserver (src/components/motion/MotionController.tsx). ScrollTrigger TIDAK dimuat di halaman
-  mana pun; kalau 3D di Fase 10 butuh efek scroll, import ScrollTrigger secara dinamis hanya di chunk
-  komponen 3D. Rencana dan keputusan motion di docs/MOTION_PLAN.md.
-- legacy-kinetic.css dan wrapper `.legacy-root` sudah dihapus (Fase 11); jangan dihidupkan lagi.
+  Satu otoritas scroll (scroll native). Hanya hero yang di-pin. Registry animasi: src/lib/motion/registry.ts.
+- Komponen dasar di src/components/ui/, frame situs di src/components/site/.
+- Sistem visual lama (Kinetic, Fz card, fly-through, entrance, accents, StackAnatomy, ThemedPicture,
+  public/3d) sudah dihapus di Midnight Ocean Fase 01; jangan dihidupkan lagi.
 
-## 3D (Blender)
-- 3D hanya sebagai AKSEN, bukan tema. Sumber .blend di design/blender/, hasil ekspor di public/3d/.
-- Budget: tiap GLB <= 1.5 MB (Draco/Meshopt), tekstur <= 2K WebP, total 3D halaman utama <= 3 MB.
-- Wajib ada poster WebP/AVIF sebagai fallback (mobile, reduced-motion, WebGL mati), dan wajib lazy-load.
-- Jangan memakai generate_3d atau fitur berbayar lain tanpa izin saya. Poly Haven (CC0) boleh dipakai.
-  Untuk Sketchfab, cek lisensinya dan catat di docs/CREDITS.md.
-- SEMUA aset 3D baru WAJIB dibuat lewat MCP blender (execute_blender_code, look, get_scene_info,
-  search_assets/import_asset) dan Blender Skills: /blender-director sebagai titik awal, lalu
-  /minimalist-style, /procedural-modeling, /hard-surface, /materials, /lighting, /lookdev, /rendering,
-  /asset-optimization, /export-pipeline, /qa-review. Dikerjakan di Fase 10.
-- DILARANG: memakai ulang GLB/model lama Kinetic (dulu public/models; dihapus di Fase 11, hanya ada
-  di riwayat git), membuat geometri 3D langsung dengan kode three.js sebagai pengganti aset Blender,
-  atau mengambil model dari sumber lain tanpa izin saya.
-- Hasil Fase 10 / 10.5 (lihat docs/3D_PLAN.md):
-  - HeroModel three.js DIHAPUS di Fase 10.5 (beserta three, @types/three, hero3d/, webgl-capability.ts,
-    token --model-*, hero-model.glb). Jangan pakai three.js / WebGL lagi tanpa izin.
-  - Visual hero = entrance kartu Fz (video Blender, desktop lg+ saja): src/components/home/HeroEntrance.tsx,
-    poster ThemedPicture (frame 1 = kartu utuh bila html.js-motion; selain itu frame terakhir = tumpukan),
-    aset public/3d/entrance/ (varian C, Checkpoint B2: potongan 4:5 864 × 1080, `--entrance-width:
-    min(34vw, 36rem)`, poster di-preload; mobile tanpa entrance). Aturan LCP = WAKTU, bukan elemen:
-    LCP ≤ 2,0 dtk Lighthouse mobile (throttling bawaan), ≤ 1,2 dtk desktop, CLS < 0,05. Poster boleh
-    jadi LCP asal AVIF/WebP kecil, di-preload dengan fetchpriority="high", srcset pas, tanpa menunggu
-    JS (dijaga tests/entrance.spec.ts di 1024–1920, light + dark). Hero mengisi layar pertama
-    (min-height) supaya section di bawahnya tidak ter-paint saat load.
-  - Fly-through beranda: src/components/flythrough/ (scrub.ts = port engine skill scroll-world, FlyThrough.tsx,
-    content.ts = copy disetujui). Klip per tema di public/3d/flight/. Tanpa JS / reduced motion = daftar
-    still + teks; dengan html.js-motion = stage sticky + scrub. 0 rAF saat diam; destroy saat unmount.
-  - Seam: semua klip dipotong dari SATU timeline Blender (scene Card); entrance = potongan render 16:9 yang
-    sama (bukan render terpisah).
-  - DeviceMockup DIHAPUS di Fase 10.5: gambar utama studi kasus = ProjectImage biasa (16:10, radius
-    `--media-radius`, border hairline; tanpa priority sejak Fase 12.2: di bawah lipatan di ponsel, bukan LCP). Scene Device di .blend hanya arsip; jangan dipasang lagi.
-  - Render per tema lewat src/components/media/ThemedPicture.tsx (hanya varian aktif diunduh).
-  - DotGrid (WebGL) DIHAPUS; yang tersisa hanya pola titik CSS statis `.dot-pattern` (token `--dots-*`).
-  - Mengubah aset: edit design/blender/portfolio-3d.blend lewat MCP, render ulang, ekspor ke public/3d/,
-    ulangi /qa-review. PNG sumber tidak di-commit ke public/.
+## Hero sinematik (Blender)
+- Scene: design/blender/office-hero.blend, DIBANGUN ULANG oleh design/hero/blender/build_scene.py
+  (Blender 5.2.1 headless dari WSL, `design/hero/blender/run.sh`; Cycles CUDA, OptiX gagal di GTX 1650).
+- Frame diekstrak dari satu master render oleh design/hero/extract-frames.mjs (homografi rotasi eksak;
+  bukti PSNR terhadap render asli di docs/PORTFOLIO_REDESIGN_PROGRESS.md). Pipeline lengkap:
+  design/hero/README.md. Render mentah disimpan di luar Git (../hero-render-work/).
+- Jangan memakai generate_3d / generate_image / generate_video atau layanan berbayar lain tanpa izin saya.
+- DILARANG membuat geometri 3D dengan three.js sebagai pengganti aset Blender.
 
 ## Alur kerja
 - Kerja hanya di branch redesign/professional. Commit kecil per fase/section.

@@ -1,5 +1,5 @@
 /**
- * Site header, mobile menu, command palette, theme toggle and footer (Fase 4).
+ * Site header (anchor nav + Hire Me), mobile menu, command palette and footer (Midnight Ocean).
  * All /api/* reads are answered from fixtures; nothing reaches the real backend from the browser.
  */
 import { test, expect, type BrowserContext } from "@playwright/test";
@@ -37,40 +37,43 @@ const pages = [
   { name: "Contact", path: "/contact" },
 ];
 
-test("header navigates to every page, marks the active link, and appears once", async ({
+test("header: section anchors, active page marking, Hire Me, and one header/footer", async ({
   page,
   context,
 }) => {
   await mockApi(context);
-  await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
   for (const { name, path } of pages) {
-    await nav.getByRole("link", { name, exact: true }).click();
-    await expect(page).toHaveURL(new RegExp(`${path}$`));
-    await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    await page.goto(path);
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name, exact: true })).toHaveAttribute("href", `/#${name.toLowerCase()}`);
     await expect(page.getByRole("banner")).toHaveCount(1);
     await expect(page.getByRole("contentinfo")).toHaveCount(1);
-    await expect(page.getByRole("contentinfo")).not.toContainText("WIB");
   }
-  await page
-    .getByRole("link", { name: "Farhan Zulkarnain", exact: true })
-    .click();
-  await expect(page).toHaveURL(/\/$/);
-  // CV resolves to the API document once documents load.
-  await expect(nav.getByRole("link", { name: /^CV/ })).toHaveAttribute(
-    "href",
-    /\/api\/documents\/.+\/download$/,
-  );
+  await expect(page.getByRole("banner").getByRole("link", { name: "Hire Me" })).toHaveAttribute("href", "/#contact");
+  // Footer reaches every standalone page.
+  for (const label of ["All projects", "About in depth", "Full journey", "Contact page"])
+    await expect(page.getByRole("contentinfo").getByRole("link", { name: label })).toBeVisible();
+  await page.getByRole("link", { name: "Farhan Zulkarnain, home" }).click();
+  await expect(page).toHaveURL(/\/#home$/);
   // Skip link is the first focusable element on a fresh load and targets the page's <main>.
   await page.goto("/about");
   await page.keyboard.press("Tab");
-  await expect(
-    page.getByRole("link", { name: "Skip to content" }),
-  ).toBeFocused();
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
   await expect(page.locator("#main-content")).toHaveCount(1);
+});
+
+test("public pages are dark only and have no theme toggle", async ({ browser }) => {
+  const context = await browser.newContext({ colorScheme: "light" });
+  await mockApi(context);
+  const page = await context.newPage();
+  for (const path of ["/", "/about", "/auth/login"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe("dark");
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(11, 17, 27)");
+    await expect(page.getByRole("button", { name: /theme/i })).toHaveCount(0);
+  }
+  await context.close();
 });
 
 test("404 page keeps the same header and footer", async ({ page, context }) => {
@@ -119,48 +122,14 @@ test("mobile menu opens as a modal sheet, locks scroll, and closes with Esc", as
   ).not.toBe("hidden");
   // Links navigate and close the sheet.
   await trigger.click();
+  await expect(menu.getByRole("link", { name: "Hire Me" })).toBeVisible();
   await menu.getByRole("link", { name: "Contact" }).click();
-  await expect(page).toHaveURL(/\/contact$/);
+  await expect(page).toHaveURL(/\/#contact$/);
   await expect(menu).toBeHidden();
+  await expect(page.locator("#contact-title")).toBeInViewport();
 });
 
-test("theme toggle switches theme and persists after reload", async ({
-  browser,
-}) => {
-  const context = await browser.newContext({ colorScheme: "light" });
-  await mockApi(context);
-  const page = await context.newPage();
-  await page.goto("/projects");
-  const header = page.getByRole("banner");
-  const lightBg = await header.evaluate(
-    (el) => getComputedStyle(el).backgroundColor,
-  );
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: "Switch to dark theme" })
-    .click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await expect(
-    page
-      .getByRole("banner")
-      .getByRole("button", { name: "Switch to light theme" }),
-  ).toBeVisible();
-  const darkBg = await header.evaluate(
-    (el) => getComputedStyle(el).backgroundColor,
-  );
-  expect(darkBg).not.toBe(lightBg);
-  await page
-    .getByRole("banner")
-    .getByRole("button", { name: "Switch to light theme" })
-    .click();
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await context.close();
-});
-
-test("command palette searches pages and API projects, copies email, and switches theme", async ({
+test("command palette searches sections, pages and API projects, and copies email", async ({
   browser,
 }) => {
   const context = await browser.newContext({
@@ -185,10 +154,10 @@ test("command palette searches pages and API projects, copies email, and switche
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(
     "@",
   );
+  await search.fill("all projects");
+  await expect(page.getByRole("option", { name: "All projects" })).toBeVisible();
   await search.fill("dark theme");
-  await page.keyboard.press("Enter");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.keyboard.press("Control+k");
+  await expect(page.getByText(/No results for .dark theme.\./)).toBeVisible();
   await page
     .getByRole("combobox", { name: "Search" })
     .fill(projectsFixture.data[0].title);

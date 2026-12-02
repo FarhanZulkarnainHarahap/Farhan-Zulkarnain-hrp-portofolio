@@ -3,10 +3,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { ExternalMark } from "@/components/ui/button";
-import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { buttonClasses, ExternalMark } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { CV_FALLBACK, isActive, primaryLinks } from "./nav";
+import { CV_FALLBACK, hireLink, primaryLinks, type SectionId } from "./nav";
 
 const iconButton =
   "inline-flex size-(--hit-area-min) items-center justify-center rounded-pill text-ink transition-colors duration-(--duration-fast) ease-standard hover:bg-(--button-ghost-bg-hover) [&_svg]:size-(--icon-md)";
@@ -15,7 +14,7 @@ const iconButton =
  * Full-height sheet built on a modal <dialog>: the rest of the page is inert (focus stays
  * inside), Esc closes it, focus returns to the menu button, and page scroll is locked.
  */
-export function MobileMenu({ cv }: { cv: string }) {
+export function MobileMenu({ cv, active }: { cv: string; active: SectionId | null }) {
   const pathname = usePathname();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -31,7 +30,7 @@ export function MobileMenu({ cv }: { cv: string }) {
 
   // Close when the viewport grows past the mobile breakpoint.
   useEffect(() => {
-    const media = matchMedia("(min-width: 48rem)");
+    const media = matchMedia("(min-width: 64rem)");
     const onChange = () => media.matches && dialog.current?.close();
     media.addEventListener("change", onChange);
     return () => media.removeEventListener("change", onChange);
@@ -43,7 +42,7 @@ export function MobileMenu({ cv }: { cv: string }) {
     <>
       <button
         type="button"
-        className={cn(iconButton, "md:hidden")}
+        className={cn(iconButton, "lg:hidden")}
         aria-label="Open menu"
         aria-haspopup="dialog"
         aria-expanded={open}
@@ -73,9 +72,9 @@ export function MobileMenu({ cv }: { cv: string }) {
         <div className="flex h-full flex-col overflow-y-auto overscroll-contain px-[max(var(--spacing-gutter),env(safe-area-inset-left,0px))] pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]">
           <div className="flex h-(--nav-height) items-center justify-between">
             <Link
-              href="/"
+              href="/#home"
               onClick={close}
-              className="font-heading text-title text-ink"
+              className="inline-flex min-h-(--hit-area-min) items-center font-heading text-title text-ink"
             >
               Farhan Zulkarnain
             </Link>
@@ -97,11 +96,15 @@ export function MobileMenu({ cv }: { cv: string }) {
                     autoFocus={index === 0}
                     onClick={close}
                     aria-current={
-                      isActive(pathname, link.href) ? "page" : undefined
+                      active === link.id
+                        ? pathname === "/"
+                          ? "location"
+                          : "page"
+                        : undefined
                     }
                     className={cn(
                       "flex min-h-14 items-center font-heading text-headline text-ink",
-                      "aria-[current=page]:text-accent",
+                      "aria-[current]:text-accent",
                     )}
                   >
                     {link.label}
@@ -129,7 +132,13 @@ export function MobileMenu({ cv }: { cv: string }) {
                   <ExternalMark />
                 </a>
               )}
-              <ThemeToggle tooltip={false} />
+              <Link
+                href={hireLink.href}
+                onClick={close}
+                className={buttonClasses({ variant: "cta" })}
+              >
+                {hireLink.label}
+              </Link>
             </div>
           </nav>
         </div>

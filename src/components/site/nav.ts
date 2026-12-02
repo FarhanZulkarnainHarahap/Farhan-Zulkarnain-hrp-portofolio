@@ -1,12 +1,29 @@
 import type { Document } from "@/services/api";
 import { getDocumentSlug } from "@/lib/portfolio/documents";
 
-/** Primary navigation (docs/COPY.md → Global). The name links home. */
+/**
+ * Primary navigation (DESIGN.md §5): anchors into the one-page home, in section order. `page` is
+ * the standalone route of the same topic, used to mark the link active on deeper pages.
+ */
 export const primaryLinks = [
-  { href: "/projects", label: "Projects" },
-  { href: "/about", label: "About" },
-  { href: "/journey", label: "Journey" },
-  { href: "/contact", label: "Contact" },
+  { href: "/#home", id: "home", label: "Home", page: "/" },
+  { href: "/#about", id: "about", label: "About", page: "/about" },
+  { href: "/#projects", id: "projects", label: "Projects", page: "/projects" },
+  { href: "/#journey", id: "journey", label: "Journey", page: "/journey" },
+  { href: "/#contact", id: "contact", label: "Contact", page: "/contact" },
+] as const;
+
+export type SectionId = (typeof primaryLinks)[number]["id"];
+
+/** The one amber call to action in the header. */
+export const hireLink = { href: "/#contact", label: "Hire Me" } as const;
+
+/** Standalone pages (palette, footer, sitemap order). */
+export const pageLinks = [
+  { href: "/projects", label: "All projects" },
+  { href: "/about", label: "About in depth" },
+  { href: "/journey", label: "Full journey" },
+  { href: "/contact", label: "Contact page" },
 ] as const;
 
 export function isActive(pathname: string, href: string) {

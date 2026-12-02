@@ -4,59 +4,44 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/site/ThemeProvider";
 import { profile } from "@/lib/site";
 
-// Fonts are local subsets (Fase 12.1, src/app/fonts/README.md): Latin only, only the weights in use.
-// Newsreader keeps the opsz axis (design requirement) with one file per weight, so the H1 (400)
-// needs 38 KB instead of the 129 KB wght+opsz file. Preloaded again (Fase 12.8): both files were
-// requested before the LCP anyway (VeryHigh), and without the preload the late swap from the fallback
-// re-wrapped long H1s on phones (CLS 0.035 on /about). Italic is not used on the site.
-const newsreader = localFont({
-  src: [
-    { path: "./fonts/newsreader-400.woff2", weight: "400", style: "normal" },
-    { path: "./fonts/newsreader-500.woff2", weight: "500", style: "normal" },
-  ],
+// Fonts (Midnight Ocean): local Latin variable subsets, OFL (src/app/fonts/README.md).
+// Space Grotesk for headings, Manrope for body copy; code uses the system monospace stack.
+const spaceGrotesk = localFont({
+  src: "./fonts/space-grotesk-latin-wght.woff2",
+  weight: "300 700",
   display: "swap",
   preload: true,
-  adjustFontFallback: "Times New Roman",
-  fallback: ["Iowan Old Style", "Georgia", "serif"],
-  variable: "--font-newsreader",
-});
-const geist = localFont({
-  src: "./fonts/geist.woff2",
-  weight: "400 700",
-  display: "swap",
   adjustFontFallback: "Arial",
-  variable: "--font-geist",
+  variable: "--font-space-grotesk",
 });
-const geistMono = localFont({
-  src: "./fonts/geist-mono.woff2",
-  weight: "400 500",
+const manrope = localFont({
+  src: "./fonts/manrope-latin-wght.woff2",
+  weight: "200 800",
   display: "swap",
-  adjustFontFallback: false,
-  fallback: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
-  variable: "--font-geist-mono",
+  preload: true,
+  adjustFontFallback: "Arial",
+  variable: "--font-manrope",
 });
 
-// Mobile (Fase 12.4): edge to edge (safe areas are padded in CSS), browser chrome in the canvas
-// colour of each scheme. The colours mirror --ui-canvas (paper-50 / night-900 in globals.css); a
-// theme picked with the toggle is synced by ThemeProvider. Zoom is never disabled.
+// Edge to edge (safe areas are padded in CSS); browser chrome in the Midnight Ocean canvas colour
+// (--ocean-950). The public site is dark only. Zoom is never disabled.
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#141311" },
-  ],
+  colorScheme: "dark",
+  themeColor: "#0b111b",
 };
 
 // Runs before first paint: pins a stored theme choice. Without a stored choice (or without
 // JS) the CSS follows prefers-color-scheme, so there is no flash either way.
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
-// Motion (Fase 8): pre-hide animated elements only when JS runs and motion is allowed. If GSAP is
-// not ready within 2.5 s, drop the class so everything shows (no content is ever stuck hidden).
-const motionScript = `try{var d=document.documentElement;if(matchMedia("(prefers-reduced-motion: no-preference)").matches){d.classList.add("js-motion");setTimeout(function(){if(!d.classList.contains("motion-ready"))d.classList.remove("js-motion")},2500)}}catch(e){}`;
+// Motion: pre-hide animated elements only when JS runs and motion is allowed. If MotionController
+// has not started within 2.5 s, drop the class so everything shows (no content is ever stuck hidden).
+// hero-scrub (Phase 06): the pinned hero layout is applied before first paint under the same rules
+// HeroPlayerLoader uses (motion allowed, no Save-Data, not < 2 GB memory), so it never shifts later.
+const motionScript = `try{var d=document.documentElement;if(matchMedia("(prefers-reduced-motion: no-preference)").matches){d.classList.add("js-motion");var n=navigator,c=n.connection;if(!(c&&c.saveData)&&!(n.deviceMemory&&n.deviceMemory<2))d.classList.add("hero-scrub");setTimeout(function(){if(!d.classList.contains("motion-ready"))d.classList.remove("js-motion")},2500)}}catch(e){}`;
 
 const structuredData = [
   {
@@ -171,7 +156,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${newsreader.variable} ${geist.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${manrope.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <head>

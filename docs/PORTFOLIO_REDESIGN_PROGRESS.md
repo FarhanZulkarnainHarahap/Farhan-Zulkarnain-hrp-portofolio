@@ -18,6 +18,11 @@ Statuses: PLANNED, IN_PROGRESS, TESTING, FAILED, BLOCKED, VERIFIED.
 | D6 | Admin dashboard UI (incl. its "KINETIC SYSTEMS" labels and `.kinetic-*` classes in `admin.css`) is out of scope and stays pixel-identical (`tests/admin-visual.spec.ts`). Tracked as debt R1. | Not public-facing; CLAUDE.md freezes it. |
 | D7 | Paid generation (kie.ai, generate_3d/image/video) is not used. Hero media is rendered locally with Blender 5.2.1 (Cycles/OptiX, GTX 1650) from a scripted scene. | No spend without approval; reproducible pipeline. |
 | D8 | No external ffmpeg. Encoding uses Blender's built-in FFmpeg (H.264) and `sharp` (WebP/AVIF, already in node_modules via Next). | A static ffmpeg download was refused by the permission system. |
+| D10 | Public site is dark only; ThemeProvider kept at the root solely for the frozen dashboard. | Midnight Ocean palette is nocturnal by definition. |
+| D11 | Hero = Canvas WebP sequence (not video). | Measured prototype, Phase 06. |
+| D12 | Hero frames are extracted from ONE wide Cycles master by exact rotation homography (fixed origin, pitch-only camera). | Noise-free, ~1/100 of the GPU time of 960 renders; equivalence verified by PSNR against true renders. |
+| D13 | Mobile tilt starts at −30° (desktop −40°). | The taller portrait frustum showed the dark area under the desk edge at −40°. |
+| D14 | GSAP removed from the home page; reveals/intro are CSS driven by MotionController; GSAP only remains for the /projects Flip (dynamic import). | One small engine, fewer bytes, one scroll authority. |
 | D9 | Data Entry is shown only from real records: the "Nexxus Data Entry" project and the 2023 Tokio Marine data-entry internship. No dummy data presented as client work. | No fabrication. |
 
 ## Phase matrix
@@ -104,3 +109,36 @@ Prisma models: User, Skill, Experience, Portfolio (case fields), Document, Conta
 - [ ] Auth login/register, `/dashboard` ADMIN guard, admin CRUD pages pixel-identical
 - [ ] Skip link, ⌘K command palette, theme handling, reduced motion
 - [ ] No production API calls from the default test suite (fixture API on :3190)
+
+## Phase 01: legacy cleanup
+Removed (references grepped first): `src/components/{flythrough,interactive,accents,illustrations,media}/`,
+home entrance/scroll hint/old sections, `public/3d/` (18 MB), `design/archive/`, GSAP motion runtime,
+theme toggle, old fonts (Newsreader, Geist), specs of the removed systems (entrance, flythrough-browsers,
+interactive, accents, fase9), superseded AI design docs (`3D_PLAN`, `MOTION_PLAN`, `COPY`, `PAGE_MAP`,
+`REDESIGN_AUDIT`, `QA_REPORT`; still in git history). Kept: `CREDITS.md` (rewritten), technical docs,
+`CLAUDE.md` (only its design/3D/page-structure sections rewritten; data, dashboard, workflow rules intact).
+Regression run after cleanup: 84/86 passed; both failures were caused by my concurrent edits (OG fonts
+deleted under the running server; dev-quality compiling in-progress code), re-verified in the Phase 03+ runs.
+
+## Phase 02: design system
+`DESIGN.md` (Midnight Ocean), tokens in `src/app/globals.css`, Space Grotesk + Manrope (OFL, self-hosted),
+system mono. `node design/contrast.mjs` → exit 0 (`.qa/midnight/phase02-contrast.txt`); it caught two
+failures that were fixed: control outline `#3B546D` (2.1–2.4:1 → `#62809B`, ≥ 3.07:1) and muted text on
+Elevated (3.96:1 → rule: never on Elevated).
+
+## Phase 05: cinematic asset production
+| Item | Result |
+|---|---|
+| Scene | `design/blender/office-hero.blend` from `design/hero/blender/build_scene.py` (692 objects, procedural, original) |
+| Master | 2042 × 3364, 16-bit PNG, Cycles CUDA 384 spp, ≈ 10 min (GTX 1650). First attempt (768 spp, GPU denoise) crashed: CUDA illegal address |
+| Frames | desktop 600 (pitch −40° → −3°), mobile 360 (−30° → −3°), all distinct orientations; no sample outside the master |
+| Proof | true Cycles renders vs extracted: f1 41.39 dB, f300 40.89 dB, f599 39.70 dB PSNR, MAE ≈ 1/255 (`.qa/midnight/phase05-psnr.txt`) |
+| Review | contact sheets at 1/90/180/270/360/450/540/600 checked: continuous, stable exposure and geometry |
+| Fixes from review | city windows (too large), lamp at eye level, mobile under-desk band, envelope + lamp out of frame → scene changed, re-rendered |
+| Tracking | 8 anchors, every 5 frames, ray-cast occlusion (self-hit tolerance 8 cm). Desktop visible ranges: report 1–246, notebook 1–226, envelope 1–191, laptop 1–521, caret 1–436, coffee 1–546, plant 221–600, lamp 281–600. Mobile: laptop, caret, envelope only |
+| Encodes | WebP: desktop 1440 × 810 q66 = 21.90 MB, mobile 720 × 1280 q64 = 11.06 MB, posters 167 KB (AVIF + WebP); sha256 per file in `design/hero/checksums-v1.json` |
+
+## Phase 06: decision record
+Prototype (`.qa/midnight/phase06-proto.txt`): H.264 dense GOP 4.8 MB vs WebP sequence. Video seeks
+41–42 ms median but 319 ms spikes in Firefox, colour shift in Chromium (MAD 4.5–7.2 vs 1.6–1.9) and a hang
+in Playwright WebKit. Canvas fetch+decode+draw 19–29 ms median, deterministic. → Canvas WebP sequence.
