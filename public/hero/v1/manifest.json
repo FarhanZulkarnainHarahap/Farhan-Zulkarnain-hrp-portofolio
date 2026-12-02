@@ -1,0 +1,57 @@
+{
+  "version": "v1",
+  "generated": "2026-12-02T05:47:29.248Z",
+  "source": {
+    "scene": "design/blender/office-hero.blend (built by design/hero/blender/build_scene.py)",
+    "method": "single wide rectilinear master (Cycles, CUDA) from the fixed seat; each frame extracted by exact rotation homography (design/hero/extract-frames.mjs)",
+    "fps": 60,
+    "camera": {
+      "pitchStart": -40,
+      "mobilePitchStart": -30,
+      "pitchEnd": -3,
+      "curve": "smootherstep",
+      "desktopLensMm": 26,
+      "mobileLensMm": 24
+    }
+  },
+  "encoding": {
+    "codec": "webp",
+    "tool": "sharp 0.34.5 / libwebp 1.6.0"
+  },
+  "desktop": {
+    "frames": 600,
+    "width": 1440,
+    "height": 810,
+    "bytes": 21899128,
+    "path": "desktop/f_{0000}.webp",
+    "pad": 4,
+    "quality": 66
+  },
+  "mobile": {
+    "frames": 360,
+    "width": 720,
+    "height": 1280,
+    "bytes": 11059108,
+    "path": "mobile/f_{0000}.webp",
+    "pad": 4,
+    "quality": 64
+  },
+  "posters": {
+    "poster-desktop-960.webp": 27068,
+    "poster-desktop-960.avif": 19461,
+    "poster-desktop-1600.webp": 45706,
+    "poster-desktop-1600.avif": 29602,
+    "poster-mobile.webp": 27942,
+    "poster-mobile.avif": 17534
+  },
+  "totals": {
+    "desktopBytes": 21899128,
+    "mobileBytes": 11059108,
+    "posterBytes": 167313
+  },
+  "checksums": "design/hero/checksums-v1.json (sha256 of every file)",
+  "tracking": {
+    "desktop": "track-desktop.json",
+    "mobile": "track-mobile.json"
+  }
+}

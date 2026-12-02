@@ -1,0 +1,44 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>spreadsheet report texture</title>
+<!-- Printed spreadsheet report, A4 portrait 1240x1754. Illustrative sample values for a 3D prop
+     (generic labels, no client, no person). Not presented as real work on the site. -->
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1240px; height: 1754px; background: #f4f1ea; overflow: hidden; }
+  body { padding: 96px 90px; font: 22px/1.4 "DejaVu Sans", sans-serif; color: #2a2e33; }
+  h1 { font-size: 40px; font-weight: 700; letter-spacing: -.01em; }
+  .meta { color: #6b7076; margin: 10px 0 40px; font-size: 20px; display: flex; justify-content: space-between; }
+  table { width: 100%; border-collapse: collapse; font-size: 20px; }
+  th { background: #2f4a63; color: #fff; text-align: left; padding: 12px 14px; font-weight: 600; }
+  td { padding: 10px 14px; border-bottom: 1px solid #d4d0c6; }
+  tr:nth-child(even) td { background: #ebe7de; }
+  td.num { text-align: right; font-family: "DejaVu Sans Mono", monospace; }
+  .ok { color: #3c7a5a; font-weight: 600; } .warn { color: #a8642a; font-weight: 600; }
+  .sum { margin-top: 36px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .sum div { border: 2px solid #2f4a63; padding: 18px; } .sum b { display: block; font-size: 34px; margin-top: 6px; }
+  .hl { background: rgba(240, 206, 90, .55); }
+  .foot { position: absolute; bottom: 70px; left: 90px; right: 90px; color: #8a8e93; font-size: 18px; display: flex; justify-content: space-between; border-top: 1px solid #c9c5bb; padding-top: 14px; }
+</style></head>
+<body>
+<h1>Data Validation Summary</h1>
+<div class="meta"><span>Batch review · sample dataset</span><span>Sheet 1 of 3</span></div>
+<table>
+<tr><th>Batch</th><th>Source</th><th>Records</th><th>Validated</th><th>Duplicates</th><th>Status</th></tr>
+<tr><td>B-01</td><td>Form import</td><td class="num">1,240</td><td class="num">1,236</td><td class="num">4</td><td class="ok">Clean</td></tr>
+<tr><td>B-02</td><td>CSV upload</td><td class="num">982</td><td class="num">975</td><td class="num">7</td><td class="ok">Clean</td></tr>
+<tr><td>B-03</td><td>Manual entry</td><td class="num">415</td><td class="num">398</td><td class="num">2</td><td class="warn">Review</td></tr>
+<tr class="hl"><td>B-04</td><td>Sheet sync</td><td class="num">1,108</td><td class="num">1,108</td><td class="num">0</td><td class="ok">Clean</td></tr>
+<tr><td>B-05</td><td>Form import</td><td class="num">760</td><td class="num">751</td><td class="num">9</td><td class="ok">Clean</td></tr>
+<tr><td>B-06</td><td>CSV upload</td><td class="num">1,034</td><td class="num">1,019</td><td class="num">3</td><td class="warn">Review</td></tr>
+<tr><td>B-07</td><td>Manual entry</td><td class="num">288</td><td class="num">288</td><td class="num">0</td><td class="ok">Clean</td></tr>
+<tr><td>B-08</td><td>Sheet sync</td><td class="num">1,377</td><td class="num">1,370</td><td class="num">5</td><td class="ok">Clean</td></tr>
+<tr><td>B-09</td><td>Form import</td><td class="num">642</td><td class="num">630</td><td class="num">8</td><td class="warn">Review</td></tr>
+<tr><td>B-10</td><td>CSV upload</td><td class="num">915</td><td class="num">912</td><td class="num">1</td><td class="ok">Clean</td></tr>
+<tr><td>B-11</td><td>Sheet sync</td><td class="num">1,190</td><td class="num">1,184</td><td class="num">2</td><td class="ok">Clean</td></tr>
+<tr><td>B-12</td><td>Manual entry</td><td class="num">356</td><td class="num">349</td><td class="num">4</td><td class="ok">Clean</td></tr>
+<tr><td>B-13</td><td>Form import</td><td class="num">820</td><td class="num">815</td><td class="num">3</td><td class="ok">Clean</td></tr>
+<tr><td>B-14</td><td>CSV upload</td><td class="num">1,066</td><td class="num">1,051</td><td class="num">6</td><td class="warn">Review</td></tr>
+</table>
+<div class="sum"><div>Total records<b>12,193</b></div><div>Validated<b>12,086</b></div><div>Duplicates removed<b>54</b></div></div>
+<div class="foot"><span>Prepared for internal review</span><span>Page 1</span></div>
+</body></html>
