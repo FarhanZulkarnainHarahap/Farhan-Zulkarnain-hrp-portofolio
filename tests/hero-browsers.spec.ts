@@ -30,8 +30,13 @@ test("scrub maps scroll to frames both ways", async ({ page }) => {
 test("a desk hotspot works from the keyboard", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#home")).toHaveAttribute("data-hero-state", "ready", { timeout: 30_000 });
-  await settlesAt(page, await scrollTo(page, 0.1));
+  // Hotspots hide under the header and over readable copy, so look for a point in the tilt where
+  // the laptop's hotspot is shown (it is, for most of the sequence).
   const laptop = page.locator("[data-spot='laptop']");
+  for (const p of [0.2, 0.3, 0.4, 0.5]) {
+    await settlesAt(page, await scrollTo(page, p));
+    if (await laptop.isVisible()) break;
+  }
   await expect(laptop).toBeVisible();
   await laptop.focus();
   await page.keyboard.press("Enter");
