@@ -12,16 +12,30 @@ const linkClass =
  * #contact: the calm ending. Warm copy, verified contact links, a small interactive desk, and the
  * same working form as /contact (POST /api/contact via apiFetch; honest success and error states).
  */
-export function ContactSection() {
+export function ContactSection({
+  as: Heading = "h2",
+  lines = ["The desk is clear.", "Let's talk."],
+  eyebrow,
+}: {
+  /** h1 on /contact, h2 on the home page. */
+  as?: "h1" | "h2";
+  lines?: string[];
+  eyebrow?: string;
+} = {}) {
   return (
-    <section id="contact" aria-labelledby="contact-title" className="scroll-mt-(--nav-height) border-t border-hairline py-section">
+    <section id="contact" aria-labelledby="contact-title" className={Heading === "h1" ? "scroll-mt-(--nav-height) pt-section-sm pb-section" : "scroll-mt-(--nav-height) border-t border-hairline py-section"}>
       <Container size="wide" className="grid gap-12 lg:grid-cols-12 lg:gap-16 [&>*]:min-w-0">
         <div className="flex flex-col gap-8 lg:col-span-5">
           <div className="flex flex-col gap-5">
-            <h2 id="contact-title" data-mask-reveal className="font-heading text-display-lg text-ink text-balance">
-              <span className="mask-line"><span>The desk is clear.</span></span>{" "}
-              <span className="mask-line"><span>Let&apos;s talk.</span></span>
-            </h2>
+            {eyebrow && <p className="font-meta text-label text-muted uppercase">{eyebrow}</p>}
+            <Heading id="contact-title" data-mask-reveal className="font-heading text-display-lg text-ink text-balance">
+              {lines.map((line, i) => (
+                <span key={line}>
+                  {i > 0 && " "}
+                  <span className="mask-line"><span>{line}</span></span>
+                </span>
+              ))}
+            </Heading>
             <p data-reveal className="max-w-reading text-copy-lg text-body text-pretty">
               A role, a project, or a question: send a message and I&apos;ll reply by email.
             </p>

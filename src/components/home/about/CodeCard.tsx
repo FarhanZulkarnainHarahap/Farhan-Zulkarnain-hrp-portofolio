@@ -3,6 +3,9 @@
  * facts plus the most-used stack computed from API data (never invented). Server-rendered and fully
  * readable without JS; [data-typing] lets the motion layer type the lines in once (Phase 08).
  */
+/** Typing timing per line: --i orders the lines, --chars sets the steps (CSS in globals.css). */
+const typing = (i: number, chars: number) => ({ "--i": i, "--chars": Math.max(1, chars) }) as React.CSSProperties;
+
 export function CodeCard({ stack }: { stack: string[] }) {
   const lines: { key: string; value: string; kind: "string" | "array" }[] = [
     { key: "name", value: "Farhan Zulkarnain Harahap", kind: "string" },
@@ -33,11 +36,11 @@ export function CodeCard({ stack }: { stack: string[] }) {
         className="px-4 py-4 font-meta text-meta leading-6 whitespace-pre-wrap text-body [overflow-wrap:anywhere]"
       >
         <code>
-          <span className="code-line"><span className="text-accent">const</span> <span className="text-ink">developer</span> = {"{"}</span>
+          <span className="code-line" style={typing(0, 19)}><span className="text-accent">const</span> <span className="text-ink">developer</span> = {"{"}</span>
           {"\n"}
-          {lines.map((line) => (
+          {lines.map((line, i) => (
             <span key={line.key}>
-              <span className="code-line">
+              <span className="code-line" style={typing(i + 1, line.key.length + line.value.length + 7)}>
                 {"  "}
                 <span className="text-ink">{line.key}</span>:{" "}
                 <span className="text-amber">&quot;{line.value}&quot;</span>,
@@ -47,7 +50,7 @@ export function CodeCard({ stack }: { stack: string[] }) {
           ))}
           {stack.length > 0 && (
             <>
-              <span className="code-line">
+              <span className="code-line" style={typing(lines.length + 1, 12 + stack.join('", "').length)}>
                 {"  "}
                 <span className="text-ink">stack</span>: [
                 {stack.map((item, i) => (
@@ -61,7 +64,7 @@ export function CodeCard({ stack }: { stack: string[] }) {
               {"\n"}
             </>
           )}
-          <span className="code-line">
+          <span className="code-line" style={typing(lines.length + 2, 2)}>
             {"}"};<span className="code-caret" />
           </span>
         </code>

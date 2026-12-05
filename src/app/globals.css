@@ -739,6 +739,7 @@ html.hero-scrub .hero__stage {
   width: 100%;
   max-width: 30rem;
   height: auto;
+  overflow: visible; /* the blurred lamp glow must not be clipped to the viewBox */
 }
 .contact-desk__glow {
   fill: rgb(228 184 125 / 0.22);
@@ -1115,5 +1116,29 @@ html.hero-scrub .hero__stage {
     rotate: 0deg;
     translate: 0 -6px;
     border-color: var(--ui-amber);
+  }
+}
+
+/* About code card: each line is typed once when the card is revealed (clip-path in character
+   steps, lines one after another). The text is always in the DOM; no JS or reduced motion shows
+   the finished code. */
+.code-line {
+  display: inline-block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html.js-motion [data-reveal]:not([data-revealed]) [data-typing] .code-line {
+    clip-path: inset(0 100% 0 0);
+  }
+  html.js-motion [data-revealed] [data-typing] .code-line {
+    animation: type-line calc(var(--chars, 10) * 22ms) steps(var(--chars, 10), end) both;
+    animation-delay: calc(240ms + var(--i, 0) * 260ms);
+  }
+}
+@keyframes type-line {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
   }
 }

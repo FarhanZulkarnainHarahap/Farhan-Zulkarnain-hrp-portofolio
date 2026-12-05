@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ArrowRight, Briefcase } from "lucide-react";
 import {
   ServerCollection,
@@ -16,11 +17,17 @@ import { displayTags } from "@/lib/display/projects";
 import type { Loaded } from "@/lib/server/content";
 import type { Experience } from "@/types/content";
 
-function TimelineView({ state }: { state: CollectionState<Experience> }) {
+function TimelineView({ state, aside }: { state: CollectionState<Experience>; aside?: ReactNode }) {
   const entries = sortExperiences(state.data);
   return (
     <section aria-label="Timeline" className="pb-section">
-      <Container size="wide">
+      <Container size="wide" className="grid gap-12 lg:grid-cols-12 lg:gap-16 [&>*]:min-w-0">
+        {aside && (
+          <div className="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:col-span-4 lg:self-start">
+            {aside}
+          </div>
+        )}
+        <div className={aside ? "lg:col-span-8" : "lg:col-span-12"}>
         {state.loading ? (
           <div
             className="flex flex-col gap-6"
@@ -54,17 +61,21 @@ function TimelineView({ state }: { state: CollectionState<Experience> }) {
             }
           />
         ) : (
-          <ol
-            data-reveal="group"
-            className="flex flex-col border-t border-hairline"
-          >
+          // Same rail as the home Journey: MotionController fills it from the scroll position.
+          <ol data-journey className="journey">
+            <span className="journey__rail" aria-hidden="true">
+              <span className="journey__progress" data-journey-progress />
+            </span>
             {entries.map((item) => {
               const stack = displayTags(item.technologies);
               return (
                 <li
                   key={item.id}
-                  className="grid gap-3 border-b border-hairline py-8 md:grid-cols-12 md:gap-8"
+                  data-milestone
+                  data-kind="experience"
+                  className="journey__item grid gap-3 pb-4 md:grid-cols-12 md:gap-8"
                 >
+                  <span className="journey__dot" aria-hidden="true" />
                   <div className="flex flex-col gap-1 md:col-span-3">
                     <p className="font-meta text-meta text-muted tabular-nums">
                       {formatRange(item)}
@@ -115,15 +126,16 @@ function TimelineView({ state }: { state: CollectionState<Experience> }) {
             })}
           </ol>
         )}
+        </div>
       </Container>
     </section>
   );
 }
 
-export function Timeline({ initial }: { initial: Loaded<Experience> }) {
+export function Timeline({ initial, aside }: { initial: Loaded<Experience>; aside?: ReactNode }) {
   return (
     <ServerCollection initial={initial} path="/api/experiences">
-      {(state) => <TimelineView state={state} />}
+      {(state) => <TimelineView state={state} aside={aside} />}
     </ServerCollection>
   );
 }
