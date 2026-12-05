@@ -49,14 +49,15 @@ function DocumentsView({ state }: { state: CollectionState<Document> }) {
       ) : (
         <ul
           data-reveal="group"
-          className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
+          className="doc-shelf grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
         >
           {state.data.map((doc) => {
             const size = formatBytes(doc.size);
             return (
               <li
                 key={doc.id}
-                className="flex flex-col gap-4 rounded-(--card-radius) border border-(color:--card-border) p-3 pb-5"
+                data-reveal-item
+                className="doc-card flex flex-col gap-4 rounded-(--card-radius) border border-(color:--card-border) bg-surface p-3 pb-5 shadow-(--shadow-raised)"
               >
                 <ProjectImage
                   src={doc.previewUrl}

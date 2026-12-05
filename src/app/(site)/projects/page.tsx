@@ -30,7 +30,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 const first = (value: string | string[] | undefined) =>
   (Array.isArray(value) ? value[0] : value) ?? "";
 
-/** All projects, rendered on the server; ?type=&stack=&q= are applied on the first render too. */
+/** All projects, rendered on the server; ?category=&type=&stack=&q= apply on the first render too. */
 export default async function ProjectsPage({
   searchParams,
 }: {
@@ -57,7 +57,7 @@ export default async function ProjectsPage({
           </p>
         )}
       </PageHeader>
-      <ProjectsExplorer initial={projects} initialFilters={filters} />
+      <ProjectsExplorer initial={projects} initialFilters={filters} initialCategory={first(params.category)} />
       <NextSteps
         title="Interested in working together?"
         primary={{ href: "/contact", label: "Get in touch" }}

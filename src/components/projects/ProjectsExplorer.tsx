@@ -23,14 +23,17 @@ import type { Flip } from "gsap/Flip";
 import type * as FlipModule from "./flip";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/services/api";
-import { ProjectCard } from "./ProjectCard";
+import { CATEGORIES, inCategory, parseCategory, type CategoryId } from "@/lib/display/categories";
+import { DataDemo } from "@/components/home/projects/DataDemo";
+import { ProjectTile, type TileVariant } from "./ProjectTile";
 
 const selectClass =
   "h-(--field-height) w-full appearance-none rounded-(--field-radius) border border-(color:--field-border) bg-(--field-bg) px-3.5 pr-9 font-body text-copy text-(color:--field-text) " +
   "transition-colors duration-(--duration-fast) ease-standard focus-visible:border-(color:--field-border-focus)";
 
-function toQuery(filters: ProjectFilters) {
+function toQuery(filters: ProjectFilters, category: CategoryId) {
   const params = new URLSearchParams();
+  if (category !== "all") params.set("category", category);
   if (filters.type) params.set("type", filters.type);
   if (filters.stack) params.set("stack", filters.stack);
   if (filters.q.trim()) params.set("q", filters.q.trim());
@@ -38,30 +41,44 @@ function toQuery(filters: ProjectFilters) {
   return query ? `?${query}` : "";
 }
 
+/** Editorial rhythm: a lead feature, an asymmetric pair, then index rows (DESIGN.md §4). */
+function variantFor(index: number, total: number): TileVariant {
+  if (total >= 3 && index === 0) return "feature";
+  if (total >= 3 && (index === 1 || index === 2)) return index === 1 ? "wide" : "narrow";
+  return "row";
+}
+
 function ExplorerView({
   state,
   initialFilters,
+  initialCategory,
 }: {
   state: CollectionState<Project>;
   initialFilters: ProjectFilters;
+  initialCategory: CategoryId;
 }) {
   const router = useRouter();
   const pathname = usePathname();
   const ids = { type: useId(), stack: useId(), q: useId() };
   const [filters, setFilters] = useState<ProjectFilters>(initialFilters);
+  const [category, setCategory] = useState<CategoryId>(initialCategory);
   const options = useMemo(() => filterOptions(state.data), [state.data]);
   const results = useMemo(
-    () => filterProjects(state.data, filters),
-    [state.data, filters],
+    () => filterProjects(state.data, filters).filter((p) => inCategory(p, category)),
+    [state.data, filters, category],
   );
-  const active = Boolean(filters.type || filters.stack || filters.q.trim());
+  const counts = useMemo(
+    () => Object.fromEntries(CATEGORIES.map((c) => [c.id, state.data.filter((p) => inCategory(p, c.id)).length])),
+    [state.data],
+  );
+  const active = Boolean(filters.type || filters.stack || filters.q.trim() || category !== "all");
 
   // Keep the URL in sync (shareable, back button friendly) without scrolling or re-fetching.
   useEffect(() => {
-    const next = `${pathname}${toQuery(filters)}`;
+    const next = `${pathname}${toQuery(filters, category)}`;
     if (next !== `${window.location.pathname}${window.location.search}`)
       router.replace(next, { scroll: false });
-  }, [filters, pathname, router]);
+  }, [filters, category, pathname, router]);
 
   // Flip (Fase 8): remember where the cards are just before the filter changes, then animate them
   // to their new places after render. Interruptible: a new change kills the running animation.
@@ -115,6 +132,11 @@ function ExplorerView({
   const clear = () => {
     capture();
     setFilters(EMPTY_FILTERS);
+    setCategory("all");
+  };
+  const pickCategory = (id: CategoryId) => {
+    capture();
+    setCategory(id);
   };
 
   if (state.loading)
@@ -148,6 +170,23 @@ function ExplorerView({
 
   return (
     <div className="flex flex-col gap-8">
+      <div role="group" aria-label="Category" className="flex flex-wrap gap-2" onPointerEnter={loadFlip} onFocusCapture={loadFlip}>
+        {CATEGORIES.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={category === c.id}
+            onClick={() => pickCategory(c.id)}
+            className={cn(
+              "inline-flex min-h-(--hit-area-min) items-center gap-2 rounded-pill border px-5 text-small font-medium transition-colors duration-(--duration-fast) ease-standard",
+              "border-(color:--ui-field) text-body hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent",
+            )}
+          >
+            {c.label}
+            <span className="font-meta text-meta opacity-80">{counts[c.id] ?? 0}</span>
+          </button>
+        ))}
+      </div>
       <form
         role="search"
         aria-label="Filter projects"
@@ -252,36 +291,49 @@ function ExplorerView({
           }
         />
       ) : (
-        <ul ref={gridRef} className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-          {results.map((project) => (
-            <li key={project.id} data-flip-id={project.id} className="flex min-w-0">
-              <ProjectCard
-                project={project}
-                headingLevel="h2"
-                className="w-full"
-              />
-            </li>
-          ))}
+        <ul ref={gridRef} className="grid grid-cols-1 gap-x-10 md:grid-cols-12">
+          {results.map((project, index) => {
+            const variant = variantFor(index, results.length);
+            return (
+              <li
+                key={project.id}
+                data-flip-id={project.id}
+                data-variant={variant}
+                className={cn(
+                  "flex min-w-0",
+                  variant === "feature" && "mb-16 md:col-span-12 lg:mb-24",
+                  variant === "wide" && "mb-14 md:col-span-7 lg:mb-24",
+                  variant === "narrow" && "mb-14 md:col-span-5 md:pt-20 lg:mb-24",
+                  variant === "row" && "md:col-span-12",
+                )}
+              >
+                <ProjectTile project={project} variant={variant} />
+              </li>
+            );
+          })}
         </ul>
       )}
+      {category === "data-entry" && <DataDemo />}
     </div>
   );
 }
 
-/** All projects with type / stack / title filters synced to ?type=&stack=&q=. */
+/** All projects with category / type / stack / title filters synced to ?category=&type=&stack=&q=. */
 export function ProjectsExplorer({
   initial,
   initialFilters,
+  initialCategory = "all",
 }: {
   initial: Loaded<Project>;
   initialFilters: ProjectFilters;
+  initialCategory?: string;
 }) {
   return (
     <section aria-label="All projects" className="pb-section">
       <Container size="wide">
         <ServerCollection initial={initial} path="/api/portofolios">
           {(state) => (
-            <ExplorerView state={state} initialFilters={initialFilters} />
+            <ExplorerView state={state} initialFilters={initialFilters} initialCategory={parseCategory(initialCategory)} />
           )}
         </ServerCollection>
       </Container>

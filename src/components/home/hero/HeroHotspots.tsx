@@ -92,11 +92,13 @@ export function HeroHotspots({ player }: { player: HeroPlayer | null }) {
       const track = tracks.get(variant);
       // Read phase (before any write): copy rectangles, while the overlay is still visible
       // (it fades between 18% and 38% of the track; see hero-player.ts).
-      const stageTop = root.getBoundingClientRect().top;
+      const rootRect = root.getBoundingClientRect();
+      const stageTop = rootRect.top;
+      const stageLeft = rootRect.left;
       const blocked = progress < 0.32 ? copy.map(textRect) : [];
       const covered = (x: number, y: number) =>
-        y < 72 + MARGIN ||
-        blocked.some((r) => x > r.left - MARGIN && x < r.right + MARGIN && y + stageTop > r.top - MARGIN && y + stageTop < r.bottom + MARGIN);
+        y + stageTop < 72 + MARGIN ||
+        blocked.some((r) => x + stageLeft > r.left - MARGIN && x + stageLeft < r.right + MARGIN && y + stageTop > r.top - MARGIN && y + stageTop < r.bottom + MARGIN);
       root.toggleAttribute("data-active", Boolean(track) && progress < 0.62);
       for (const spot of SPOTS) {
         const el = els.get(spot.id);
@@ -104,7 +106,10 @@ export function HeroHotspots({ player }: { player: HeroPlayer | null }) {
         const s = track ? sample(track, frame, spot.anchor) : null;
         const x = s ? cover.dx + s[0] * cover.srcW * cover.scale : 0;
         const y = s ? cover.dy + s[1] * cover.srcH * cover.scale : 0;
-        const inside = !!s && s[2] && x > 24 && x < cover.width - 24 && y < cover.height - 24 && !covered(x, y);
+        // Visible part of the stage in viewport terms (the scene is overscanned for parallax).
+        const vx = x + stageLeft;
+        const vy = y + stageTop;
+        const inside = !!s && s[2] && vx > 24 && vx < window.innerWidth - 24 && vy < window.innerHeight - 24 && !covered(x, y);
         if (inside) {
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
           if (el.hidden) el.hidden = false;

@@ -2,12 +2,11 @@ import type { Metadata } from "next";
 import { connection } from "next/server";
 import { DocumentsSection } from "@/components/about/DocumentsSection";
 import { FullStack } from "@/components/about/FullStack";
-import { ProfileSection } from "@/components/about/ProfileSection";
+import { AboutIntro } from "@/components/about/AboutIntro";
 import { HowIWork } from "@/components/about/HowIWork";
 import { NextSteps } from "@/components/site/NextSteps";
-import { PageHeader } from "@/components/site/PageHeader";
 import { cvHref } from "@/components/site/nav";
-import { loadDocuments, loadSkills } from "@/lib/server/content";
+import { loadDocuments, loadExperiences, loadSkills } from "@/lib/server/content";
 
 export const metadata: Metadata = {
   title: "About",
@@ -32,18 +31,14 @@ export const metadata: Metadata = {
 /** Standalone About page. Anchors #profile, #stack and #documents are targets of 308 redirects. */
 export default async function AboutPage() {
   await connection();
-  const [skills, documents] = await Promise.all([
+  const [skills, documents, experiences] = await Promise.all([
     loadSkills(),
     loadDocuments(),
+    loadExperiences(),
   ]);
   return (
     <main id="main-content" className="flex-1">
-      <PageHeader
-        eyebrow="About"
-        title="Engineer, from interface to database."
-        lead="Background, the way I work, the full stack, and my CV."
-      />
-      <ProfileSection cvHref={cvHref(documents.data)} />
+      <AboutIntro cvHref={cvHref(documents.data)} experiences={experiences.data} />
       <FullStack initial={skills} />
       <HowIWork />
       <DocumentsSection initial={documents} />

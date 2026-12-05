@@ -50,7 +50,8 @@ test.describe("with motion", () => {
   });
 
   test("journey rail follows scroll both ways", async ({ page }) => {
-    await page.goto("/#journey");
+    // Load at the top: a hash URL would start a smooth anchor scroll that races the test's scrolls.
+    await page.goto("/");
     const list = page.getByTestId("journey-list");
     const progress = () => list.evaluate((el) => Number(getComputedStyle(el).getPropertyValue("--journey-progress")));
     await list.evaluate((el) => el.scrollIntoView({ block: "end", behavior: "instant" }));
@@ -62,7 +63,9 @@ test.describe("with motion", () => {
   });
 
   test("route changes leave no observers, listeners or frame loops behind", async ({ page }) => {
+    const settled = () => expect(page.locator("html")).toHaveClass(/motion-ready/);
     await page.goto("/about");
+    await settled();
     const base = await stats(page);
     for (let i = 0; i < 4; i++) {
       await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects" }).click();
@@ -71,6 +74,7 @@ test.describe("with motion", () => {
       await expect(page).toHaveURL(/\/projects$/);
       await page.goto("/about");
     }
+    await settled();
     const after = await stats(page);
     expect(after.observers).toBe(base.observers);
     expect(after.listeners).toBe(base.listeners);

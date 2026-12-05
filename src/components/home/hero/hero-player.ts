@@ -215,6 +215,8 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
   function onScheduler(frame: FrameInfo) {
     if (!seq || destroyed) return;
     const p = progressOf(frame);
+    // Scroll depth for the parallax planes (CSS reads --hero-p; the player owns this variable).
+    section.style.setProperty("--hero-p", p.toFixed(4));
     if (!unlocked && p > 0.002) {
       unlocked = true;
       pump();

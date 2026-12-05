@@ -110,3 +110,24 @@ test("empty and failed reads", async ({ page, request }) => {
   await page.getByRole("link", { name: "Get in touch" }).last().click();
   await expect(page).toHaveURL(/\/contact$/);
 });
+
+test("category index: counts, URL sync, labelled data-entry demo, editorial layout", async ({ page }) => {
+  await page.goto("/projects");
+  const group = page.getByRole("group", { name: "Category" });
+  const total = projectsFixture.data.length;
+  await expect(group.getByRole("button", { name: /^All/ })).toHaveAttribute("aria-pressed", "true");
+  // Lead feature, an asymmetric pair, then index rows.
+  const items = page.getByRole("region", { name: "All projects" }).locator("li[data-variant]");
+  await expect(items.first()).toHaveAttribute("data-variant", "feature");
+  await expect(items.nth(1)).toHaveAttribute("data-variant", "wide");
+  await expect(items.nth(2)).toHaveAttribute("data-variant", "narrow");
+  await expect(items.nth(3)).toHaveAttribute("data-variant", "row");
+  await group.getByRole("button", { name: /^Data Entry/ }).click();
+  await expect(page).toHaveURL(/category=data-entry/);
+  await expect(page.getByTestId("data-demo")).toContainText("sample data, not client data");
+  await page.goto("/projects?category=full-stack");
+  await expect(group.getByRole("button", { name: /^Full Stack/ })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Clear filters" }).or(page.getByRole("button", { name: "Clear" })).first().click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect(page.getByRole("status")).toHaveText(`Showing ${total} of ${total} projects`);
+});

@@ -63,21 +63,22 @@ function FullStackView({ state }: { state: CollectionState<Skill> }) {
       ) : groups.length === 0 ? (
         <EmptyState title="The stack will be listed here soon." />
       ) : (
-        <div data-reveal="group" className="flex flex-col">
-          {groups.map((group) => {
+        <div data-reveal="group" className="grid gap-5 md:grid-cols-2">
+          {groups.map((group, index) => {
             const { main, subgroups } = splitSubgroups(group.skills);
             return (
               <div
                 key={group.category}
-                className="grid gap-4 border-t border-hairline py-8 first:border-t-0 first:pt-0 md:grid-cols-12 md:gap-8"
+                data-reveal-item
+                className={`flex flex-col gap-5 rounded-(--card-radius) border border-hairline bg-surface p-(--card-padding) ${index === 0 ? "md:col-span-2" : ""}`}
               >
-                <h3 className="flex items-baseline gap-3 font-heading text-title text-ink md:col-span-3">
+                <h3 className="flex items-baseline gap-3 font-heading text-title text-ink">
                   {group.label}
                   <span className="font-meta text-meta text-muted tabular-nums">
                     {group.skills.length}
                   </span>
                 </h3>
-                <div className="flex flex-col gap-5 md:col-span-9">
+                <div className="flex flex-col gap-5">
                   {main.length > 0 && <SkillList skills={main} />}
                   {subgroups.map((sub) => (
                     <div key={sub.label} className="flex flex-col gap-2.5">

@@ -259,6 +259,16 @@
   --hero-scrim: linear-gradient(90deg, rgb(11 17 27 / 0.86) 0%, rgb(11 17 27 / 0.55) 38%, rgb(11 17 27 / 0) 66%);
   --hero-scrim-mobile: linear-gradient(0deg, rgb(11 17 27 / 0.92) 0%, rgb(11 17 27 / 0.55) 45%, rgb(11 17 27 / 0) 75%);
   --hotspot-size: 2.75rem;
+  /* Parallax depth: px of travel at the screen edge (pointer) / over the whole track (scroll). */
+  --hero-overscan: 28px;
+  --depth-scene-x: -18px;
+  --depth-scene-y: -12px;
+  --depth-copy-x: 10px;
+  --depth-copy-y: 6px;
+  --depth-dust-x: -34px;
+  --depth-dust-y: -22px;
+  --depth-dust-scroll: -220px;
+  --duration-parallax: 900ms;
   --hotspot-ring: var(--ui-amber);
 
   /* Decorative light and steam (idle layers) */
@@ -450,6 +460,61 @@ html.hero-scrub .hero__stage {
     height: var(--hero-travel-mobile);
   }
 }
+/* Parallax depth planes (DESIGN.md §6). --px/--py come from HeroParallax (pointer, −1..1),
+   --hero-p from the frame player (scroll progress). Only `translate` is used here; the player owns
+   `transform`/`opacity`, so the layers compose instead of fighting. */
+.hero__scene {
+  position: absolute;
+  inset: calc(var(--hero-overscan) * -1);
+  translate: calc(var(--px, 0) * var(--depth-scene-x)) calc(var(--py, 0) * var(--depth-scene-y));
+  transition: translate var(--duration-parallax) var(--ease-enter);
+}
+.hero__copy {
+  translate: calc(var(--px, 0) * var(--depth-copy-x)) calc(var(--py, 0) * var(--depth-copy-y));
+  transition: translate var(--duration-parallax) var(--ease-enter);
+}
+.hero__dust {
+  position: absolute;
+  inset: -10% -6%;
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: screen;
+  background-image:
+    radial-gradient(circle, rgb(240 206 160 / 0.9) 0 1.2px, transparent 2px),
+    radial-gradient(circle, rgb(229 237 245 / 0.7) 0 1px, transparent 1.6px),
+    radial-gradient(circle, rgb(240 206 160 / 0.6) 0 1.6px, transparent 2.6px);
+  background-size: 210px 230px, 150px 170px, 330px 290px;
+  background-position: 20px 40px, 90px 120px, 160px 10px;
+  -webkit-mask-image: radial-gradient(ellipse 55% 60% at 72% 38%, #000 0%, transparent 70%);
+  mask-image: radial-gradient(ellipse 55% 60% at 72% 38%, #000 0%, transparent 70%);
+  translate: calc(var(--px, 0) * var(--depth-dust-x)) calc(var(--py, 0) * var(--depth-dust-y) + var(--hero-p, 0) * var(--depth-dust-scroll));
+  transition: translate var(--duration-parallax) var(--ease-enter);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero__dust[data-visible] {
+    animation: dust-drift 18s linear infinite;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero__scene,
+  .hero__copy,
+  .hero__dust {
+    translate: none;
+    transition: none;
+  }
+  .hero__dust {
+    display: none;
+  }
+}
+@keyframes dust-drift {
+  from {
+    background-position: 20px 40px, 90px 120px, 160px 10px;
+  }
+  to {
+    background-position: 50px -190px, 60px -50px, 200px -280px;
+  }
+}
+
 .hero__poster,
 .hero__poster img,
 .hero__canvas-slot,
@@ -1008,5 +1073,47 @@ html.hero-scrub .hero__stage {
   50% {
     transform: translate(6%, -3%) rotate(5deg);
     opacity: 1;
+  }
+}
+
+/* /about: portrait with an offset lamp-amber frame (decorative, behind the photo). */
+.about-portrait-frame::before {
+  content: "";
+  position: absolute;
+  inset: 1.25rem -1.25rem 2.75rem 1.25rem;
+  border: 1px solid var(--ui-amber);
+  border-radius: var(--media-radius);
+  opacity: 0.55;
+  z-index: -1;
+}
+.about-portrait-frame {
+  isolation: isolate;
+}
+
+/* /about documents: cards rest slightly askew like papers on the desk; hover/focus straightens
+   and lifts them. Transform only; none under reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .doc-shelf > .doc-card {
+    rotate: var(--doc-tilt, 0deg);
+    transition:
+      rotate var(--duration-slow) var(--ease-standard),
+      translate var(--duration-slow) var(--ease-standard),
+      border-color var(--duration-fast) var(--ease-standard);
+  }
+  .doc-shelf > .doc-card:nth-child(4n + 1) { --doc-tilt: -1.2deg; }
+  .doc-shelf > .doc-card:nth-child(4n + 2) { --doc-tilt: 0.8deg; }
+  .doc-shelf > .doc-card:nth-child(4n + 3) { --doc-tilt: -0.6deg; }
+  .doc-shelf > .doc-card:nth-child(4n + 4) { --doc-tilt: 1.1deg; }
+  .doc-shelf > .doc-card:focus-within {
+    rotate: 0deg;
+    translate: 0 -6px;
+    border-color: var(--ui-amber);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .doc-shelf > .doc-card:hover {
+    rotate: 0deg;
+    translate: 0 -6px;
+    border-color: var(--ui-amber);
   }
 }

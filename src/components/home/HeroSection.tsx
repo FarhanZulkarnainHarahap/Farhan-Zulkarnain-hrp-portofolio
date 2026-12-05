@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { HERO_MEDIA } from "@/lib/hero/media";
+import { HeroParallax } from "./hero/HeroParallax";
 import { HeroPlayerLoader } from "./hero/HeroPlayerLoader";
 
 export type HeroProof = {
@@ -23,6 +24,9 @@ export function HeroSection({ proof }: { proof: HeroProof }) {
   return (
     <section id="home" aria-labelledby="hero-title" className="hero" data-hero>
       <div className="hero__stage" data-hero-stage>
+        {/* Depth plane 1 (scene): poster, frame canvas, scrim and the desk hotspots move together,
+            so hotspots stay locked to their objects. Overscanned so parallax never shows an edge. */}
+        <div className="hero__scene" data-hero-scene>
         <picture className="hero__poster" data-hero-poster>
           <source media="(max-aspect-ratio: 4/5)" type="image/avif" srcSet={poster.mobile.avif} />
           <source media="(max-aspect-ratio: 4/5)" type="image/webp" srcSet={poster.mobile.webp} />
@@ -40,13 +44,19 @@ export function HeroSection({ proof }: { proof: HeroProof }) {
         </picture>
         <div className="hero__canvas-slot" data-hero-canvas-slot aria-hidden="true" />
         <div className="hero__scrim" aria-hidden="true" />
+        <HeroPlayerLoader />
+        </div>
+        {/* Depth plane 3 (foreground atmosphere): dust in the lamp light, the fastest layer. */}
+        <div className="hero__dust" aria-hidden="true" data-ambient />
+        <HeroParallax />
         <a href="#about" className="hero__skip" data-hero-skip>
           Skip intro
           <ArrowDown aria-hidden="true" />
         </a>
 
         <div className="hero__content">
-          <div className="mx-auto flex w-full max-w-wide flex-col gap-6 px-gutter">
+          {/* Depth plane 2 (copy): counter-shifts a little; the player owns the outer fade. */}
+          <div className="hero__copy mx-auto flex w-full max-w-wide flex-col gap-6 px-gutter">
             <p data-intro="eyebrow" className="font-meta text-label text-body uppercase">
               Farhan Zulkarnain Harahap · Full Stack Web Developer
             </p>
@@ -83,7 +93,6 @@ export function HeroSection({ proof }: { proof: HeroProof }) {
           </div>
         </div>
 
-        <HeroPlayerLoader />
       </div>
     </section>
   );

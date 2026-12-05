@@ -51,6 +51,17 @@ export const MOTION_REGISTRY: MotionSpec[] = [
     reduced: "static layers, no loops; buttons still work",
   },
   {
+    id: "hero-parallax",
+    section: "hero",
+    trigger: "mouse move over the stage (fine pointers); scroll progress (--hero-p)",
+    target: "translate of three planes: scene (canvas+hotspots), copy, foreground dust",
+    timing: "900 ms ease-enter transition to the latest pointer position; dust follows scroll directly",
+    owner: "HeroParallax writes --px/--py; hero-player writes --hero-p; CSS applies `translate` only",
+    interruption: "latest pointer position wins; pointer leave / hidden tab returns to centre",
+    cleanup: "listeners removed and variables cleared on unmount",
+    reduced: "no translate, no dust",
+  },
+  {
     id: "mask-reveal",
     section: "global",
     trigger: "IntersectionObserver, element enters 85% of the viewport (once)",
