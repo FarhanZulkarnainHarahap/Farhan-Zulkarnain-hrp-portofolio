@@ -42,7 +42,12 @@ export function SectionHeader({
       )}
     >
       <div className="flex max-w-reading flex-col gap-3">
-        {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+        {/* Labels decrypt once when reached (RevealText → text-effects.ts scramble). */}
+        {eyebrow && (
+          <RevealText as="p" variant="decrypt" className="font-meta text-label text-muted uppercase">
+            {eyebrow}
+          </RevealText>
+        )}
         <RevealText
           as={Heading}
           variant="lines"

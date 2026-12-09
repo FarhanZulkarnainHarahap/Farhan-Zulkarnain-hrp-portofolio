@@ -70,9 +70,19 @@ Use the tokens, not literals: `DURATION`, `EASE`, `STAGGER`, `SPRING`, `AMPLITUD
 - Every GSAP animation is created inside `useGSAP` (scoped, reverted on unmount). Lists that
   change pass `dependencies` and `revertOnUpdate: true`. Breakpoint-specific work goes through
   `gsap.matchMedia()`.
-- Reduced motion: nothing is hidden, split, smoothed or looped; state changes are instant. Use
-  `motionAllowed()` in scripts and `@media (prefers-reduced-motion: no-preference)` around CSS
-  loops. Test it (`tests/motion.spec.ts` has a reduced-motion case).
+- Reduced motion is the site's own "Reduce motion" choice (⌘K), not the OS setting
+  (`MOTION_SYSTEM.md` §3). Under it nothing is hidden, split, smoothed or looped; state changes are
+  instant. Use `motionAllowed()` in scripts and `:where(html:not([data-motion-tier="reduced"]))` around CSS
+  loops (never `@media (prefers-reduced-motion)`; `motion-safe:` / `motion-reduce:` are fine, they
+  are redefined). Test it (`tests/motion.spec.ts` has a reduced case and a site-switch case; the
+  suite's default quiet state comes from `tests/motion-pref.ts`).
+- Text effects are combinations built on GSAP (`presets.ts` → `textReveal`,
+  `text-effects.ts`): movement plus a short blur that clears as the text lands, stretched letters
+  in masked lines, decrypting labels, counting numbers. No second animation library (no anime.js,
+  no copied React Bits packages): React Bits' text components are GSAP- or Motion-based, so their
+  patterns live here on the engines the site already has. Rules: once only; blur is removed at the
+  end (`clearProps: "filter"`); no per-frame blur in scrubs; labels and numbers keep their width
+  (monospace, reserved `ch`); never on body copy that is being read.
 - Pointer effects only on the desktop tier (`usePointerEffects()`); touch gets press states.
 - Pre-hiding is reserved for entrance elements (`[data-intro]`) above the fold. Everything below
   the fold is hidden by the primitives only after hydration, and never when already on screen.

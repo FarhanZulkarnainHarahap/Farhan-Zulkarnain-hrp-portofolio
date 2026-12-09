@@ -1,9 +1,14 @@
 "use client";
 /**
  * Editorial text reveal with GSAP SplitText (lib/motion/presets.ts → textReveal).
- *  - lines: masked lines rise (headings); words: words rise with a slight turn; chars: soft
- *    letter cascade; cross: masked lines glide in from alternate sides (closing statements);
- *    scrub: words brighten with the scroll (long paragraphs).
+ * Every variant is a combination (React Bits patterns rebuilt on GSAP, presets.ts → textReveal):
+ *  - lines: masked lines rise out of a soft blur (headings);
+ *  - words: words rise with a slight turn while coming into focus (BlurText);
+ *  - chars: letters flip up toward the reader, rising and sharpening;
+ *  - float: letters spring up stretched and settle (ScrollFloat);
+ *  - cross: masked lines glide in from alternate sides, in focus (closing statements);
+ *  - scrub: words brighten with the scroll while the paragraph straightens (ScrollReveal);
+ *  - decrypt: a label decrypts from left to right (DecryptedText; text-effects.ts → scramble).
  *  - Mobile tier: nothing is split; the block rises once (presets.ts → splitReveal).
  *  - Accessibility: SplitText's aria "auto" keeps the original text as the element's accessible
  *    name and hides the fragments; nothing is split without JS or under reduced motion.

@@ -48,7 +48,7 @@ One system, one clock (`MOTION_SYSTEM.md` §1):
   - editorial type (SplitText, accessible: the original text stays in the accessibility tree);
   - the hero frame settle, the pointer planes and the /projects Flip.
 - **Lenis** smooths the wheel only. It is driven by `gsap.ticker` and calls `ScrollTrigger.update`
-  on every scroll, so there is no second rAF loop. It is not created under reduced motion or on
+  on every scroll, so there is no second rAF loop. It is not created under the site's "Reduce motion" choice or on
   devices without a mouse or trackpad.
 - **Motion for React** (`m` inside `<LazyMotion strict>`, features loaded asynchronously) owns:
   - springs: magnetic actions, card lift and tilt, press feedback;
@@ -124,7 +124,7 @@ the tone each section borrows, the intensity map, and every effect per section a
 - **Placement.** Loops run only on decoration (light, dust, halos, frames, steam, carets), never
   on important text.
 - **Gating.**
-  - They run only under `prefers-reduced-motion: no-preference`.
+  - They run unless the site's "Reduce motion" choice is on (the OS setting is not used; §10).
   - They pause off screen (`[data-ambient]`) and in hidden tabs.
   - Offsets scale with `--ambient-amp`: desktop 1, tablet 0.6, mobile 0.35.
 - **No sync.** Repeated details are phase-shifted by their index (`--loop-i`), so nothing pulses
@@ -163,15 +163,20 @@ Audit (`.qa/motion-overhaul/after/loops.json`, 3 viewports × 5 pages, a full lo
 | Desktop | everything: Lenis on wheel, pointer planes, split text, image depth, sticky project index |
 | Tablet | reveals and scroll choreography as on desktop; Lenis only when a mouse or trackpad is present; no pointer effects (planes, tilt, magnetism); ambient amplitude 0.6 |
 | Mobile | native touch scrolling (no Lenis), portrait hero sequence, no text splits (whole-block rises), no image depth, no sticky project index, H1s never hidden (LCP), ambient amplitude 0.35 |
-| Reduced motion | no Lenis, no loops, no scrub track; hero poster; every reveal shown; milestones all reached |
+| Reduced (site choice in ⌘K) | no Lenis, no loops, no scrub track; hero poster; every reveal shown; milestones all reached |
 
 The tier comes from media queries and is written before first paint, so the first frame already
 matches the device. Without JavaScript the page is complete and static.
 
 ## 10. Accessibility
 
-- `prefers-reduced-motion` is honoured by every engine: GSAP reveals are skipped, CSS loops are
-  gated, Lenis is not created and Motion springs are disabled.
+- **The OS `prefers-reduced-motion` setting is not followed** (owner's decision, 2026-12-09):
+  Windows reports it whenever "Animation effects" is off, and it removed the whole scroll story
+  for visitors who never asked for that. Visitors who need less motion choose "Reduce motion" in
+  the command palette (⌘K). The choice is stored, applied before first paint, and every engine
+  honours it: GSAP reveals are skipped, CSS loops are gated, Lenis is not created, and Motion
+  springs are disabled (`MotionConfig reducedMotion="always"`). Trade-off: someone who relies on
+  the OS setting now gets motion until they find the switch. The dashboard still follows the OS.
 - **Content is never hidden from assistive technology** while it waits for a reveal: only
   `opacity` is used (not `visibility` or `autoAlpha`), and focusing it shows it at once. Covered by
   a test.

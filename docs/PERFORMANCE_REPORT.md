@@ -124,6 +124,25 @@ The 48 px/frame mobile run was measured before the last change (reveals waiting 
    proxy stays well under 200 ms; on mobile the proxy is 178 ms, which leaves little headroom on a
    4× slowed CPU.
 
+## Text effects follow-up (2026-12-09)
+
+The combined text effects (blur, stretched letters, decrypting labels, counting numbers) were
+measured the same way, 3 runs each, against the final build above
+(`.qa/motion-overhaul/compare/textfx-*.json`):
+
+| Median | Desktop before → after | Mobile before → after |
+|---|---|---|
+| LCP | 232 → 236 ms | 1004 → 1000 ms |
+| CLS | 0 → 0 | 0 → 0 |
+| Long-task excess | 38 → 48 ms | 554 → 580 ms |
+| Hero scrub p50 | 33.4 → 33.4 ms | 16.7 → 16.7 ms |
+| Hero scrub frames > 33 ms | 98 → 99 | 17 → 12 |
+| INP proxy | 92.5 → 89.3 ms | 177.5 → 162.7 ms |
+
+All differences are within the run-to-run spread. The blur is applied only while a heading
+lands (once) and removed afterwards; the scrubbed paragraphs change opacity and one rotation, no
+filters.
+
 ## Remaining costs, stated plainly
 
 - **Mobile load is heavier.** Long-task excess is +280 ms and the load event is +585 ms on a 4×

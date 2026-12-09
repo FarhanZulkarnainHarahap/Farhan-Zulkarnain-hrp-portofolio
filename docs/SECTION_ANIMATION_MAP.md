@@ -48,12 +48,33 @@ The brief's intensity map, and what carries it:
 
 ## 3. Sections
 
-Every block below is visible without JavaScript and under reduced motion (nothing pre-hidden; see
+Every block below is visible without JavaScript and under the site's "Reduce motion" choice (nothing pre-hidden; see
 `MOTION_SYSTEM.md` §4). "Mobile" = the mobile tier (no pointer effects, smaller ambient
 amplitude, native touch scrolling, no Lenis). On that tier every text reveal below plays as a
 whole-block rise (nothing is split, the About and Journey word scrubs included) and images open
 their mask without scroll depth: measured on a 4× CPU phone profile, per-frame scrubs and splits
 inside scroll frames halved the frame rate (`PERFORMANCE_REPORT.md`).
+
+### Text effects (combinations, once only)
+
+Patterns from React Bits, rebuilt on GSAP (`presets.ts` → `textReveal`, `text-effects.ts`), so the
+site keeps one timeline engine. Each section gets a different combination; blur always clears
+as the text lands and is removed afterwards.
+
+| Where | Effect | React Bits pattern |
+|---|---|---|
+| Hero eyebrow, page eyebrows (`pageEntrance`), section captions (`SectionTransition`), section-header and contact eyebrows | decrypts left to right (letters and digits only; monospace, so no shift) | DecryptedText |
+| Hero H1, standalone page H1s (desktop) | masked lines rise out of a 6–8 px blur | SplitText + BlurText |
+| Hero lead (desktop, tablet) | words rise and come into focus, 22 ms apart | BlurText |
+| Hero proof line | project and technology counts count up (width reserved in `ch`) | CountUp |
+| About heading, "How I work", next-steps line | words rise with a slight turn out of a 10 px blur | BlurText |
+| About and Journey leads | words brighten with the scroll while the paragraph straightens from 1.5° (no per-word blur) | ScrollReveal |
+| Projects heading | letters spring up stretched (scaleY 2.3) inside masked lines | ScrollFloat |
+| Journey heading | letters flip up (rotateX −80°), rise and sharpen | SplitText chars |
+| Contact headline | lines glide in from opposite sides out of a blur | SplitText lines + BlurText |
+| Section headers on standalone pages, case-study chapters | masked lines rise out of a blur | SplitText + BlurText |
+
+Mobile tier: decrypt and count-up still play (no layout work); split effects become one block rise.
 
 ### Hero (`HeroSection`, `HeroMotion`, `hero-player.ts`, `HeroHotspots`)
 
@@ -157,7 +178,7 @@ inside scroll frames halved the frame rate (`PERFORMANCE_REPORT.md`).
 ## 4. Idle inventory
 
 Everything that moves without input. All loops are CSS keyframes on transform/opacity, declared
-only under `prefers-reduced-motion: no-preference`, paused (not reset) in a hidden tab, and paused
+only while the site's "Reduce motion" choice is off (the OS setting is not used), paused (not reset) in a hidden tab, and paused
 off screen where marked `[data-ambient]`. Offsets marked × amp scale with `--ambient-amp` (desktop
 1, tablet 0.6, mobile 0.35).
 

@@ -5,6 +5,7 @@
  */
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { DURATION, EASE, STAGGER, type MotionTier } from "./config";
+import { scramble } from "./text-effects";
 
 const q = (root: Element, selector: string) => Array.from(root.querySelectorAll<HTMLElement>(selector));
 
@@ -23,11 +24,21 @@ export function pageEntrance(root: HTMLElement, tier: MotionTier) {
   const visual = q(root, '[data-intro="visual"]');
   const h1 = root.querySelector<HTMLElement>("h1");
 
-  if (eyebrow.length) tl.fromTo(eyebrow, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 0);
+  if (eyebrow.length) {
+    tl.fromTo(eyebrow, { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.5 }, 0);
+    // The label decrypts (text-effects.ts → scramble), once.
+    eyebrow.forEach((el) => tl.call(() => void scramble(el), undefined, 0));
+  }
   if (h1 && tier === "desktop") {
     const split = SplitText.create(h1, { type: "lines", mask: "lines", aria: "auto" });
     gsap.set(h1, { autoAlpha: 1 });
-    tl.from(split.lines, { yPercent: 108, duration: DURATION.editorial, ease: EASE.editorial, stagger: 0.09 }, 0.06);
+    // Lines rise out of a soft focus (the same combination as the section headings).
+    tl.fromTo(
+      split.lines,
+      { yPercent: 108, filter: "blur(6px)" },
+      { yPercent: 0, filter: "blur(0px)", duration: DURATION.editorial, ease: EASE.editorial, stagger: 0.09, clearProps: "filter" },
+      0.06,
+    );
     // Fixed line breaks must not outlive the reveal (resizing would reflow them wrongly).
     tl.call(() => split.revert(), undefined, ">");
   }

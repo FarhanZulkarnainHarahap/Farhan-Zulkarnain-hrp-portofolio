@@ -426,7 +426,7 @@ export function ProjectsSection({ initial }: { initial: Loaded<Project> }) {
       <Container size="wide" className="flex flex-col gap-12 pt-14">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="flex max-w-reading flex-col gap-4">
-            <RevealText as="h2" variant="lines" id="projects-title" className="font-heading text-headline text-ink text-balance">
+            <RevealText as="h2" variant="float" id="projects-title" className="font-heading text-headline text-ink text-balance">
               Selected work, built end to end.
             </RevealText>
             <Reveal as="p" variant="fade" delay={0.2} className="text-copy-lg text-body text-pretty">

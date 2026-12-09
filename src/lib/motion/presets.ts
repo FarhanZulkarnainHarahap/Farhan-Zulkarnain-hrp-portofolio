@@ -7,9 +7,10 @@
 import type { SplitText as SplitTextType } from "gsap/SplitText";
 import { gsap, ScrollTrigger, SplitText } from "@/lib/gsap";
 import { currentTier, DURATION, EASE, STAGGER, TRIGGER } from "./config";
+import { scramble } from "./text-effects";
 
 export type BlockVariant = "rise" | "fade" | "slide" | "tilt" | "draw";
-export type TextVariant = "lines" | "words" | "chars" | "cross" | "scrub";
+export type TextVariant = "lines" | "words" | "chars" | "float" | "cross" | "scrub" | "decrypt";
 export type ImageVariant = "curtain" | "frame" | "scrub";
 
 /**
@@ -190,17 +191,26 @@ export const textVariantFor = (variant: TextVariant): TextVariant =>
  * reveal stays finished.
  */
 export function splitReveal(el: HTMLElement, requested: TextVariant, delay = 0) {
+  // Labels decrypt (no split, no layout work: cheap on every tier).
+  if (requested === "decrypt")
+    return whenReached(el, TRIGGER.editorialStart, [el], () => {
+      gsap.fromTo(el, { opacity: 0 }, { opacity: 1, duration: 0.3, delay, ease: EASE.enter });
+      scramble(el, { delay });
+    });
   // Phones: no split. Splitting measures every line and multiplies the elements a reveal styles,
   // all of it inside a scroll frame; the block rises once instead.
   if (currentTier() === "mobile") return blockReveal(el, el, "rise", delay);
   const variant = textVariantFor(requested);
   const lines = variant === "lines" || variant === "cross";
+  // float: letters rise from below their own line, so each line is a mask (they never cross the
+  // text underneath while stretched).
+  const masked = lines || variant === "float";
   const split = () =>
     SplitText.create(el, {
-      type: lines ? "lines" : variant === "chars" ? "words,chars" : "words",
-      mask: lines ? "lines" : undefined,
+      type: lines ? "lines" : variant === "float" ? "lines,words,chars" : variant === "chars" ? "words,chars" : "words",
+      mask: masked ? "lines" : undefined,
       linesClass: "split-line",
-      autoSplit: lines,
+      autoSplit: masked,
       aria: "auto",
       onSplit: (self) => textReveal(el, self, variant, delay),
     });
@@ -213,46 +223,106 @@ export function splitReveal(el: HTMLElement, requested: TextVariant, delay = 0) 
  * reached, so they play at once). Returned so autoSplit can re-create it on re-split.
  */
 export function textReveal(trigger: Element, split: SplitTextType, variant: TextVariant, delay = 0) {
+  // Every once-only variant is a combination (React Bits patterns on GSAP: SplitText + BlurText,
+  // ScrollFloat, ScrollReveal): movement plus a short blur that clears as the text lands. The blur
+  // is removed at the end (clearProps), so no finished text keeps a filter layer.
   switch (variant) {
     case "lines":
-      return gsap.from(split.lines, {
-        yPercent: 108,
-        duration: DURATION.editorial,
-        ease: EASE.editorial,
-        stagger: STAGGER.loose,
-        delay,
-      });
+      // Masked lines rise out of a soft focus.
+      return gsap.fromTo(
+        split.lines,
+        { yPercent: 108, filter: "blur(6px)" },
+        {
+          yPercent: 0,
+          filter: "blur(0px)",
+          duration: DURATION.editorial,
+          ease: EASE.editorial,
+          stagger: STAGGER.loose,
+          delay,
+          clearProps: "filter",
+        },
+      );
     case "words":
-      return gsap.from(split.words, {
-        yPercent: 60,
-        rotation: 3,
-        opacity: 0,
-        duration: DURATION.reveal,
-        ease: EASE.enter,
-        stagger: STAGGER.tight,
-        delay,
-      });
+      // BlurText: words rise with a slight turn while they come into focus.
+      return gsap.fromTo(
+        split.words,
+        { yPercent: 60, rotation: 3, opacity: 0, filter: "blur(10px)" },
+        {
+          yPercent: 0,
+          rotation: 0,
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: DURATION.reveal + 0.15,
+          ease: EASE.enter,
+          stagger: STAGGER.tight + 0.01,
+          delay,
+          clearProps: "filter",
+        },
+      );
     case "cross":
-      // A closing statement: masked lines glide in toward each other (alternate sides), calmly.
-      return gsap.from(split.lines, {
-        xPercent: (i: number) => (i % 2 ? 12 : -12),
-        opacity: 0,
-        duration: DURATION.section,
-        ease: EASE.editorial,
-        stagger: STAGGER.loose * 1.5,
-        delay,
-      });
+      // A closing statement: masked lines glide in toward each other (alternate sides), in focus.
+      return gsap.fromTo(
+        split.lines,
+        { xPercent: (i: number) => (i % 2 ? 12 : -12), opacity: 0, filter: "blur(8px)" },
+        {
+          xPercent: 0,
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: DURATION.section,
+          ease: EASE.editorial,
+          stagger: STAGGER.loose * 1.5,
+          delay,
+          clearProps: "filter",
+        },
+      );
     case "chars":
-      return gsap.from(split.chars, {
-        yPercent: 40,
-        opacity: 0,
-        duration: 0.6,
-        ease: EASE.enter,
-        stagger: 0.018,
-        delay,
-      });
+      // Letters flip up toward the reader (rotateX) while rising and sharpening.
+      return gsap.fromTo(
+        split.chars,
+        { yPercent: 40, rotationX: -80, opacity: 0, filter: "blur(4px)", transformPerspective: 600, transformOrigin: "50% 100%" },
+        {
+          yPercent: 0,
+          rotationX: 0,
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: 0.7,
+          ease: EASE.enter,
+          stagger: 0.02,
+          delay,
+          // The perspective stays in the computed transform otherwise (matrix3d in Firefox/WebKit).
+          clearProps: "filter,transform",
+        },
+      );
+    case "float":
+      // ScrollFloat: letters spring up stretched tall and narrow, then settle to their shape.
+      return gsap.fromTo(
+        split.chars,
+        { yPercent: 120, scaleY: 2.3, scaleX: 0.7, opacity: 0, transformOrigin: "50% 0%" },
+        {
+          yPercent: 0,
+          scaleY: 1,
+          scaleX: 1,
+          opacity: 1,
+          duration: 1,
+          ease: "back.out(1.6)",
+          stagger: 0.025,
+          delay,
+          clearProps: "transform",
+        },
+      );
     case "scrub":
-      // Reading follows the scroll: words brighten from muted to full as the paragraph rises.
+      // ScrollReveal: words brighten from muted to full as the paragraph rises, and the paragraph
+      // straightens from a slight tilt. No per-word blur here: a filter restyled on every scroll
+      // frame across a whole paragraph costs frames (docs/PERFORMANCE_REPORT.md).
+      gsap.fromTo(
+        trigger,
+        { rotation: 1.5, transformOrigin: "0% 50%" },
+        {
+          rotation: 0,
+          ease: EASE.scrub,
+          scrollTrigger: { trigger, start: "top 92%", end: "top 55%", scrub: 0.6 },
+        },
+      );
       return gsap.fromTo(
         split.words,
         { opacity: 0.22 },
@@ -263,6 +333,8 @@ export function textReveal(trigger: Element, split: SplitTextType, variant: Text
           scrollTrigger: { trigger, start: "top 82%", end: "bottom 52%", scrub: 0.6 },
         },
       );
+    case "decrypt":
+      return undefined; // handled by splitReveal (no split)
   }
 }
 

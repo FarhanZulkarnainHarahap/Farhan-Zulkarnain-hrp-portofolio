@@ -43,11 +43,16 @@ export function ContactSection({
 
   const intro = (
     <div className="flex flex-col gap-5">
-      {eyebrow && (
-        <p data-intro="eyebrow" className="font-meta text-label text-muted uppercase">
-          {eyebrow}
-        </p>
-      )}
+      {eyebrow &&
+        (page ? (
+          <p data-intro="eyebrow" className="font-meta text-label text-muted uppercase">
+            {eyebrow}
+          </p>
+        ) : (
+          <RevealText as="p" variant="decrypt" className="font-meta text-label text-muted uppercase">
+            {eyebrow}
+          </RevealText>
+        ))}
       {page ? (
         <Heading id="contact-title" className="font-heading text-display-lg text-ink text-balance">
           {heading}

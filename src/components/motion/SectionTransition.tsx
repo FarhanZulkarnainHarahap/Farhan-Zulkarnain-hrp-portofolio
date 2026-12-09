@@ -1,7 +1,7 @@
 "use client";
 /**
  * Editorial transition between home sections (replaces the flat border-top): a hairline that draws
- * itself with the scroll from the chosen side, a caption that slides in, and a small marker that
+ * itself with the scroll from the chosen side, a caption that slides in and decrypts, and a small marker that
  * breathes while idle. Each section passes its own direction, so no two transitions are identical.
  */
 import { useRef } from "react";
@@ -9,6 +9,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 import { Container } from "@/components/ui/container";
 import { EASE, motionAllowed } from "@/lib/motion/config";
 import { afterPlacement, alreadyVisible } from "@/lib/motion/presets";
+import { scramble } from "@/lib/motion/text-effects";
 import { useMotionVisibility } from "@/hooks/useMotionVisibility";
 import { cn } from "@/lib/utils";
 
@@ -39,10 +40,18 @@ export function SectionTransition({
         );
         // A caption already on screen stays as rendered (it would flash out and back in).
         if (alreadyVisible(el)) return;
+        // The caption slides in and decrypts (text-effects.ts → scramble), once.
         gsap.fromTo(
           caption,
-          { autoAlpha: 0, x: from === "right" ? 24 : -24 },
-          { autoAlpha: 1, x: 0, duration: 0.8, ease: EASE.enter, scrollTrigger: { trigger: el, start: "top 88%", once: true } },
+          { opacity: 0, x: from === "right" ? 24 : -24 },
+          {
+            opacity: 1,
+            x: 0,
+            duration: 0.8,
+            ease: EASE.enter,
+            scrollTrigger: { trigger: el, start: "top 88%", once: true },
+            onStart: () => void (caption && scramble(caption, { duration: 0.8 })),
+          },
         );
       }, el);
     },

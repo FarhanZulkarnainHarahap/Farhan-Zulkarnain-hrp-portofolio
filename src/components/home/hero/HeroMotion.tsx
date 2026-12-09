@@ -19,6 +19,7 @@ import { useLayoutEffect, useRef } from "react";
 import { gsap, SplitText, useGSAP } from "@/lib/gsap";
 import { AMPLITUDE, currentTier, DURATION, EASE, STAGGER } from "@/lib/motion/config";
 import { useMouseParallax } from "@/hooks/useMouseParallax";
+import { countUp, scramble } from "@/lib/motion/text-effects";
 
 const LAYERS = [
   { selector: "[data-hero-scene]", amount: AMPLITUDE.heroBackground },
@@ -62,15 +63,35 @@ export function HeroMotion() {
           { yPercent: 0, autoAlpha: 1, duration: 0.8, clearProps: "transform,opacity,visibility" },
           0.2,
         );
+      // Text combinations (React Bits patterns on GSAP): the eyebrow decrypts, the heading's lines
+      // rise out of a soft focus, the lead's words come into focus one after another, and the
+      // proof numbers count up. All once, on the entrance only.
       tl.fromTo(all('[data-intro="eyebrow"]'), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 0.35);
+      all('[data-intro="eyebrow"]').forEach((el) => tl.call(() => void scramble(el, { duration: 1 }), undefined, 0.35));
       const h1 = one<HTMLElement>("h1");
       if (h1 && tier === "desktop") {
         const split = SplitText.create(h1, { type: "lines", mask: "lines", aria: "auto" });
         gsap.set(h1, { autoAlpha: 1 });
-        tl.from(split.lines, { yPercent: 108, duration: DURATION.editorial, ease: EASE.editorial, stagger: 0.1 }, 0.42);
+        tl.fromTo(
+          split.lines,
+          { yPercent: 108, filter: "blur(8px)" },
+          { yPercent: 0, filter: "blur(0px)", duration: DURATION.editorial, ease: EASE.editorial, stagger: 0.1, clearProps: "filter" },
+          0.42,
+        );
         tl.call(() => split.revert(), undefined, ">");
       }
-      tl.fromTo(all('[data-intro="lead"]'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.75 }, 0.75);
+      const lead = one<HTMLElement>('[data-intro="lead"]');
+      if (lead && tier !== "mobile") {
+        const words = SplitText.create(lead, { type: "words", aria: "auto" });
+        gsap.set(lead, { autoAlpha: 1 });
+        tl.fromTo(
+          words.words,
+          { opacity: 0, yPercent: 35, filter: "blur(8px)" },
+          { opacity: 1, yPercent: 0, filter: "blur(0px)", duration: 0.7, stagger: 0.022, clearProps: "filter" },
+          0.75,
+        );
+        tl.call(() => words.revert(), undefined, ">");
+      } else if (lead) tl.fromTo(lead, { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.75 }, 0.75);
       const cta = all('[data-intro="cta"]');
       gsap.set(cta, { autoAlpha: 1 });
       tl.fromTo(
@@ -80,6 +101,7 @@ export function HeroMotion() {
         0.9,
       );
       tl.fromTo(all('[data-intro="status"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, 1.05);
+      all("[data-count]").forEach((el) => tl.call(() => void countUp(el), undefined, 1.05));
       tl.fromTo(one(".hero__skip"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 1.1);
       tl.call(() => section.setAttribute("data-alive", ""), undefined, 1.3);
     }

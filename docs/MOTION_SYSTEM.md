@@ -58,9 +58,19 @@ Removed by the overhaul: `components/motion/MotionController.tsx` (IntersectionO
 
 `currentTier()` (`config.ts`) resolves, in this order:
 
+**The operating system's `prefers-reduced-motion` is not used** (owner's decision, 2026-12-09).
+Windows reports "reduce" whenever "Animation effects" is off, which silently removed the hero
+track, the smooth scroll and every reveal for visitors who never asked for it. The site has its
+own switch instead: "Reduce motion" / "Turn animations back on" in the command palette (⌘K),
+stored in `localStorage["site-motion"]` and applied by the inline head script before first paint
+(`data-motion-tier="reduced"`). Choosing it reloads the page so every layer starts clean. CSS
+gates loops and motion-only states with `:where(html:not([data-motion-tier="reduced"]))` (zero
+specificity, so the cascade is unchanged), and Tailwind's `motion-safe:` / `motion-reduce:` are
+redefined on the same attribute (`globals.css`). The dashboard keeps following the OS setting.
+
 | Tier | Media query | Scale (`TIER_SCALE`) | What runs |
 |---|---|---|---|
-| reduced | `prefers-reduced-motion: reduce` | 0 | Nothing moves. No Lenis, no reveals, no splits, no loops, no pointer effects. All content visible; state changes (pressed, open, current) are instant. |
+| reduced | site choice "Reduce motion" (`localStorage["site-motion"] = "reduce"`) | 0 | Nothing moves. No Lenis, no reveals, no splits, no loops, no pointer effects. All content visible; state changes (pressed, open, current) are instant. |
 | desktop | `min-width: 1024px` and `hover: hover` and `pointer: fine` | 1 | Everything: Lenis, reveals, scroll choreography, pointer parallax, magnetic actions, card tilt, sticky project index, heading line splits on page entrances. |
 | tablet | `min-width: 640px` | 0.6 | Lenis (wheel only, and only with a mouse or trackpad present), reveals, scroll choreography, ambient at 60 % amplitude. No pointer effects (no fine pointer assumed). |
 | mobile | otherwise | 0.35 | Lightweight: once-only reveals without text splitting (text blocks rise whole; the word scrub becomes a single reveal), image masks without scroll depth, ambient at 35 % amplitude, two ambient light pools hidden, native touch momentum, no pointer effects, no sticky index, H1s are never hidden (LCP). Measured reason: per-frame scrubs and splits inside scroll frames halved the frame rate at 4× CPU (`PERFORMANCE_REPORT.md`). |
@@ -188,7 +198,8 @@ Pausing (paused, never removed, so a loop resumes where it stopped):
   descendants; `useMotionVisibility` sets `[data-visible]` with an IntersectionObserver (15 %
   margin).
 - `html[data-tab-hidden]` (set by MotionProvider) pauses every loop on the page.
-- Reduced motion: loops are declared only inside `@media (prefers-reduced-motion: no-preference)`.
+- Reduced motion (the site's choice): loops are declared only inside
+  `:where(html:not([data-motion-tier="reduced"]))`.
 
 Inventory: see `SECTION_ANIMATION_MAP.md` → "Idle inventory".
 

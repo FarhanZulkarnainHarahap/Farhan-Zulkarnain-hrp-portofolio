@@ -1,5 +1,6 @@
 import { MagneticButton } from "@/components/motion/MagneticButton";
 import Link from "next/link";
+import { Fragment } from "react";
 import { ArrowDown, ArrowRight } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { HERO_MEDIA } from "@/lib/hero/media";
@@ -117,16 +118,26 @@ export function HeroSection({ proof }: { proof: HeroProof }) {
 /** "{n} projects · {n} technologies · A, B, C" from API data; hidden when there is none. */
 function ProofLine({ proof }: { proof: HeroProof }) {
   if (!proof) return null;
+  // Numbers sit in their own spans so HeroMotion can count them up (text-effects.ts → countUp).
+  const count = (n: number, one: string, many: string) => (
+    <>
+      <span data-count>{n}</span> {n === 1 ? one : many}
+    </>
+  );
   const parts = [
-    proof.projects > 0 && `${proof.projects} ${proof.projects === 1 ? "project" : "projects"}`,
-    proof.technologies > 0 &&
-      `${proof.technologies} ${proof.technologies === 1 ? "technology" : "technologies"}`,
+    proof.projects > 0 && count(proof.projects, "project", "projects"),
+    proof.technologies > 0 && count(proof.technologies, "technology", "technologies"),
     proof.stack.length > 0 && proof.stack.join(", "),
   ].filter(Boolean);
   if (!parts.length) return null;
   return (
     <p className="min-h-5 font-meta text-meta text-body" data-testid="hero-proof">
-      {parts.join(" · ")}
+      {parts.map((part, i) => (
+        <Fragment key={i}>
+          {i > 0 && " · "}
+          {part}
+        </Fragment>
+      ))}
     </p>
   );
 }
