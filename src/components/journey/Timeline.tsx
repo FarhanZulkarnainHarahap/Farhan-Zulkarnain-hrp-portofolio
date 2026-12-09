@@ -16,9 +16,11 @@ import { formatRange, sortExperiences } from "@/lib/display/experiences";
 import { displayTags } from "@/lib/display/projects";
 import type { Loaded } from "@/lib/server/content";
 import type { Experience } from "@/types/content";
+import { useJourneyRail } from "@/hooks/useJourneyRail";
 
 function TimelineView({ state, aside }: { state: CollectionState<Experience>; aside?: ReactNode }) {
   const entries = sortExperiences(state.data);
+  const rail = useJourneyRail<HTMLOListElement>(state.loading || state.error ? "" : entries.map((item) => item.id).join("|"));
   return (
     <section aria-label="Timeline" className="pb-section">
       <Container size="wide" className="grid gap-12 lg:grid-cols-12 lg:gap-16 [&>*]:min-w-0">
@@ -61,10 +63,11 @@ function TimelineView({ state, aside }: { state: CollectionState<Experience>; as
             }
           />
         ) : (
-          // Same rail as the home Journey: MotionController fills it from the scroll position.
-          <ol data-journey className="journey">
+          // Same rail as the home Journey (hooks/useJourneyRail → lib/motion/timelines.ts).
+          <ol ref={rail} data-journey className="journey">
             <span className="journey__rail" aria-hidden="true">
               <span className="journey__progress" data-journey-progress />
+              <span className="journey__tip" data-journey-tip />
             </span>
             {entries.map((item) => {
               const stack = displayTags(item.technologies);
@@ -77,7 +80,7 @@ function TimelineView({ state, aside }: { state: CollectionState<Experience>; as
                 >
                   <span className="journey__dot" aria-hidden="true" />
                   <div className="flex flex-col gap-1 md:col-span-3">
-                    <p className="font-meta text-meta text-muted tabular-nums">
+                    <p className="journey__date font-meta text-meta text-muted tabular-nums">
                       {formatRange(item)}
                     </p>
                     {item.current && (

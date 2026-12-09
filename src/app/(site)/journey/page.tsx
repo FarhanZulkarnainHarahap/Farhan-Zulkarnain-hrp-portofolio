@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Timeline } from "@/components/journey/Timeline";
+import { Entrance } from "@/components/motion/Entrance";
 import { NextSteps } from "@/components/site/NextSteps";
 import { findCv } from "@/components/site/nav";
 import { documentCategoryLabel, documentDownloadHref } from "@/lib/display/documents";
@@ -41,7 +42,7 @@ export default async function JourneyPage() {
         initial={experiences}
         aside={
           <>
-            <div className="flex flex-col gap-5">
+            <Entrance className="flex flex-col gap-5">
               <p data-intro="eyebrow" className="font-meta text-label text-muted uppercase">Journey</p>
               <h1 className="font-heading text-display-lg text-ink text-balance">Experience &amp; learning</h1>
               <span aria-hidden="true" data-intro-line className="block h-0.5 w-16 bg-amber" />
@@ -49,7 +50,7 @@ export default async function JourneyPage() {
                 Roles, training, and projects that shaped how I build software. Newest first; the rail
                 fills as you read.
               </p>
-            </div>
+            </Entrance>
             {credentials.length > 0 && (
               <section aria-labelledby="credentials-title" className="flex flex-col gap-3 rounded-(--card-radius) border border-hairline bg-surface p-(--card-padding)">
                 <h2 id="credentials-title" className="font-meta text-label text-amber uppercase">Education &amp; certificates</h2>

@@ -1,5 +1,7 @@
 import type { ComponentPropsWithoutRef, ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Reveal } from "@/components/motion/Reveal";
+import { RevealText } from "@/components/motion/RevealText";
 import { Container } from "./container";
 
 /** Mono uppercase label above headings. */
@@ -34,7 +36,6 @@ export function SectionHeader({
 }) {
   return (
     <div
-      data-reveal
       className={cn(
         "flex flex-col gap-6 md:flex-row md:items-end md:justify-between",
         className,
@@ -42,7 +43,9 @@ export function SectionHeader({
     >
       <div className="flex max-w-reading flex-col gap-3">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <Heading
+        <RevealText
+          as={Heading}
+          variant="lines"
           id={id}
           className={cn(
             "font-heading text-ink text-balance",
@@ -50,12 +53,18 @@ export function SectionHeader({
           )}
         >
           {title}
-        </Heading>
+        </RevealText>
         {description && (
-          <p className="text-copy-lg text-body text-pretty">{description}</p>
+          <Reveal as="p" variant="fade" className="text-copy-lg text-body text-pretty">
+            {description}
+          </Reveal>
         )}
       </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {action && (
+        <Reveal variant="slide" className="shrink-0">
+          {action}
+        </Reveal>
+      )}
     </div>
   );
 }
@@ -88,7 +97,6 @@ export function Section({
       id={id}
       aria-labelledby={title ? headingId : undefined}
       className={cn(
-        "scroll-mt-(--nav-height)",
         spacing === "compact" ? "py-section-sm" : "py-section",
         className,
       )}

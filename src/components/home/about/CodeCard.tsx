@@ -1,7 +1,7 @@
 /**
  * A small editor card describing the developer as a typed object. The values are owner-approved
  * facts plus the most-used stack computed from API data (never invented). Server-rendered and fully
- * readable without JS; [data-typing] lets the motion layer type the lines in once (Phase 08).
+ * readable without JS; [data-typing] types the lines once its <Reveal> wrapper is revealed (CSS).
  */
 /** Typing timing per line: --i orders the lines, --chars sets the steps (CSS in globals.css). */
 const typing = (i: number, chars: number) => ({ "--i": i, "--chars": Math.max(1, chars) }) as React.CSSProperties;
@@ -15,8 +15,6 @@ export function CodeCard({ stack }: { stack: string[] }) {
   ];
   return (
     <figure
-      data-reveal
-      data-ambient
       className="overflow-hidden rounded-(--card-radius) border border-hairline bg-surface shadow-(--shadow-raised)"
     >
       <div className="flex items-center gap-2 border-b border-hairline px-4 py-2.5" aria-hidden="true">

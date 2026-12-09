@@ -1,4 +1,7 @@
 "use client";
+import { m } from "framer-motion";
+import { SPRING } from "@/lib/motion/config";
+import { pauseSmoothScroll, resumeSmoothScroll } from "@/lib/motion/scroll";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
@@ -23,8 +26,10 @@ export function MobileMenu({ cv, active }: { cv: string; active: SectionId | nul
     if (!open) return;
     const previous = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
+    pauseSmoothScroll();
     return () => {
       document.documentElement.style.overflow = previous;
+      resumeSmoothScroll();
     };
   }, [open]);
 
@@ -90,7 +95,14 @@ export function MobileMenu({ cv, active }: { cv: string; active: SectionId | nul
           <nav aria-label="Mobile" className="flex flex-1 flex-col pt-8">
             <ul className="flex flex-col">
               {primaryLinks.map((link, index) => (
-                <li key={link.href} className="border-b border-hairline">
+                // Choreography: links slide in one after another each time the sheet opens.
+                <m.li
+                  key={link.href}
+                  className="border-b border-hairline"
+                  initial={false}
+                  animate={open ? { opacity: 1, x: 0 } : { opacity: 0, x: -18 }}
+                  transition={{ ...SPRING.hover, delay: open ? 0.06 + index * 0.05 : 0 }}
+                >
                   <Link
                     href={link.href}
                     autoFocus={index === 0}
@@ -109,7 +121,7 @@ export function MobileMenu({ cv, active }: { cv: string; active: SectionId | nul
                   >
                     {link.label}
                   </Link>
-                </li>
+                </m.li>
               ))}
             </ul>
             <div className="mt-8 flex items-center justify-between gap-4">

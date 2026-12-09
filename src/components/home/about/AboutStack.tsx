@@ -1,4 +1,7 @@
 "use client";
+import { m } from "framer-motion";
+import { Reveal } from "@/components/motion/Reveal";
+import { SPRING } from "@/lib/motion/config";
 import { useState } from "react";
 import { ServerCollection, type CollectionState } from "@/components/site/ServerCollection";
 import { ErrorState } from "@/components/ui/error-state";
@@ -27,7 +30,7 @@ function StackView({ state }: { state: CollectionState<Skill> }) {
   if (!groups.length) return null;
 
   return (
-    <div data-reveal className="flex flex-col gap-4" data-testid="about-stack">
+    <Reveal variant="fade" className="flex flex-col gap-4" data-testid="about-stack">
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Highlight a skill category">
         <span className="mr-1 font-meta text-label text-muted uppercase">Stack</span>
         {groups.map((group) => (
@@ -39,11 +42,15 @@ function StackView({ state }: { state: CollectionState<Skill> }) {
             onPointerEnter={(event) => event.pointerType === "mouse" && setPreview(group.category)}
             onPointerLeave={() => setPreview(null)}
             className={cn(
-              "relative inline-flex min-h-(--chip-height) items-center rounded-pill border px-3 text-small font-medium transition-colors duration-(--duration-fast) ease-standard",
+              "relative isolate inline-flex min-h-(--chip-height) items-center rounded-pill border px-3 text-small font-medium transition-colors duration-(--duration-fast) ease-standard",
               "after:absolute after:inset-x-0 after:top-1/2 after:h-(--hit-area-min) after:-translate-y-1/2",
-              "border-(color:--ui-field) text-body hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent-soft aria-pressed:text-ink",
+              "border-(color:--ui-field) text-body hover:text-ink aria-pressed:border-accent aria-pressed:text-ink",
             )}
           >
+            {/* The pressed fill slides from one category to the next (shared layout). */}
+            {pinned === group.category && (
+              <m.span layoutId="stack-pill" transition={SPRING.layout} aria-hidden="true" className="absolute inset-0 -z-10 rounded-pill bg-accent-soft" />
+            )}
             {group.label}
             <span className="ml-1.5 font-meta text-meta text-muted">{group.skills.length}</span>
           </button>
@@ -54,12 +61,14 @@ function StackView({ state }: { state: CollectionState<Skill> }) {
           group.skills.map((skill) => {
             const dim = focus !== null && focus !== group.category;
             return (
-              <li
+              <m.li
                 key={skill.id}
                 data-category={group.category}
                 data-dim={dim || undefined}
+                whileHover={{ y: -3 }}
+                transition={SPRING.hover}
                 className={cn(
-                  "inline-flex min-h-(--chip-height) items-center gap-2 rounded-pill border border-(color:--chip-border) bg-(--chip-bg) px-3 font-meta text-meta text-ink",
+                  "skill-chip inline-flex min-h-(--chip-height) items-center gap-2 rounded-pill border border-(color:--chip-border) bg-(--chip-bg) px-3 font-meta text-meta text-ink",
                   "transition-[opacity,translate,border-color] duration-(--duration-base) ease-standard",
                   "data-dim:opacity-35",
                   focus === group.category && "-translate-y-0.5 border-accent motion-reduce:translate-y-0",
@@ -67,12 +76,12 @@ function StackView({ state }: { state: CollectionState<Skill> }) {
               >
                 <SkillIcon name={skill.name} />
                 {displaySkillName(skill.name)}
-              </li>
+              </m.li>
             );
           }),
         )}
       </ul>
-    </div>
+    </Reveal>
   );
 }
 

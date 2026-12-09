@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { MotionController } from "@/components/motion/MotionController";
+import { AmbientField } from "@/components/motion/AmbientField";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
@@ -7,10 +9,14 @@ import { SiteHeader } from "./SiteHeader";
 /**
  * Public page frame: skip link, header, page content, footer. Pages render their own
  * <main id="main-content">. The dashboard has its own (frozen) frame and does not use this.
+ * Motion (docs/MOTION_SYSTEM.md): MotionProvider (Motion for React, tiers, diagnostics),
+ * SmoothScrollProvider (Lenis on GSAP's ticker, anchors, ScrollTrigger refresh) and the
+ * AmbientField behind every page.
  */
 export function SiteChrome({ children }: { children: ReactNode }) {
   return (
     <TooltipProvider>
+      <MotionProvider>
       {/* .site-frame marks public pages (scrollbar gutter rules in globals.css). */}
       <div id="top" className="site-frame contents">
         {/* Focus target for "Back to top" (BackToTop.tsx): the next Tab lands on the skip link. */}
@@ -23,11 +29,13 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
+        <AmbientField />
         <SiteHeader />
         {children}
         <SiteFooter />
-        <MotionController />
+        <SmoothScrollProvider />
       </div>
+      </MotionProvider>
     </TooltipProvider>
   );
 }

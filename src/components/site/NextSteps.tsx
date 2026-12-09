@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { Reveal } from "@/components/motion/Reveal";
+import { RevealText } from "@/components/motion/RevealText";
 import { Container } from "@/components/ui/container";
 
 /** Closing band that points to the next page in the visitor's path (docs/PAGE_MAP.md). */
@@ -16,21 +19,21 @@ export function NextSteps({
   return (
     <section aria-label="Next steps" className="py-section">
       <Container size="wide">
-        <div
-          data-reveal
-          className="flex flex-col gap-6 border-t border-hairline pt-10 md:flex-row md:items-center md:justify-between"
-        >
-          <p className="font-heading text-headline text-ink text-balance">
+        <Reveal variant="draw" className="h-px w-full bg-hairline" aria-hidden="true" />
+        <div className="flex flex-col gap-6 pt-10 md:flex-row md:items-center md:justify-between">
+          <RevealText as="p" variant="words" className="font-heading text-headline text-ink text-balance">
             {title}
-          </p>
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href={primary.href}
-              className={buttonClasses({ variant: "primary", size: "lg" })}
-            >
-              {primary.label}
-              <ArrowRight aria-hidden="true" />
-            </Link>
+          </RevealText>
+          <Reveal variant="rise" stagger className="flex flex-wrap items-center gap-3">
+            <MagneticButton>
+              <Link
+                href={primary.href}
+                className={buttonClasses({ variant: "primary", size: "lg" })}
+              >
+                {primary.label}
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </MagneticButton>
             {secondary && (
               <Link
                 href={secondary.href}
@@ -39,7 +42,7 @@ export function NextSteps({
                 {secondary.label}
               </Link>
             )}
-          </div>
+          </Reveal>
         </div>
       </Container>
     </section>

@@ -1,6 +1,7 @@
 /**
- * GSAP Flip for the /projects filters (Fase 12.8): imported on demand by ProjectsExplorer the first
- * time the visitor reaches the filters, so GSAP is not part of the page's first load.
+ * GSAP Flip for the /projects filters: imported on demand by ProjectsExplorer the first time the
+ * visitor reaches the filters, so the Flip plugin is not part of the page's first load. GSAP
+ * itself comes from the shared registry (lib/gsap.ts).
  */
 import { Flip } from "gsap/Flip";
 import { gsap, prefersMotion, setupGsap, tokens } from "@/lib/gsap";

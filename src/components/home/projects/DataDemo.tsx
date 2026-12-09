@@ -1,6 +1,7 @@
 "use client";
 import { ArrowDownUp } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Reveal } from "@/components/motion/Reveal";
 import { cn } from "@/lib/utils";
 
 /**
@@ -83,7 +84,7 @@ export function DataDemo() {
   );
 
   return (
-    <section data-reveal aria-labelledby="data-demo-title" className="flex flex-col gap-6 rounded-(--card-radius) border border-hairline bg-surface p-(--card-padding)" data-testid="data-demo">
+    <Reveal as="section" variant="rise" aria-labelledby="data-demo-title" className="flex flex-col gap-6 rounded-(--card-radius) border border-hairline bg-surface p-(--card-padding)" data-testid="data-demo">
       <div className="flex flex-col gap-2">
         <p className="font-meta text-label text-amber uppercase">Demo · sample data, not client data</p>
         <h3 id="data-demo-title" className="font-heading text-title text-ink">From a messy import to a clean table</h3>
@@ -137,6 +138,6 @@ export function DataDemo() {
           </div>
         </div>
       </div>
-    </section>
+    </Reveal>
   );
 }

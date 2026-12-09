@@ -1,6 +1,10 @@
 "use client";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { Reveal } from "@/components/motion/Reveal";
+import { RevealText } from "@/components/motion/RevealText";
+import { SectionTransition } from "@/components/motion/SectionTransition";
 import { ServerCollection, type CollectionState } from "@/components/site/ServerCollection";
 import { buttonClasses } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
@@ -13,6 +17,7 @@ import { getProjectSlug } from "@/lib/portfolio/projects";
 import type { Loaded } from "@/lib/server/content";
 import type { Project } from "@/services/api";
 import type { Experience } from "@/types/content";
+import { useJourneyRail } from "@/hooks/useJourneyRail";
 
 type Entry =
   | { kind: "experience"; date: number; item: Experience }
@@ -43,16 +48,18 @@ function experienceKind(item: Experience) {
 }
 
 function TimelineView({ state, projects }: { state: CollectionState<Experience>; projects: Project[] }) {
+  const list = state.loading || state.error ? [] : entries(state.data, projects);
+  const rail = useJourneyRail<HTMLOListElement>(list.map((entry) => `${entry.kind}-${entry.item.id}`).join("|"));
   if (state.loading) return <Skeleton className="h-64 w-full" aria-label="Loading journey" />;
   if (state.error)
     return <ErrorState title="The journey couldn't be loaded." description={state.error} onRetry={state.retry} />;
-  const list = entries(state.data, projects);
   if (!list.length) return <p className="text-copy text-body">Milestones will appear here soon.</p>;
 
   return (
-    <ol className="journey" data-journey data-testid="journey-list">
+    <ol ref={rail} className="journey" data-journey data-testid="journey-list">
       <span className="journey__rail" aria-hidden="true">
         <span className="journey__progress" data-journey-progress />
+        <span className="journey__tip" data-journey-tip />
       </span>
       {list.map((entry) => (
         <li key={`${entry.kind}-${entry.item.id}`} className="journey__item" data-milestone data-kind={entry.kind}>
@@ -94,28 +101,38 @@ function TimelineView({ state, projects }: { state: CollectionState<Experience>;
   );
 }
 
-/** #journey: verified milestones in normal document flow; the rail fills as you scroll (Phase 10). */
+/**
+ * #journey (docs/SECTION_ANIMATION_MAP.md → Journey): verified milestones in normal document flow.
+ * The heading arrives letter by letter next to a sticky introduction; the rail fills with the
+ * scroll and its glowing tip leads the reader; each milestone lights up as it crosses the line
+ * (dot fills, text brightens, date wipes in, description follows), the current one breathes.
+ * Scrolling back up reverses every step. Dates are API data only.
+ */
 export function JourneySection({ initial, projects }: { initial: Loaded<Experience>; projects: Project[] }) {
   return (
-    <section id="journey" aria-labelledby="journey-title" className="scroll-mt-(--nav-height) border-t border-hairline py-section">
-      <Container size="wide" className="grid gap-12 lg:grid-cols-12 lg:gap-16 [&>*]:min-w-0">
+    <section id="journey" data-tone="neutral" aria-labelledby="journey-title" className="relative pb-section">
+      <SectionTransition label="Journey" from="left" />
+      <Container size="wide" className="grid gap-12 pt-14 lg:grid-cols-12 lg:gap-16 [&>*]:min-w-0">
         <div className="flex flex-col gap-5 lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:col-span-4 lg:self-start">
-          <h2 id="journey-title" data-mask-reveal className="font-heading text-headline text-ink text-balance">
-            <span className="mask-line"><span>Journey</span></span>
-          </h2>
-          <p data-reveal className="text-copy-lg text-body text-pretty">
+          <RevealText as="h2" variant="chars" id="journey-title" className="font-heading text-headline text-ink text-balance">
+            Journey
+          </RevealText>
+          <Reveal variant="draw" aria-hidden="true" className="h-0.5 w-16 bg-amber" />
+          <RevealText as="p" variant="scrub" className="text-copy-lg text-body text-pretty">
             From careful data work to full-stack products. Work experience comes with its real dates;
             projects show the month they were added to this portfolio.
-          </p>
-          <div data-reveal className="flex flex-wrap gap-3">
-            <Link href="/journey" className={buttonClasses({ variant: "secondary" })}>
-              Full journey
-              <ArrowRight aria-hidden="true" />
-            </Link>
+          </RevealText>
+          <Reveal variant="rise" stagger className="flex flex-wrap gap-3">
+            <MagneticButton>
+              <Link href="/journey" className={buttonClasses({ variant: "secondary" })}>
+                Full journey
+                <ArrowRight aria-hidden="true" />
+              </Link>
+            </MagneticButton>
             <Link href="/about#documents" className={buttonClasses({ variant: "ghost" })}>
               Diploma and certificates
             </Link>
-          </div>
+          </Reveal>
         </div>
         <div className="lg:col-span-8">
           <ServerCollection<Experience> initial={initial} path="/api/experiences">

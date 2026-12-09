@@ -12,11 +12,14 @@
  * concurrency, with frames near the current position promoted. Until the visitor scrolls into the
  * hero only the coarse layer (every COARSE-th frame, ±1/8 of the bytes) is fetched; the rest is
  * fetched once the hero is actually being scrubbed. Suspended (decoded cache released,
- * no scheduler subscription) while the hero is off screen or the tab is hidden.
+ * no ticker work) while the hero is off screen or the tab is hidden.
+ *
+ * Clock: progress comes from a ScrollTrigger on the hero track (Lenis-smoothed when active); the
+ * settle loop runs on gsap.ticker only while the shown frame is catching up, then detaches.
  * Failure: if the manifest or the first frame fails, the poster stays and html.hero-scrub is
  * removed (static hero). Content never depends on the canvas.
  */
-import { requestFrame, subscribe, type FrameInfo } from "@/lib/motion/scheduler";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
 
 export type Variant = "desktop" | "mobile";
 type SeqInfo = { frames: number; width: number; height: number; path: string; pad: number };
@@ -27,7 +30,8 @@ export type FrameListener = (state: { variant: Variant; frame: number; frames: n
 const DECODED_MAX = 10;
 const CONCURRENCY = 4;
 const COARSE = 8;
-const SETTLE_RATE = 14; // 1/s
+// Lenis already smooths wheel scrolling; this only absorbs decode hitches and touch flings.
+const SETTLE_RATE = 22; // 1/s
 const MOBILE_QUERY = "(max-aspect-ratio: 4/5)";
 
 export type HeroPlayer = { destroy(): void; onFrame(fn: FrameListener): () => void; variant(): Variant | null };
@@ -35,7 +39,6 @@ export type HeroPlayer = { destroy(): void; onFrame(fn: FrameListener): () => vo
 export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer {
   const html = document.documentElement;
   const slot = section.querySelector<HTMLElement>("[data-hero-canvas-slot]")!;
-  const content = section.querySelector<HTMLElement>(".hero__content");
   const controller = new AbortController();
   const listeners = new Set<FrameListener>();
   const canvas = document.createElement("canvas");
@@ -55,9 +58,10 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
   let shown = -1; // frame index currently drawn
   let current = 0; // settling position (float)
   let target = 0;
-  let lastTime = 0;
+  let progress = 0;
+  let ticking = false;
   let cover: Cover = { scale: 1, dx: 0, dy: 0, width: 0, height: 0, srcW: 1, srcH: 1 };
-  let unsubscribe: (() => void) | null = null;
+  let running = false; // attached to scroll + allowed to draw (on screen, tab visible)
   let visible = true;
   let destroyed = false;
   let generation = 0;
@@ -95,7 +99,7 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
       active++;
       fetchFrame(i).finally(() => {
         active--;
-        if (Math.abs(i - Math.round(target)) < 3) requestFrame();
+        if (Math.abs(i - Math.round(target)) < 3) wake();
         pump();
       });
     }
@@ -143,7 +147,7 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
         decoding.delete(i);
         // Discard results that arrive after a variant switch, teardown, or suspension (off screen /
         // hidden tab): the decoded cache must stay empty while suspended.
-        if (gen !== generation || destroyed || !unsubscribe) {
+        if (gen !== generation || destroyed || !running) {
           bmp.close();
           return null;
         }
@@ -179,10 +183,14 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
   }
 
   function resize() {
-    const rect = slot.getBoundingClientRect();
+    // Layout size, not getBoundingClientRect(): the scene layers around the slot are scaled (the
+    // entrance settle, the idle breathing), and the canvas and the hotspots live in the slot's own
+    // untransformed box. Measuring the scaled box mid-entrance would offset every hotspot.
+    const width = slot.offsetWidth;
+    const height = slot.offsetHeight;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const w = Math.max(1, Math.round(rect.width * dpr));
-    const h = Math.max(1, Math.round(rect.height * dpr));
+    const w = Math.max(1, Math.round(width * dpr));
+    const h = Math.max(1, Math.round(height * dpr));
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w;
       canvas.height = h;
@@ -190,8 +198,8 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
     }
     if (seq) {
       // object-fit: cover, centred: the same transform the hotspots use (CSS px).
-      const scale = Math.max(rect.width / seq.width, rect.height / seq.height);
-      cover = { scale, dx: (rect.width - seq.width * scale) / 2, dy: (rect.height - seq.height * scale) / 2, width: rect.width, height: rect.height, srcW: seq.width, srcH: seq.height };
+      const scale = Math.max(width / seq.width, height / seq.height);
+      cover = { scale, dx: (width - seq.width * scale) / 2, dy: (height - seq.height * scale) / 2, width, height, srcW: seq.width, srcH: seq.height };
     }
   }
 
@@ -206,50 +214,56 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
     }
   }
 
-  function progressOf(frame: FrameInfo) {
-    const top = section.getBoundingClientRect().top + frame.scrollY;
-    const travel = Math.max(1, section.offsetHeight - frame.vh);
-    return Math.min(1, Math.max(0, (frame.scrollY - top) / travel));
+  /** Attach the settle loop to GSAP's ticker (no-op when already attached or suspended). */
+  function wake() {
+    if (ticking || !running || !seq || destroyed) return;
+    ticking = true;
+    gsap.ticker.add(step);
+  }
+  function sleep() {
+    if (!ticking) return;
+    ticking = false;
+    gsap.ticker.remove(step);
   }
 
-  function onScheduler(frame: FrameInfo) {
-    if (!seq || destroyed) return;
-    const p = progressOf(frame);
-    // Scroll depth for the parallax planes (CSS reads --hero-p; the player owns this variable).
-    section.style.setProperty("--hero-p", p.toFixed(4));
-    if (!unlocked && p > 0.002) {
+  function step(_time: number, deltaTime: number) {
+    if (!seq || destroyed) return sleep();
+    if (!unlocked && progress > 0.002) {
       unlocked = true;
       pump();
     }
-    target = p * (seq.frames - 1);
-    const dt = lastTime ? Math.min(0.1, (frame.time - lastTime) / 1000) : 1 / 60;
-    lastTime = frame.time;
+    target = progress * (seq.frames - 1);
+    const dt = Math.min(0.1, deltaTime / 1000);
     current += (target - current) * (1 - Math.exp(-SETTLE_RATE * dt));
     if (Math.abs(target - current) < 0.05) current = target;
     const want = Math.round(current);
-
-    // Text overlay owned here: fades out between 18% and 38% so the reveal can breathe.
-    if (content) {
-      const fade = Math.min(1, Math.max(0, (p - 0.18) / 0.2));
-      content.style.opacity = String(1 - fade);
-      content.style.transform = `translateY(${(-fade * 24).toFixed(1)}px)`;
-      content.style.visibility = fade >= 1 ? "hidden" : "";
-    }
 
     const index = blobs[want] ? want : nearestLoaded(want);
     if (index >= 0 && index !== shown) {
       const hit = decoded.get(index);
       if (hit) draw(hit, index);
-      else void decode(index).then((bmp) => bmp && !destroyed && (Math.abs(index - Math.round(current)) <= 2 || shown < 0) && (draw(bmp, index), emit(p)));
+      else
+        void decode(index).then((bmp) => {
+          if (!bmp || destroyed) return;
+          // Decodes finish out of order and can land after the loop has moved on or settled and
+          // slept: draw only a frame closer to the current position than the one on screen (never
+          // overwrite a settled frame), then let the loop check again.
+          const now = Math.round(current);
+          if (shown < 0 || Math.abs(index - now) < Math.abs(shown - now)) {
+            draw(bmp, index);
+            emit(progress);
+          }
+          wake();
+        });
     }
     if (!blobs[want]) promote(want);
     // Decode one ahead in the direction of travel.
     const ahead = want + Math.sign(target - current || 1);
     if (ahead >= 0 && ahead < seq.frames && blobs[ahead] && !decoded.has(ahead)) void decode(ahead);
 
-    emit(p);
-    if (current !== target || index !== want) requestFrame();
-    else lastTime = 0;
+    emit(progress);
+    // Settled on a loaded, drawn frame: detach until the next scroll.
+    if (current === target && index === want && shown === want) sleep();
   }
 
   function emit(progress: number) {
@@ -263,12 +277,12 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
   }
 
   function setActive(on: boolean) {
-    if (on && !unsubscribe && seq) {
-      lastTime = 0;
-      unsubscribe = subscribe(onScheduler);
-    } else if (!on && unsubscribe) {
-      unsubscribe();
-      unsubscribe = null;
+    if (on && !running && seq) {
+      running = true;
+      wake();
+    } else if (!on && running) {
+      running = false;
+      sleep();
       releaseDecoded();
       shown = -1;
     }
@@ -288,14 +302,31 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
     queue = plan(seq.frames);
     unlocked = false;
     // First frame (or the frame for the current scroll position) before anything else.
-    const start = Math.round(progressOf({ scrollY: window.scrollY, vh: window.innerHeight, vw: 0, time: 0 }) * (seq.frames - 1));
+    const start = Math.round(progress * (seq.frames - 1));
     current = target = start;
     const first = await fetchFrame(start);
     if (!first) throw new Error("first frame failed");
     pump();
     setActive(visible && !document.hidden);
-    requestFrame();
+    wake();
   }
+
+  // Scroll progress through the hero track (the stage is CSS-sticky; this only reads progress).
+  const trigger = ScrollTrigger.create({
+    trigger: section,
+    start: "top top",
+    end: "bottom bottom",
+    onUpdate: (self) => {
+      progress = self.progress;
+      wake();
+    },
+    onRefresh: (self) => {
+      progress = self.progress;
+      resize();
+      wake();
+    },
+  });
+  progress = trigger.progress;
 
   const mobileMedia = window.matchMedia(MOBILE_QUERY);
   const onVariantChange = () => {
@@ -304,7 +335,7 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
   };
   const onResize = () => {
     resize();
-    requestFrame();
+    wake();
   };
   const onVisibility = () => setActive(visible && !document.hidden);
   const io = new IntersectionObserver(([entry]) => {
@@ -317,7 +348,8 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
     setState("error");
     html.classList.remove("hero-scrub");
     canvas.remove();
-    if (content) content.removeAttribute("style");
+    trigger.kill();
+    ScrollTrigger.refresh();
   }
 
   fetch(`${base}/manifest.json`, { signal: controller.signal })
@@ -346,7 +378,8 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
     decoded: decoded.size,
     shown: shown + 1,
     target: Math.round(target) + 1,
-    subscribed: Boolean(unsubscribe),
+    active: running,
+    ticking,
     bytes: blobs.reduce((sum, b) => sum + (b?.size ?? 0), 0),
   });
   (window as unknown as { __hero?: object }).__hero = { stats };
@@ -362,6 +395,8 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
       generation++;
       controller.abort();
       setActive(false);
+      sleep();
+      trigger.kill();
       releaseDecoded();
       io.disconnect();
       mobileMedia.removeEventListener("change", onVariantChange);
@@ -370,7 +405,6 @@ export function createHeroPlayer(section: HTMLElement, base: string): HeroPlayer
       listeners.clear();
       canvas.remove();
       slot.removeAttribute("data-ready");
-      if (content) content.removeAttribute("style");
       blobs = [];
       delete section.dataset.heroState;
       delete (window as unknown as { __hero?: object }).__hero;

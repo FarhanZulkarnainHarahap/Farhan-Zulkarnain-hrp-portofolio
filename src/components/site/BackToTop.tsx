@@ -1,23 +1,24 @@
 "use client";
 import { ArrowUp } from "lucide-react";
 import type { MouseEvent } from "react";
+import { scrollToTarget } from "@/lib/motion/scroll";
+import { cn } from "@/lib/utils";
 
 /**
- * Back to top. A real link to #top (works without JS); with JS it scrolls instantly under reduced
- * motion and smoothly otherwise, then moves focus to the top of the page so keyboard users continue
- * from the header instead of from the footer.
+ * Back to top. A real link to #top (works without JS). With JS it glides up on the shared smooth
+ * scroll (instant under reduced motion; data-scroll="manual" keeps the global anchor handler out of
+ * the way) and moves focus to the top of the page at once, so keyboard and screen-reader users
+ * continue from the header instead of from the footer. The arrow leads on hover.
  */
 export function BackToTop({ className }: { className?: string }) {
   function onClick(event: MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: 0, behavior: reduce ? "instant" : "smooth" });
-    const target = document.getElementById("top-focus");
-    target?.focus({ preventScroll: true });
+    document.getElementById("top-focus")?.focus({ preventScroll: true });
     history.replaceState(null, "", location.pathname + location.search);
+    void scrollToTarget(0);
   }
   return (
-    <a href="#top" onClick={onClick} className={className}>
+    <a href="#top" data-scroll="manual" onClick={onClick} className={cn("back-to-top", className)}>
       Back to top
       <ArrowUp aria-hidden="true" />
     </a>

@@ -75,30 +75,51 @@ export function HeroHotspots({ player }: { player: HeroPlayer | null }) {
         .catch(() => undefined);
     };
 
-    // Text blocks of the hero overlay: hotspots never sit on top of readable copy.
-    const copy = Array.from(
-      root.closest("[data-hero-stage]")?.querySelectorAll<HTMLElement>(".hero__content :is(p, h1, a)") ?? [],
-    );
+    // Text blocks of the hero overlay: hotspots never sit on top of readable copy. Their extents
+    // (text ranges, not block boxes) are measured in stage coordinates only when the layout can
+    // change (mount, stage resize, web fonts), so the per-frame work below is arithmetic only:
+    // no layout reads in the frame loop (docs/PERFORMANCE_REPORT.md).
+    const stage = root.closest<HTMLElement>("[data-hero-stage]");
+    const copy = Array.from(stage?.querySelectorAll<HTMLElement>(".hero__content :is(p, h1, a)") ?? []);
     const MARGIN = 28;
-    // The text's own extent (block elements span the whole container; their text does not).
-    const range = document.createRange();
-    const textRect = (el: HTMLElement) => {
-      range.selectNodeContents(el);
-      return range.getBoundingClientRect();
+    const overscan = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hero-overscan")) || 0;
+    let blocked: DOMRect[] = [];
+    let stageW = 0;
+    let stageH = 0;
+    let navH = 72;
+    const measure = () => {
+      if (!stage) return;
+      const s0 = stage.getBoundingClientRect();
+      stageW = s0.width;
+      stageH = s0.height;
+      navH = document.querySelector("[data-site-header]")?.getBoundingClientRect().height ?? 72;
+      const range = document.createRange();
+      blocked = copy.map((el) => {
+        range.selectNodeContents(el);
+        const r = range.getBoundingClientRect();
+        return new DOMRect(r.left - s0.left, r.top - s0.top, r.width, r.height);
+      });
     };
+    measure();
+    const resize = new ResizeObserver(measure);
+    if (stage) resize.observe(stage);
+    void document.fonts?.ready.then(measure);
+    // The entrance (HeroMotion) slides the copy into place: measure again once it has played.
+    const hero = root.closest("section");
+    const settled = new MutationObserver(() => hero?.hasAttribute("data-alive") && measure());
+    if (hero) settled.observe(hero, { attributes: true, attributeFilter: ["data-alive"] });
+    // Breathing / ripple loops run only while the hotspot layer is on screen.
+    const seen = new IntersectionObserver(([entry]) => root.toggleAttribute("data-visible", entry.isIntersecting));
+    seen.observe(root);
 
     const off = player.onFrame(({ variant, frame, cover, progress }) => {
       load(variant);
       const track = tracks.get(variant);
-      // Read phase (before any write): copy rectangles, while the overlay is still visible
-      // (it fades between 18% and 38% of the track; see hero-player.ts).
-      const rootRect = root.getBoundingClientRect();
-      const stageTop = rootRect.top;
-      const stageLeft = rootRect.left;
-      const blocked = progress < 0.32 ? copy.map(textRect) : [];
-      const covered = (x: number, y: number) =>
-        y + stageTop < 72 + MARGIN ||
-        blocked.some((r) => x + stageLeft > r.left - MARGIN && x + stageLeft < r.right + MARGIN && y + stageTop > r.top - MARGIN && y + stageTop < r.bottom + MARGIN);
+      const checkCopy = progress < 0.32; // the copy has faded out after ~38 % of the track
+      const covered = (vx: number, vy: number) =>
+        vy < navH + MARGIN ||
+        (checkCopy &&
+          blocked.some((r) => vx > r.left - MARGIN && vx < r.right + MARGIN && vy > r.top - MARGIN && vy < r.bottom + MARGIN));
       root.toggleAttribute("data-active", Boolean(track) && progress < 0.62);
       for (const spot of SPOTS) {
         const el = els.get(spot.id);
@@ -106,10 +127,10 @@ export function HeroHotspots({ player }: { player: HeroPlayer | null }) {
         const s = track ? sample(track, frame, spot.anchor) : null;
         const x = s ? cover.dx + s[0] * cover.srcW * cover.scale : 0;
         const y = s ? cover.dy + s[1] * cover.srcH * cover.scale : 0;
-        // Visible part of the stage in viewport terms (the scene is overscanned for parallax).
-        const vx = x + stageLeft;
-        const vy = y + stageTop;
-        const inside = !!s && s[2] && vx > 24 && vx < window.innerWidth - 24 && vy < window.innerHeight - 24 && !covered(x, y);
+        // Stage coordinates: the scene is overscanned for parallax.
+        const vx = x - overscan;
+        const vy = y - overscan;
+        const inside = !!s && s[2] && vx > 24 && vx < stageW - 24 && vy < stageH - 24 && !covered(vx, vy);
         if (inside) {
           el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
           if (el.hidden) el.hidden = false;
@@ -121,6 +142,9 @@ export function HeroHotspots({ player }: { player: HeroPlayer | null }) {
     return () => {
       off();
       controller.abort();
+      resize.disconnect();
+      settled.disconnect();
+      seen.disconnect();
     };
   }, [player]);
 

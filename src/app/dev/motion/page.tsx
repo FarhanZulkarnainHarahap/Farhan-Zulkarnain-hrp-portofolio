@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { MOTION_REGISTRY } from "@/lib/motion/registry";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { MotionHarness } from "./MotionHarness";
 
 export const metadata = { robots: { index: false, follow: false }, title: "Motion harness (dev)" };
@@ -14,7 +15,9 @@ export default function MotionDevPage() {
   return (
     <main id="main-content" className="site-frame site-scheme mx-auto flex max-w-wide flex-col gap-10 px-gutter py-16">
       <h1 className="font-heading text-display-lg text-ink">Motion harness</h1>
-      <MotionHarness />
+      <MotionProvider>
+        <MotionHarness />
+      </MotionProvider>
       <table className="w-full border-collapse text-left text-small text-body">
         <caption className="mb-4 text-left font-heading text-title text-ink">Registry ({MOTION_REGISTRY.length})</caption>
         <thead>

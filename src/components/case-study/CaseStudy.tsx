@@ -1,6 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Entrance } from "@/components/motion/Entrance";
+import { MagneticButton } from "@/components/motion/MagneticButton";
+import { Reveal } from "@/components/motion/Reveal";
+import { RevealImage } from "@/components/motion/RevealImage";
+import { RevealText } from "@/components/motion/RevealText";
 import { ProjectImage } from "@/components/projects/ProjectImage";
 import { NextSteps } from "@/components/site/NextSteps";
 import { Badge, ChipList } from "@/components/ui/badge";
@@ -50,16 +55,17 @@ export function CaseStudy({
 
   return (
     <article>
-      <header className="pt-section-sm pb-12">
+      <Entrance as="header" className="pt-section-sm pb-12">
         <Container size="wide" className="flex flex-col gap-8">
-          <nav aria-label="Breadcrumb">
+          <nav aria-label="Breadcrumb" data-intro="eyebrow">
             <ol className="flex flex-wrap items-center gap-2 font-meta text-meta text-muted">
               <li>
                 <Link
                   href="/projects"
                   // 44 px hit area without growing the breadcrumb row (Fase 12.4).
-                  className="relative underline-offset-(--link-underline-offset) after:absolute after:inset-x-0 after:top-1/2 after:h-(--hit-area-min) after:-translate-y-1/2 hover:text-ink hover:underline"
+                  className="back-link relative inline-flex items-center gap-1.5 underline-offset-(--link-underline-offset) after:absolute after:inset-x-0 after:top-1/2 after:h-(--hit-area-min) after:-translate-y-1/2 hover:text-ink hover:underline [&_svg]:size-(--icon-sm)"
                 >
+                  <ArrowLeft aria-hidden="true" />
                   Projects
                 </Link>
               </li>
@@ -74,7 +80,7 @@ export function CaseStudy({
           </nav>
           <div className="flex max-w-4xl flex-col gap-6">
             {types.length > 0 && (
-              <ul className="flex flex-wrap gap-2" aria-label="Project type">
+              <ul data-intro="eyebrow" className="flex flex-wrap gap-2" aria-label="Project type">
                 {types.map((type) => (
                   <li key={type}>
                     <Badge>{type}</Badge>
@@ -86,22 +92,24 @@ export function CaseStudy({
               {project.title}
             </h1>
             {project.description && (
-              <p className="max-w-reading text-copy-lg text-body text-pretty whitespace-pre-line [overflow-wrap:anywhere]">
+              <p data-intro="lead" className="max-w-reading text-copy-lg text-body text-pretty whitespace-pre-line [overflow-wrap:anywhere]">
                 {project.description}
               </p>
             )}
             {(demo || repo) && (
-              <div className="flex flex-wrap gap-3">
+              <div data-intro="cta" className="flex flex-wrap gap-3">
                 {demo && (
-                  <a
-                    href={demo}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={buttonClasses({ variant: "primary" })}
-                  >
-                    Visit live site
-                    <ExternalMark />
-                  </a>
+                  <MagneticButton>
+                    <a
+                      href={demo}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={buttonClasses({ variant: "primary" })}
+                    >
+                      Visit live site
+                      <ExternalMark />
+                    </a>
+                  </MagneticButton>
                 )}
                 {repo && (
                   <a
@@ -119,18 +127,21 @@ export function CaseStudy({
           </div>
           <div data-case-media>
             {media ?? (
-              <ProjectImage
-                src={project.imageUrl}
-                alt={`${project.title} screenshot`}
-                // Not priority (Fase 12.2): below the fold on phones, a sliver on desktop, never the
-                // LCP (the lead paragraph is); a preload only competed with the text on mobile.
-                sizes="(min-width: 1280px) 1200px, 94vw"
-                className="border border-hairline"
-              />
+              // Scroll depth: the screenshot drifts inside its frame (inner layer only).
+              <RevealImage variant="frame" parallax={4} className="rounded-(--media-radius) border border-hairline">
+                <ProjectImage
+                  src={project.imageUrl}
+                  alt={`${project.title} screenshot`}
+                  // Not priority (Fase 12.2): below the fold on phones, a sliver on desktop, never the
+                  // LCP (the lead paragraph is); a preload only competed with the text on mobile.
+                  sizes="(min-width: 1280px) 1200px, 94vw"
+                  className="rounded-none"
+                />
+              </RevealImage>
             )}
           </div>
         </Container>
-      </header>
+      </Entrance>
 
       <Container
         size="wide"
@@ -212,36 +223,37 @@ export function CaseStudy({
             <section
               key={chapter.title}
               aria-labelledby={`chapter-${chapter.title}`}
-              data-reveal
               className="flex flex-col gap-4"
             >
-              <Eyebrow className="text-accent">
-                {String(index + 1).padStart(2, "0")}
-              </Eyebrow>
-              <h2
+              <Reveal variant="slide">
+                <Eyebrow className="text-accent">
+                  {String(index + 1).padStart(2, "0")}
+                </Eyebrow>
+              </Reveal>
+              <RevealText
+                as="h2"
+                variant="lines"
                 id={`chapter-${chapter.title}`}
                 className="font-heading text-headline text-ink"
               >
                 {chapter.title}
-              </h2>
-              <p className="max-w-reading text-copy-lg text-body text-pretty whitespace-pre-line [overflow-wrap:anywhere]">
+              </RevealText>
+              <Reveal as="p" variant="rise" className="max-w-reading text-copy-lg text-body text-pretty whitespace-pre-line [overflow-wrap:anywhere]">
                 {chapter.body}
-              </p>
+              </Reveal>
             </section>
           ))}
           {features.length > 0 && (
             <section
               aria-labelledby="key-features"
-              data-reveal
               className="flex flex-col gap-6"
             >
-              <h2
-                id="key-features"
-                className="font-heading text-headline text-ink"
-              >
+              <RevealText as="h2" variant="lines" id="key-features" className="font-heading text-headline text-ink">
                 Key features
-              </h2>
-              <FeatureList features={features} />
+              </RevealText>
+              <Reveal variant="tilt">
+                <FeatureList features={features} />
+              </Reveal>
             </section>
           )}
         </div>
@@ -257,13 +269,13 @@ export function CaseStudy({
               <Link
                 href={`/projects/${getProjectSlug(previous)}`}
                 rel="prev"
-                className="group flex min-h-(--hit-area-min) flex-col gap-1 rounded-(--card-radius) p-3 -m-3 transition-colors duration-(--duration-fast) ease-standard hover:bg-surface"
+                className="related-link group flex min-h-(--hit-area-min) flex-col gap-1 rounded-(--card-radius) p-3 -m-3 transition-colors duration-(--duration-fast) ease-standard hover:bg-surface"
               >
                 <span className="flex items-center gap-1.5 font-meta text-meta text-muted [&_svg]:size-(--icon-sm)">
                   <ArrowLeft aria-hidden="true" />
                   Previous project
                 </span>
-                <span className="font-heading text-title text-ink [overflow-wrap:anywhere]">
+                <span className="related-link__title font-heading text-title text-ink [overflow-wrap:anywhere]">
                   {previous.title}
                 </span>
               </Link>
@@ -274,13 +286,13 @@ export function CaseStudy({
               <Link
                 href={`/projects/${getProjectSlug(next)}`}
                 rel="next"
-                className="group flex min-h-(--hit-area-min) flex-col items-end gap-1 rounded-(--card-radius) p-3 -m-3 text-right transition-colors duration-(--duration-fast) ease-standard hover:bg-surface"
+                className="related-link group flex min-h-(--hit-area-min) flex-col items-end gap-1 rounded-(--card-radius) p-3 -m-3 text-right transition-colors duration-(--duration-fast) ease-standard hover:bg-surface"
               >
                 <span className="flex items-center gap-1.5 font-meta text-meta text-muted [&_svg]:size-(--icon-sm)">
                   Next project
                   <ArrowRight aria-hidden="true" />
                 </span>
-                <span className="font-heading text-title text-ink [overflow-wrap:anywhere]">
+                <span className="related-link__title font-heading text-title text-ink [overflow-wrap:anywhere]">
                   {next.title}
                 </span>
               </Link>

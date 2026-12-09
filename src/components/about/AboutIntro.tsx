@@ -1,3 +1,4 @@
+import { Entrance } from "@/components/motion/Entrance";
 import Link from "next/link";
 import { ArrowRight, Download } from "lucide-react";
 import { ProjectImage } from "@/components/projects/ProjectImage";
@@ -24,7 +25,7 @@ export function AboutIntro({ cvHref, experiences }: { cvHref: string; experience
   const cvIsFile = cvHref.startsWith("/api/");
   const dataRole = sortExperiences(experiences).find((item) => /data/i.test(`${item.title} ${item.description ?? ""}`));
   return (
-    <section id="profile" aria-labelledby="about-title" className="scroll-mt-(--nav-height) pt-section-sm pb-section">
+    <Entrance as="section" id="profile" aria-labelledby="about-title" className="pt-section-sm pb-section">
       <Container size="wide" className="grid gap-12 lg:grid-cols-12 lg:gap-16 [&>*]:min-w-0">
         <div className="flex flex-col gap-8 lg:col-span-7">
           <div className="flex flex-col gap-5">
@@ -90,6 +91,6 @@ export function AboutIntro({ cvHref, experiences }: { cvHref: string; experience
           </figure>
         </div>
       </Container>
-    </section>
+    </Entrance>
   );
 }

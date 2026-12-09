@@ -1,9 +1,12 @@
 "use client";
-import { CircleCheck, TriangleAlert } from "lucide-react";
+import { CircleCheck, LoaderCircle, Send, TriangleAlert } from "lucide-react";
 import { useId, useRef, useState, type FormEvent } from "react";
+import { MagneticButton } from "@/components/motion/MagneticButton";
 import { Button } from "@/components/ui/button";
 import { FieldError, Input, Label, Textarea } from "@/components/ui/field";
 import { apiFetch } from "@/lib/api-client";
+import { gsap } from "@/lib/gsap";
+import { motionAllowed } from "@/lib/motion/config";
 import { profile } from "@/lib/site";
 
 type Field = "name" | "email" | "subject" | "message";
@@ -31,6 +34,11 @@ function validate(values: Values) {
  * Contact form. The request is exactly the pre-redesign one:
  *   apiFetch("/api/contact", POST, { name, email, message: "Subject: …\n\n…" })
  * and success requires response.ok && result.success === true.
+ *
+ * Feedback (motion only confirms what the text already says): a focus line draws under the active
+ * field; an invalid submit gives the invalid fields one short shake (GSAP, transform only); the
+ * button shows a spinner while sending; the success check draws itself in. Reduced motion: none of
+ * the movement, same states and announcements.
  */
 export function ContactForm() {
   const id = useId();
@@ -43,6 +51,23 @@ export function ContactForm() {
   const [result, setResult] = useState("");
   const summaryRef = useRef<HTMLDivElement>(null);
   const submitting = status === "submitting";
+
+  /** One short horizontal shake on the invalid fields (decorative; focus handling is unchanged). */
+  function shake(fields: Field[]) {
+    if (!motionAllowed()) return;
+    const targets = fields
+      .map((name) => document.getElementById(fieldId(name))?.closest(".field-line"))
+      .filter((el): el is Element => Boolean(el));
+    gsap.killTweensOf(targets);
+    gsap.to(targets, {
+      keyframes: { x: [0, -7, 6, -4, 2, 0] },
+      duration: 0.42,
+      ease: "none",
+      // A keyframe tween does not apply clearProps itself: drop the inline transform at the end so
+      // the field returns to no transform (and no compositor layer) at rest.
+      onComplete: () => void gsap.set(targets, { clearProps: "transform" }),
+    });
+  }
 
   function set(field: Field, value: string) {
     setValues((current) => ({ ...current, [field]: value }));
@@ -62,6 +87,7 @@ export function ContactForm() {
     if (invalid.length) {
       setStatus("idle");
       setResult("");
+      shake(invalid.map((field) => field.name));
       // One error: focus that field. Several: focus the summary, which links to each field.
       if (invalid.length === 1)
         document.getElementById(fieldId(invalid[0].name))?.focus();
@@ -144,22 +170,24 @@ export function ContactForm() {
             <Label htmlFor={fieldId(field)} required>
               {field === "name" ? "Name" : "Email"}
             </Label>
-            <Input
-              id={fieldId(field)}
-              name={field}
-              type={field === "email" ? "email" : "text"}
-              autoComplete={field === "email" ? "email" : "name"}
-              placeholder={
-                field === "email" ? "you@company.com" : "Your full name"
-              }
-              value={values[field]}
-              onChange={(event) => set(field, event.target.value)}
-              aria-invalid={Boolean(errors[field])}
-              aria-describedby={
-                errors[field] ? `${fieldId(field)}-error` : undefined
-              }
-              required
-            />
+            <div className="field-line">
+              <Input
+                id={fieldId(field)}
+                name={field}
+                type={field === "email" ? "email" : "text"}
+                autoComplete={field === "email" ? "email" : "name"}
+                placeholder={
+                  field === "email" ? "you@company.com" : "Your full name"
+                }
+                value={values[field]}
+                onChange={(event) => set(field, event.target.value)}
+                aria-invalid={Boolean(errors[field])}
+                aria-describedby={
+                  errors[field] ? `${fieldId(field)}-error` : undefined
+                }
+                required
+              />
+            </div>
             <FieldError id={`${fieldId(field)}-error`}>
               {errors[field]}
             </FieldError>
@@ -170,18 +198,20 @@ export function ContactForm() {
         <Label htmlFor={fieldId("subject")} required>
           Subject
         </Label>
-        <Input
-          id={fieldId("subject")}
-          name="subject"
-          placeholder="e.g. Frontend role at Acme"
-          value={values.subject}
-          onChange={(event) => set("subject", event.target.value)}
-          aria-invalid={Boolean(errors.subject)}
-          aria-describedby={
-            errors.subject ? `${fieldId("subject")}-error` : undefined
-          }
-          required
-        />
+        <div className="field-line">
+          <Input
+            id={fieldId("subject")}
+            name="subject"
+            placeholder="e.g. Frontend role at Acme"
+            value={values.subject}
+            onChange={(event) => set("subject", event.target.value)}
+            aria-invalid={Boolean(errors.subject)}
+            aria-describedby={
+              errors.subject ? `${fieldId("subject")}-error` : undefined
+            }
+            required
+          />
+        </div>
         <FieldError id={`${fieldId("subject")}-error`}>
           {errors.subject}
         </FieldError>
@@ -190,19 +220,21 @@ export function ContactForm() {
         <Label htmlFor={fieldId("message")} required>
           Message
         </Label>
-        <Textarea
-          id={fieldId("message")}
-          name="message"
-          rows={7}
-          placeholder="What are you working on, and how can I help?"
-          value={values.message}
-          onChange={(event) => set("message", event.target.value)}
-          aria-invalid={Boolean(errors.message)}
-          aria-describedby={
-            errors.message ? `${fieldId("message")}-error` : undefined
-          }
-          required
-        />
+        <div className="field-line">
+          <Textarea
+            id={fieldId("message")}
+            name="message"
+            rows={7}
+            placeholder="What are you working on, and how can I help?"
+            value={values.message}
+            onChange={(event) => set("message", event.target.value)}
+            aria-invalid={Boolean(errors.message)}
+            aria-describedby={
+              errors.message ? `${fieldId("message")}-error` : undefined
+            }
+            required
+          />
+        </div>
         <FieldError id={`${fieldId("message")}-error`}>
           {errors.message}
         </FieldError>
@@ -210,14 +242,23 @@ export function ContactForm() {
 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-small text-muted">All fields are required.</p>
-        <Button
-          type="submit"
-          size="lg"
-          disabled={submitting}
-          aria-busy={submitting}
-        >
-          {submitting ? "Sending…" : "Send message"}
-        </Button>
+        <MagneticButton strength={6} className="self-start sm:self-auto">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={submitting}
+            aria-busy={submitting}
+            icon={
+              submitting ? (
+                <LoaderCircle aria-hidden="true" className="animate-spin motion-reduce:animate-none" />
+              ) : (
+                <Send aria-hidden="true" className="send-icon" />
+              )
+            }
+          >
+            {submitting ? "Sending…" : "Send message"}
+          </Button>
+        </MagneticButton>
       </div>
 
       {/* Success is announced politely; a failed send is assertive. Both regions stay mounted. */}
@@ -226,7 +267,7 @@ export function ContactForm() {
           <p className="flex items-start gap-2 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0 text-copy text-success">
             <CircleCheck
               aria-hidden="true"
-              className="mt-1 size-(--icon-sm) shrink-0"
+              className="success-check mt-1 size-(--icon-sm) shrink-0"
             />
             {result}
           </p>
@@ -237,7 +278,7 @@ export function ContactForm() {
           <p className="flex items-start gap-2 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0 text-copy text-danger">
             <TriangleAlert
               aria-hidden="true"
-              className="mt-1 size-(--icon-sm) shrink-0"
+              className="error-mark mt-1 size-(--icon-sm) shrink-0"
             />
             {result}
           </p>

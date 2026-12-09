@@ -1,4 +1,5 @@
 "use client";
+import { Reveal } from "@/components/motion/Reveal";
 import {
   ServerCollection,
   type CollectionState,
@@ -63,13 +64,12 @@ function FullStackView({ state }: { state: CollectionState<Skill> }) {
       ) : groups.length === 0 ? (
         <EmptyState title="The stack will be listed here soon." />
       ) : (
-        <div data-reveal="group" className="grid gap-5 md:grid-cols-2">
+        <Reveal variant="rise" stagger className="grid gap-5 md:grid-cols-2">
           {groups.map((group, index) => {
             const { main, subgroups } = splitSubgroups(group.skills);
             return (
               <div
                 key={group.category}
-                data-reveal-item
                 className={`flex flex-col gap-5 rounded-(--card-radius) border border-hairline bg-surface p-(--card-padding) ${index === 0 ? "md:col-span-2" : ""}`}
               >
                 <h3 className="flex items-baseline gap-3 font-heading text-title text-ink">
@@ -92,7 +92,7 @@ function FullStackView({ state }: { state: CollectionState<Skill> }) {
               </div>
             );
           })}
-        </div>
+        </Reveal>
       )}
     </Section>
   );

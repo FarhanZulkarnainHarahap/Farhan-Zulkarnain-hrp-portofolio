@@ -37,8 +37,10 @@ export const viewport: Viewport = {
 // JS) the CSS follows prefers-color-scheme, so there is no flash either way.
 const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}`;
 
-// Motion: pre-hide animated elements only when JS runs and motion is allowed. If MotionController
-// has not started within 2.5 s, drop the class so everything shows (no content is ever stuck hidden).
+// Motion: pre-hide entrance elements only when JS runs and motion is allowed (globals.css →
+// html.js-motion:not(.motion-ready)). MotionProvider adds .motion-ready once GSAP has written the
+// same initial states inline; if that has not happened within 2.5 s, the class is dropped so
+// everything shows (no content is ever stuck hidden).
 // hero-scrub (Phase 06): the pinned hero layout is applied before first paint under the same rules
 // HeroPlayerLoader uses (motion allowed, no Save-Data, not < 2 GB memory), so it never shifts later.
 const motionScript = `try{var d=document.documentElement;if(matchMedia("(prefers-reduced-motion: no-preference)").matches){d.classList.add("js-motion");var n=navigator,c=n.connection;if(!(c&&c.saveData)&&!(n.deviceMemory&&n.deviceMemory<2))d.classList.add("hero-scrub");setTimeout(function(){if(!d.classList.contains("motion-ready"))d.classList.remove("js-motion")},2500)}}catch(e){}`;

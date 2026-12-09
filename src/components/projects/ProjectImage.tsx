@@ -45,7 +45,7 @@ export function ProjectImage({
           loader={isCloudinaryImage(src!) ? cloudinaryImageLoader : undefined}
           unoptimized={!isCloudinaryImage(src!)}
           onError={() => setFailed(true)}
-          className="object-cover object-top transition-transform duration-(--duration-slow) ease-standard group-hover:scale-[1.02] motion-reduce:transition-none"
+          className="object-cover object-top"
         />
       ) : (
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-muted">

@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { BrowserFrame } from "@/components/home/projects/BrowserFrame";
+import { InteractiveCard } from "@/components/motion/InteractiveCard";
+import { Reveal } from "@/components/motion/Reveal";
 import { Badge, ChipList } from "@/components/ui/badge";
 import { buttonClasses, ExternalMark } from "@/components/ui/button";
 import { projectCategories } from "@/lib/display/categories";
-import { displayTags, splitCaseType } from "@/lib/display/projects";
+import { displayTags, hasCaseStudy, splitCaseType } from "@/lib/display/projects";
 import { getProjectSlug } from "@/lib/portfolio/projects";
 import { safeHref } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -15,7 +17,10 @@ export type TileVariant = "feature" | "wide" | "narrow" | "row";
 
 const LABEL = { "full-stack": "Full Stack", "data-entry": "Data Entry" } as const;
 
-/** One stretched link per tile (the title); live/source links and the "+N" toggle sit above it. */
+/**
+ * One stretched link per tile (the title): its ::after covers the whole lit card surface (the
+ * nearest positioned ancestor is the card body); live/source links and the "+N" toggle sit above it.
+ */
 function TitleLink({ project, className }: { project: Project; className?: string }) {
   return (
     <Link
@@ -79,20 +84,27 @@ const sizes = {
   narrow: "(min-width: 1024px) 32vw, 92vw",
 };
 
-/** Project on /projects in one of four editorial sizes (lead, pair, index row). */
+/**
+ * Project on /projects in one of four editorial sizes (lead, pair, index row). Same motion language
+ * as the home chapters: lead and pairs are interactive cards (lift, ≤2.5° tilt, screenshot zoom and
+ * pointer shift, lit surface) whose screenshot opens as it scrolls in and whose story staggers in;
+ * index rows get the row wash, title slide and leading arrow.
+ */
 export function ProjectTile({ project, variant }: { project: Project; variant: TileVariant }) {
   const tags = displayTags(project.tags);
   const summary = project.caseProblem || project.description;
 
   if (variant === "row")
     return (
-      <article className="group relative grid w-full min-w-0 items-center gap-4 border-t border-hairline py-6 sm:grid-cols-12 sm:gap-6">
-        <div className="sm:col-span-3 lg:col-span-2">
-          <ProjectImage src={project.imageUrl} alt="" sizes="(min-width: 640px) 200px, 92vw" className="shadow-(--shadow-raised)" />
+      <article className="project-row group relative grid w-full min-w-0 items-center gap-4 border-t border-hairline py-6 sm:grid-cols-12 sm:gap-6">
+        <div className="overflow-hidden rounded-(--media-radius) shadow-(--shadow-raised) sm:col-span-3 lg:col-span-2">
+          <div className="card-media">
+            <ProjectImage src={project.imageUrl} alt="" sizes="(min-width: 640px) 200px, 92vw" className="rounded-none" />
+          </div>
         </div>
         <div className="flex min-w-0 flex-col gap-2 sm:col-span-6 lg:col-span-7">
           <Meta project={project} />
-          <h2 className="font-heading text-title text-ink text-balance [overflow-wrap:anywhere] group-hover:text-accent">
+          <h2 className="project-row__title font-heading text-title text-ink text-balance [overflow-wrap:anywhere]">
             <TitleLink project={project} />
           </h2>
           {project.description && (
@@ -101,7 +113,7 @@ export function ProjectTile({ project, variant }: { project: Project; variant: T
         </div>
         <div className="flex min-w-0 flex-col gap-3 sm:col-span-3 sm:items-end">
           {tags.length > 0 && <ChipList items={tags} max={4} className="relative z-(--z-raised) sm:justify-end" />}
-          <span aria-hidden="true" className="hidden text-accent sm:inline-flex [&_svg]:size-(--icon-md) [&_svg]:transition-transform [&_svg]:duration-(--duration-fast) group-hover:[&_svg]:translate-x-1">
+          <span aria-hidden="true" className="project-row__arrow hidden text-accent sm:inline-flex [&_svg]:size-(--icon-md)">
             <ArrowRight />
           </span>
         </div>
@@ -110,35 +122,37 @@ export function ProjectTile({ project, variant }: { project: Project; variant: T
 
   const feature = variant === "feature";
   return (
-    <article className={cn("group relative grid w-full min-w-0 gap-6 [&>*]:min-w-0", feature && "items-center lg:grid-cols-12 lg:gap-12")}>
-      <div className={cn(feature && "lg:col-span-7")}>
-        <div className="project-tilt">
+    <InteractiveCard bleed tilt={feature ? 1.2 : undefined} lift={feature ? 5 : undefined} className="w-full min-w-0">
+      <article className={cn("grid w-full min-w-0 gap-6 [&>*]:min-w-0", feature && "items-center lg:grid-cols-12 lg:gap-12")}>
+        <div className={cn(feature && "lg:col-span-7")}>
           <BrowserFrame
             src={project.imageUrl}
             alt=""
             url={project.demoUrl}
             sizes={sizes[variant]}
             imageClassName={variant === "narrow" ? "aspect-[4/3]" : undefined}
+            reveal={feature ? "frame" : "curtain"}
+            parallax={feature ? 4 : 0}
           />
         </div>
-      </div>
-      <div className={cn("flex min-w-0 flex-col gap-4", feature && "lg:col-span-5")}>
-        <Meta project={project} />
-        <h2 className={cn("font-heading text-ink text-balance [overflow-wrap:anywhere]", feature ? "text-headline" : "text-title")}>
-          <TitleLink project={project} />
-        </h2>
-        {summary && (
-          <p className={cn("text-body text-pretty [overflow-wrap:anywhere]", feature ? "line-clamp-4 text-copy" : "line-clamp-3 text-small")}>
-            {summary}
-          </p>
-        )}
-        {tags.length > 0 && <ChipList items={tags} max={4} className="relative z-(--z-raised)" />}
-        <span aria-hidden="true" className="inline-flex items-center gap-1.5 text-small font-medium text-accent [&_svg]:size-(--icon-sm) [&_svg]:transition-transform [&_svg]:duration-(--duration-fast) group-hover:[&_svg]:translate-x-1">
-          Read the case study
-          <ArrowRight />
-        </span>
-        <Links project={project} />
-      </div>
-    </article>
+        <Reveal variant="rise" stagger className={cn("flex min-w-0 flex-col gap-4", feature && "lg:col-span-5")}>
+          <Meta project={project} />
+          <h2 className={cn("font-heading text-ink text-balance [overflow-wrap:anywhere]", feature ? "text-headline" : "text-title")}>
+            <TitleLink project={project} className="card-title" />
+          </h2>
+          {summary && (
+            <p className={cn("text-body text-pretty [overflow-wrap:anywhere]", feature ? "line-clamp-4 text-copy" : "line-clamp-3 text-small")}>
+              {summary}
+            </p>
+          )}
+          {tags.length > 0 && <ChipList items={tags} max={4} className="relative z-(--z-raised)" />}
+          <span aria-hidden="true" className="card-cta card-arrow inline-flex items-center gap-1.5 text-small font-medium text-accent [&_svg]:size-(--icon-sm)">
+            {hasCaseStudy(project) ? "Read the case study" : "View the project"}
+            <ArrowRight />
+          </span>
+          <Links project={project} />
+        </Reveal>
+      </article>
+    </InteractiveCard>
   );
 }

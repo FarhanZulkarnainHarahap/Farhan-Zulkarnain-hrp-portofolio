@@ -1,4 +1,5 @@
 "use client";
+import { Reveal } from "@/components/motion/Reveal";
 import { Download } from "lucide-react";
 import { ProjectImage } from "@/components/projects/ProjectImage";
 import {
@@ -47,8 +48,10 @@ function DocumentsView({ state }: { state: CollectionState<Document> }) {
       ) : state.data.length === 0 ? (
         <EmptyState title="Documents will be listed here soon." />
       ) : (
-        <ul
-          data-reveal="group"
+        <Reveal
+          as="ul"
+          variant="tilt"
+          stagger
           className="doc-shelf grid gap-6 sm:grid-cols-2 lg:grid-cols-4"
         >
           {state.data.map((doc) => {
@@ -56,7 +59,6 @@ function DocumentsView({ state }: { state: CollectionState<Document> }) {
             return (
               <li
                 key={doc.id}
-                data-reveal-item
                 className="doc-card flex flex-col gap-4 rounded-(--card-radius) border border-(color:--card-border) bg-surface p-3 pb-5 shadow-(--shadow-raised)"
               >
                 <ProjectImage
@@ -91,7 +93,7 @@ function DocumentsView({ state }: { state: CollectionState<Document> }) {
               </li>
             );
           })}
-        </ul>
+        </Reveal>
       )}
     </Section>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { m } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, Search, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
@@ -25,6 +26,7 @@ import { cn } from "@/lib/utils";
 import type { Project } from "@/services/api";
 import { CATEGORIES, inCategory, parseCategory, type CategoryId } from "@/lib/display/categories";
 import { DataDemo } from "@/components/home/projects/DataDemo";
+import { EASE, SPRING } from "@/lib/motion/config";
 import { ProjectTile, type TileVariant } from "./ProjectTile";
 
 const selectClass =
@@ -80,10 +82,10 @@ function ExplorerView({
       router.replace(next, { scroll: false });
   }, [filters, category, pathname, router]);
 
-  // Flip (Fase 8): remember where the cards are just before the filter changes, then animate them
-  // to their new places after render. Interruptible: a new change kills the running animation.
-  // GSAP + Flip are loaded the first time the visitor reaches the filters (Fase 12.8: not in the
-  // first load); a change made before the module arrived simply is not animated.
+  // Flip: remember where the cards are just before the filter changes, then animate them to their
+  // new places after render. Interruptible: a new change kills the running animation. The Flip
+  // plugin is loaded the first time the visitor reaches the filters (not in the first load); a
+  // change made before the module arrived simply is not animated.
   const gridRef = useRef<HTMLUListElement>(null);
   const flip = useRef<typeof FlipModule | null>(null);
   const flipState = useRef<Flip.FlipState | null>(null);
@@ -113,13 +115,13 @@ function ExplorerView({
     const t = tokens();
     flipTween.current = Flip.from(state, {
         targets: grid.querySelectorAll("[data-flip-id]"),
-        duration: t.base,
-        ease: "standard",
+        duration: t.slow,
+        ease: EASE.standard,
       onEnter: (entering) =>
         gsap.fromTo(
           entering,
           { opacity: 0, scale: 0.98 },
-          { opacity: 1, scale: 1, duration: t.base, ease: "enter" },
+          { opacity: 1, scale: 1, duration: t.slow, ease: EASE.enter },
         ),
     });
   }, [resultsKey]);
@@ -178,10 +180,14 @@ function ExplorerView({
             aria-pressed={category === c.id}
             onClick={() => pickCategory(c.id)}
             className={cn(
-              "inline-flex min-h-(--hit-area-min) items-center gap-2 rounded-pill border px-5 text-small font-medium transition-colors duration-(--duration-fast) ease-standard",
-              "border-(color:--ui-field) text-body hover:text-ink aria-pressed:border-accent aria-pressed:bg-accent aria-pressed:text-on-accent",
+              "filter-pill relative isolate inline-flex min-h-(--hit-area-min) items-center gap-2 rounded-pill border px-5 text-small font-medium duration-(--duration-fast) ease-standard",
+              "border-(color:--ui-field) text-body hover:text-ink aria-pressed:border-accent aria-pressed:text-on-accent",
             )}
           >
+            {/* The pressed fill glides between categories (shared layout spring). */}
+            {category === c.id && (
+              <m.span layoutId="explorer-category" transition={SPRING.layout} aria-hidden="true" className="absolute inset-0 -z-10 rounded-pill bg-accent" />
+            )}
             {c.label}
             <span className="font-meta text-meta opacity-80">{counts[c.id] ?? 0}</span>
           </button>
