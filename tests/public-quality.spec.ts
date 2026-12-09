@@ -40,8 +40,8 @@ const pages = [
   "/missing-page-quality-check",
 ];
 // Known noise that is not an app defect: headless WebGL driver chatter, the expected 404 document
-// response, and Next.js' LCP-image advice. framer-motion (dashboard only) must never reach public
-// pages, so its reduced-motion notice is deliberately NOT ignored here.
+// response, and Next.js' LCP-image advice. Motion for React's development notices are NOT ignored:
+// any warning it prints on a public page is treated as a defect.
 const ignored = [
   /GL Driver Message/,
   /GPU stall/,

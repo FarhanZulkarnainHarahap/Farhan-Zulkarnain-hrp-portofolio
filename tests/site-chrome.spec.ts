@@ -70,7 +70,13 @@ test("public pages are dark only and have no theme toggle", async ({ browser }) 
   for (const path of ["/", "/about", "/auth/login"]) {
     await page.goto(path);
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe("dark");
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(11, 17, 27)");
+    // The canvas colour the visitor sees: on public pages the body is transparent (the fixed
+    // AmbientField at z-index -1 shows through it) and the root carries the colour.
+    const canvas = await page.evaluate(() => {
+      const body = getComputedStyle(document.body).backgroundColor;
+      return body === "rgba(0, 0, 0, 0)" ? getComputedStyle(document.documentElement).backgroundColor : body;
+    });
+    expect(canvas).toBe("rgb(11, 17, 27)");
     await expect(page.getByRole("button", { name: /theme/i })).toHaveCount(0);
   }
   await context.close();

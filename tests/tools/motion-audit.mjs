@@ -55,10 +55,8 @@ for (const id of ["home", "about", "projects", "journey", "contact", "footer"]) 
       .getAnimations()
       .filter((anim) => anim.playState === "running" && root?.contains(anim.effect?.target ?? null)).length;
   }, sel);
-  const gsapActive = await page.evaluate(() => {
-    const g = window.gsap;
-    return g ? g.globalTimeline.getChildren(true, true, false).filter((t) => t.isActive()).length : null;
-  });
+  // Running GSAP tweens (MotionProvider exposes the counter; null before the overhaul).
+  const gsapActive = await page.evaluate(() => window.__motion?.activeTweens?.() ?? null);
   result.sections[id] = { idleChange: await diff(a, b), running, gsapActive };
 }
 

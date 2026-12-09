@@ -1,8 +1,9 @@
 import { defineConfig, devices } from "@playwright/test";
 
 /**
- * Midnight Ocean hero (Phase 17) in Chromium, Firefox and WebKit (Safari's engine). Fixture API only,
- * like the default suite. Run: npm run test:browsers (after npm run build).
+ * Midnight Ocean hero (Phase 17) and the motion system (creative motion overhaul: smooth anchors,
+ * deep links, reveals, card springs, ambient pause) in Chromium, Firefox and WebKit (Safari's
+ * engine). Fixture API only, like the default suite. Run: npm run test:browsers (after npm run build).
  *
  * Local WSL without sudo: Firefox/WebKit system libraries live in ~/.local/pw-libs (apt-get download
  * + dpkg -x); the hero uses WebP frames on a canvas, so no video codec is needed.
