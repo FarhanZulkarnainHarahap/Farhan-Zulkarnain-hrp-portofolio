@@ -22,9 +22,9 @@ than a stack of slabs:
 
 Continuity devices:
 
-- `AmbientField` (fixed, behind everything): three soft light orbs and grain that never stop
-  drifting; its warm/cool groups cross-fade (1.4 s) when a section's `data-tone` crosses 55 % of
-  the viewport.
+- `AmbientField` (fixed, behind everything): soft light pools and grain, still (see the idle
+  inventory); its warm/cool groups cross-fade (1.4 s) when a section's `data-tone` crosses 55 %
+  of the viewport.
 - `SectionTransition` at the top of every home section after the hero: a hairline drawn with
   the scroll (scrub), a small caption that glides in from the side the section's content leans
   to (`from="left" | "right" | "center"`), and a breathing marker.
@@ -50,7 +50,10 @@ The brief's intensity map, and what carries it:
 
 Every block below is visible without JavaScript and under reduced motion (nothing pre-hidden; see
 `MOTION_SYSTEM.md` §4). "Mobile" = the mobile tier (no pointer effects, smaller ambient
-amplitude, native touch scrolling).
+amplitude, native touch scrolling, no Lenis). On that tier every text reveal below plays as a
+whole-block rise (nothing is split, the About and Journey word scrubs included) and images open
+their mask without scroll depth: measured on a 4× CPU phone profile, per-frame scrubs and splits
+inside scroll frames halved the frame rate (`PERFORMANCE_REPORT.md`).
 
 ### Hero (`HeroSection`, `HeroMotion`, `hero-player.ts`, `HeroHotspots`)
 
@@ -160,22 +163,37 @@ off screen where marked `[data-ambient]`. Offsets marked × amp scale with `--am
 
 | Element | Keyframes | Duration | Amplitude |
 |---|---|---|---|
-| Ambient field orbs (4) | `orb-drift-a/b/c` | 13–23 s, alternate, offset starts | 12–14 px × amp, scale ≤ 1.025, opacity 0.78–1 |
-| Ambient grain | `grain-drift` | 22 s | 15 × 12 px × amp |
 | Hero scene | `hero-breathe` | 19 s | scale 1.012, 3 px |
 | Hero light planes | `light-drift-a/b` | 17 s, 13 s | 10–12 px, scale ≤ 1.025, opacity |
 | Hero dust (atmospheric particles, not content) | `dust-float` | 26 s | 14 × 38 px over 26 s (≈ 1.5 px/s) |
 | Hero skip arrow | `nudge-down` | 2.8 s | a few px |
-| Hotspot halos | `halo-breathe` | 3.2 s | scale 1.3, opacity |
+| Hotspot halos | `halo-breathe` | 3.2 s, each spot −1.1 s × index out of phase | scale 1.3, opacity |
 | Hotspot steam / paper / plant light / caret | `steam-drift`, `paper-breeze`, `leaf-light`, `caret-blink` | 6 s / 5 s / 7 s / 1.06 s | small, opacity-led |
 | Section transition marker | `halo-breathe` | 4.2 s | scale 1.3, opacity |
 | About pulse accent | `pulse-breathe` | 4.6–6.2 s, offset | scale 1.6 on a 1–2 px dot |
 | About portrait frame | `frame-float` | 14 s, alternate | 6 × 8 px × amp, 0.8° × amp |
 | Code card caret | `caret-blink` | 1.1 s | opacity steps |
 | Journey current milestone | `halo-breathe` | 3.6 s | scale 1.3, opacity |
-| Project live dots | `live-breathe` | 3.6 s / 4.4 s | ring scale 0.6 → 1, fades out |
+| Project live dots | `live-breathe` | 3.6 s, each card −1.3 s × index out of phase | ring scale 0.6 → 1.6, fades out |
 | Contact lamp pool | `lamp-breathe` | 9 s, alternate | 4 × 3 px × amp, scale 1.06 (a light pool, not content) |
 | Contact steam | `steam-rise` | 6 s, two out of phase | 6 px, opacity |
 | Footer light | `beam-travel` | 14 s | travels the width, fades in/out |
 
 Important text never loops; every loop sits on decoration (light, particles, markers, frames).
+
+Repeated details never pulse in step: each one gets its index as `--loop-i`, and the CSS turns that
+into a phase offset (`animation-delay: calc(var(--loop-i) * -1.1s)`). A negative delay starts the
+loop already part-way through, so nothing waits and nothing jumps.
+
+Loops that start and end at opacity 0 (live-dot and steam pings, the footer beam) restart while
+they are invisible. The loop audit (`.qa/motion-overhaul/after/loops.json`) still lists them as
+"notSeamless" because their transforms differ at 0 % and 100 %, but nobody can see the restart.
+The section-transition markers share one timing, but they are paused off screen and only one is
+in view at a time; the contact live dot shares the first project dot's phase, but the two are
+never on screen together.
+
+The ambient field (light pools and grain behind every page) is deliberately still. Its orbs used to
+drift on their own loops; each was then a screen-sized compositor layer under the transparent
+page, and blending them on every frame halved the frame rate while scrolling (16.7 → 33 ms median
+frame on the desktop scroll-through, `PERFORMANCE_REPORT.md`). Its only motion is the tone
+crossfade when a new section takes over.

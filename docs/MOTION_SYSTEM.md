@@ -62,13 +62,16 @@ Removed by the overhaul: `components/motion/MotionController.tsx` (IntersectionO
 |---|---|---|---|
 | reduced | `prefers-reduced-motion: reduce` | 0 | Nothing moves. No Lenis, no reveals, no splits, no loops, no pointer effects. All content visible; state changes (pressed, open, current) are instant. |
 | desktop | `min-width: 1024px` and `hover: hover` and `pointer: fine` | 1 | Everything: Lenis, reveals, scroll choreography, pointer parallax, magnetic actions, card tilt, sticky project index, heading line splits on page entrances. |
-| tablet | `min-width: 640px` | 0.6 | Lenis (wheel only), reveals, scroll choreography, ambient at 60 % amplitude. No pointer effects (no fine pointer assumed). |
-| mobile | otherwise | 0.35 | Lightweight: reveals, scrubbed depth, ambient at 35 % amplitude with two orbs hidden, native touch momentum, no pointer effects, no sticky index, H1s are never hidden (LCP). |
+| tablet | `min-width: 640px` | 0.6 | Lenis (wheel only, and only with a mouse or trackpad present), reveals, scroll choreography, ambient at 60 % amplitude. No pointer effects (no fine pointer assumed). |
+| mobile | otherwise | 0.35 | Lightweight: once-only reveals without text splitting (text blocks rise whole; the word scrub becomes a single reveal), image masks without scroll depth, ambient at 35 % amplitude, two ambient light pools hidden, native touch momentum, no pointer effects, no sticky index, H1s are never hidden (LCP). Measured reason: per-frame scrubs and splits inside scroll frames halved the frame rate at 4× CPU (`PERFORMANCE_REPORT.md`). |
 
-The tier is written to `<html data-motion-tier>` and follows media-query changes live. CSS reads it
-through `--ambient-amp` (1 / 0.6 / 0.35), which scales every ambient keyframe offset. The server
-render and hydration use "reduced" (the fully visible markup), so there is never a hydration
-mismatch.
+The tier is written to `<html data-motion-tier>` by the inline head script before first paint (same
+queries, `TIER_QUERY`, interpolated into the script) and kept up to date by MotionProvider, which
+writes it only when it actually changes. Written after hydration instead, the root attribute
+changed an inherited custom property and restyled the whole page during the busiest task of the
+load. CSS reads it through `--ambient-amp` (1 / 0.6 / 0.35), which scales every ambient keyframe
+offset. The server render and hydration use "reduced" (the fully visible markup), so there is never
+a hydration mismatch.
 
 ## 4. First paint and hydration
 
@@ -81,7 +84,9 @@ mismatch.
    MotionProvider adds `.motion-ready` one frame later, so the CSS pre-hide hands over to GSAP
    without a flash.
 4. Failsafe: if `.motion-ready` has not appeared after 2.5 s, the head script removes `js-motion`
-   and everything shows.
+   and everything shows. On a slow phone hydration can finish after that (measured: about 3.8 s
+   on the 4× CPU, 1.6 Mbps profile); HeroMotion then skips the entrance (it would hide the shown
+   hero and bring it back) and only switches the idle loops on.
 5. Below-the-fold reveals hide their targets only after hydration (they are off screen then);
    anything already on screen at mount (deep links, back navigation) is never hidden
    (`alreadyVisible`).
@@ -91,6 +96,20 @@ mismatch.
    paints. Measured inside the layout effect itself, a page reached by a client navigation would
    still see the previous page's scroll position: most reveals were judged "already visible" and
    never armed (2 of 15 triggers on `/about`).
+7. All setups of one commit share that microtask and are measured in one read pass. Setups whose
+   element is on screen run at once; the rest wait for idle time (`requestIdleCallback`, timeout
+   600 ms; a 32 ms timeout where it is missing), a few at a time, and measure their element
+   again first: content that reached the screen meanwhile stays as rendered.
+8. Once-only reveals (block, text, image, section caption) are built when their trigger is
+   reached, not up front: until then their targets carry `[data-reveal="pending"]`
+   (`opacity: 0`: layout untouched, still focusable and in the accessibility tree; focus shows
+   it at once, in place, so a press on it is never lost to the reveal's offset) and a plain ScrollTrigger watches the trigger. The
+   tween (and the SplitText split) is created in `onEnter`, inside the component's GSAP context,
+   in the same frame as the attribute is removed. Creating a scroll-triggered tween reads computed
+   styles and layout and renders its start state on the spot, so creating them all at load made a
+   chain of forced style and layout passes (about 450 on the home page, about 0.9 s at 4× CPU;
+   `PERFORMANCE_REPORT.md`). Scrubbed effects (text scrub, image scrub, depth, the journey rail,
+   transition lines) follow the scroll from the start and are still created during setup.
 
 ## 5. Ownership: one owner per property per element
 
@@ -116,6 +135,9 @@ or layout properties on anything that loops.
 
 ## 6. Smooth scroll
 
+- Created only when motion is allowed and a mouse-like pointer exists (`(any-pointer: fine)`):
+  on touch-only devices there is no wheel to smooth, and Lenis would still read the scroll
+  position on every native scroll event (a forced layout per frame on a phone).
 - Options: `lerp 0.12`, `wheelMultiplier 1`, `smoothWheel true`, `syncTouch false` (touch stays
   native), `autoRaf false` (driven by `gsap.ticker`), `anchors false` (handled below),
   `stopInertiaOnNavigate true`. Dialogs and `[data-lenis-prevent]` scroll natively.
@@ -144,8 +166,12 @@ or layout properties on anything that loops.
   also re-applies an inline `scroll-behavior: smooth` after each refresh if it saw one when it
   first registered the window, which the `!important` rule neutralises.
 - Modals (mobile menu, ⌘K palette) call `pauseSmoothScroll()` / `resumeSmoothScroll()` (counted).
-- ScrollTrigger is refreshed (debounced 200 ms) on body resize, after web fonts load and after
-  every route change; Lenis re-measures on route change.
+- ScrollTrigger refreshes itself on the window's load event and on viewport resize. On top of
+  that SmoothScrollProvider refreshes it (debounced 200 ms) only when something can have moved:
+  a change of the body's height (images, retried data; the observer's first report and pure
+  width changes are ignored), web fonts that finish after load, and route changes after the
+  first page. Each refresh reverts and re-renders every scroll-linked animation, so redundant
+  ones are a full style and layout pass each. Lenis re-measures on route change.
 - Reduced motion: Lenis is never created; `scrollToTarget` jumps instantly.
 
 ## 7. Idle (ambient) engine
@@ -176,7 +202,9 @@ Inventory: see `SECTION_ANIMATION_MAP.md` → "Idle inventory".
   player gives up (`html.hero-scrub` removed), so the static hero keeps its copy.
 - Motion for React components hold no global listeners; springs are per component.
 - Reveals that depend on where the page is (`alreadyVisible`, the journey rail's starting state)
-  are set up through `afterPlacement`, after the router has scrolled (§4).
+  are set up through `afterPlacement`, after the router has scrolled (§4). A deferred setup is
+  dropped if its component unmounts first; a pending reveal's attribute is removed when its
+  context reverts, so content is never left hidden.
 - Route changes: AmbientField rebuilds its tone triggers for the new page; SmoothScrollProvider
   refreshes ScrollTrigger. `tests/motion.spec.ts` visits `/about`, goes round home → `/projects`
   → home → `/about` three times, and compares the list of live triggers on both visits after a
@@ -189,7 +217,8 @@ Inventory: see `SECTION_ANIMATION_MAP.md` → "Idle inventory".
 
 - `window.__motion` (MotionProvider): `tier()`, `lenis()`, `triggers()` (ScrollTrigger count),
   `triggerList()` (what each trigger watches: `region tag#id.class`, region = main, footer,
-  header or page), `activeTweens()` (running GSAP tweens).
+  header or page), `activeTweens()` (running GSAP tweens), `pending()` (off-screen setups still
+  waiting for idle time; tests that count triggers wait for 0).
 - `window.__hero` (hero-player): `stats()` → frames, decoded cache size, `active`, `ticking`.
 - `/dev/motion` (development only, 404 in production): live counters, one sample of each
   primitive, and the registry table.

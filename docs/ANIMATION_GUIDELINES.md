@@ -76,6 +76,17 @@ Use the tokens, not literals: `DURATION`, `EASE`, `STAGGER`, `SPRING`, `AMPLITUD
 - Pointer effects only on the desktop tier (`usePointerEffects()`); touch gets press states.
 - Pre-hiding is reserved for entrance elements (`[data-intro]`) above the fold. Everything below
   the fold is hidden by the primitives only after hydration, and never when already on screen.
+- Do not create scroll-triggered once-only tweens up front. Use the presets (`blockReveal`,
+  `splitReveal`, `imageReveal`): they mark the targets `[data-reveal="pending"]` and build the
+  tween when the trigger is reached. Every tween created at load reads styles and layout right
+  after the previous one wrote them.
+- New `useGSAP` setups for content below the fold go through `afterPlacement(contextSafe, setup,
+  element)`: with the element given, the setup runs in idle time when the element is off screen.
+- Reveals fade with `opacity`, never `autoAlpha`/`visibility`: content that is pending or mid-reveal
+  must stay focusable, clickable and in the accessibility tree (a focused link hidden by
+  `visibility` loses focus; a click on it falls through to what is underneath).
+- Phones (mobile tier) get no per-frame scroll work beyond what a section needs: no text splits,
+  no word scrubs, no image depth. Measure before adding any.
 - Anything that depends on where the page is (is it on screen yet? which milestones are already
   passed?) is decided inside `afterPlacement(contextSafe, …)`, not directly in the `useGSAP`
   body: after a client navigation the router scrolls in the same commit, after your layout
