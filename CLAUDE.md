@@ -56,8 +56,9 @@
 - Animasi wajib menghormati prefers-reduced-motion dan tidak boleh memperburuk LCP/CLS.
   Scroll: Lenis disinkronkan ke gsap.ticker (satu jam untuk Lenis, ScrollTrigger dan hero player),
   hanya untuk wheel; sentuhan, keyboard dan scrollbar tetap native; tidak dibuat sama sekali saat
-  reduced motion. Tidak ada CSS `scroll-behavior: smooth`; posisi anchor hanya dari
-  `scroll-padding-top` di root (jangan tambah `scroll-margin-top` di section). Pin/sticky selektif:
+  reduced motion atau di perangkat tanpa mouse/trackpad (`(any-pointer: fine)`). Tidak ada CSS
+  `scroll-behavior: smooth`; posisi anchor hanya dari `scroll-padding-top` di root (jangan tambah
+  `scroll-margin-top` di section). Pin/sticky selektif:
   track hero dan indeks proyek desktop. Mesin: GSAP (scroll, timeline, SplitText), Motion for React
   (spring hover/press/layout), CSS (loop ambient, hanya transform/opacity). Registry animasi:
   src/lib/motion/registry.ts; dokumentasi: docs/MOTION_SYSTEM.md, docs/ANIMATION_GUIDELINES.md,

@@ -5,7 +5,8 @@
  * - One instance for the public site, created by SmoothScrollProvider, destroyed on unmount.
  * - Driven by gsap.ticker (no second rAF loop); every Lenis scroll event updates ScrollTrigger.
  * - Wheel only: touch keeps the platform's native momentum (syncTouch: false), keyboard and
- *   scrollbar scrolling stay native (Lenis follows them).
+ *   scrollbar scrolling stay native (Lenis follows them). Not created at all on touch-only
+ *   devices (SMOOTH_SCROLL.query): there is no wheel to smooth there.
  * - Never created under reduced motion; then every helper falls back to native scrolling.
  * - Modals (mobile menu, ⌘K palette) pause it so the page behind cannot scroll.
  */
@@ -25,6 +26,7 @@ let settle: ((arrived: boolean) => void) | null = null;
 
 export function createSmoothScroll(): Lenis | null {
   if (lenis || typeof window === "undefined" || !motionAllowed()) return lenis;
+  if (!window.matchMedia(SMOOTH_SCROLL.query).matches) return null;
   lenis = new Lenis({
     lerp: SMOOTH_SCROLL.lerp,
     wheelMultiplier: SMOOTH_SCROLL.wheelMultiplier,

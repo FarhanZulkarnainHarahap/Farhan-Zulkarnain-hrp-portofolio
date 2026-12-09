@@ -2,12 +2,13 @@
 /**
  * The page's ambient light (docs/MOTION_SYSTEM.md → Ambient). A fixed layer behind all content:
  *  - two light pools from the hero's world (lamp amber, city blue) and a faint grain texture,
- *    each drifting/breathing on its own CSS loop (different durations and phases, transform and
- *    opacity only, alternate direction so a loop never snaps back);
+ *    all still: one fixed layer, painted once. Animated, every orb became a screen-sized
+ *    compositor layer under the transparent page and scrolling dropped to ~30 fps
+ *    (docs/PERFORMANCE_REPORT.md); the idle loops live in small elements inside the sections;
  *  - the mix follows the section in view: every <section data-tone="warm|cool|lamp|neutral">
  *    hands the field its tone through ScrollTrigger, crossfaded over ~1.4 s, so the page reads as
  *    one continuous space instead of stacked slabs.
- * Loops pause with the hidden tab (html[data-tab-hidden]); reduced motion keeps a still tone.
+ * Reduced motion: the tone changes instantly.
  */
 import { usePathname } from "next/navigation";
 import { useRef } from "react";

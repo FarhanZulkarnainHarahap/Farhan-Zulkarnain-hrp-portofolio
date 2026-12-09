@@ -43,40 +43,46 @@ export function HeroMotion() {
     const one = <T extends Element>(selector: string) => section.querySelector<T>(selector);
     const all = (selector: string) => Array.from(section.querySelectorAll<HTMLElement>(selector));
     const firstLoad = !html.classList.contains("motion-ready");
+    // On a slow first load the pre-hide failsafe (app/layout.tsx) may already have shown the static
+    // hero before this runs; playing the entrance then would hide it again and bring it back.
+    const shownByFailsafe = firstLoad && !html.classList.contains("js-motion");
 
     // ── 1. Entrance ────────────────────────────────────────────────────────────────
     const tl = gsap.timeline({ defaults: { ease: EASE.enter } });
-    tl.fromTo(one(".hero__veil"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 1.2, ease: EASE.standard }, 0)
-      .fromTo(one("[data-hero-scene]"), { scale: 1.06 }, { scale: 1, duration: DURATION.entrance + 0.2, ease: EASE.editorial }, 0)
-      .fromTo(all("[data-hero-light], [data-hero-dust]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, stagger: 0.25 }, 0.3);
-    const header = document.querySelector<HTMLElement>("[data-site-header]");
-    if (header && firstLoad)
+    if (shownByFailsafe) tl.call(() => section.setAttribute("data-alive", ""));
+    else {
+      tl.fromTo(one(".hero__veil"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 1.2, ease: EASE.standard }, 0)
+        .fromTo(one("[data-hero-scene]"), { scale: 1.06 }, { scale: 1, duration: DURATION.entrance + 0.2, ease: EASE.editorial }, 0)
+        .fromTo(all("[data-hero-light], [data-hero-dust]"), { autoAlpha: 0 }, { autoAlpha: 1, duration: 1.4, stagger: 0.25 }, 0.3);
+      const header = document.querySelector<HTMLElement>("[data-site-header]");
+      if (header && firstLoad)
+        tl.fromTo(
+          header,
+          { yPercent: -100, autoAlpha: 0 },
+          { yPercent: 0, autoAlpha: 1, duration: 0.8, clearProps: "transform,opacity,visibility" },
+          0.2,
+        );
+      tl.fromTo(all('[data-intro="eyebrow"]'), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 0.35);
+      const h1 = one<HTMLElement>("h1");
+      if (h1 && tier === "desktop") {
+        const split = SplitText.create(h1, { type: "lines", mask: "lines", aria: "auto" });
+        gsap.set(h1, { autoAlpha: 1 });
+        tl.from(split.lines, { yPercent: 108, duration: DURATION.editorial, ease: EASE.editorial, stagger: 0.1 }, 0.42);
+        tl.call(() => split.revert(), undefined, ">");
+      }
+      tl.fromTo(all('[data-intro="lead"]'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.75 }, 0.75);
+      const cta = all('[data-intro="cta"]');
+      gsap.set(cta, { autoAlpha: 1 });
       tl.fromTo(
-        header,
-        { yPercent: -100, autoAlpha: 0 },
-        { yPercent: 0, autoAlpha: 1, duration: 0.8, clearProps: "transform,opacity,visibility" },
-        0.2,
+        cta.flatMap((el) => Array.from(el.children)),
+        { autoAlpha: 0, y: 16 },
+        { autoAlpha: 1, y: 0, duration: 0.7, stagger: STAGGER.loose, clearProps: "transform" },
+        0.9,
       );
-    tl.fromTo(all('[data-intro="eyebrow"]'), { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 0.35);
-    const h1 = one<HTMLElement>("h1");
-    if (h1 && tier === "desktop") {
-      const split = SplitText.create(h1, { type: "lines", mask: "lines", aria: "auto" });
-      gsap.set(h1, { autoAlpha: 1 });
-      tl.from(split.lines, { yPercent: 108, duration: DURATION.editorial, ease: EASE.editorial, stagger: 0.1 }, 0.42);
-      tl.call(() => split.revert(), undefined, ">");
+      tl.fromTo(all('[data-intro="status"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, 1.05);
+      tl.fromTo(one(".hero__skip"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 1.1);
+      tl.call(() => section.setAttribute("data-alive", ""), undefined, 1.3);
     }
-    tl.fromTo(all('[data-intro="lead"]'), { autoAlpha: 0, y: 18 }, { autoAlpha: 1, y: 0, duration: 0.75 }, 0.75);
-    const cta = all('[data-intro="cta"]');
-    gsap.set(cta, { autoAlpha: 1 });
-    tl.fromTo(
-      cta.flatMap((el) => Array.from(el.children)),
-      { autoAlpha: 0, y: 16 },
-      { autoAlpha: 1, y: 0, duration: 0.7, stagger: STAGGER.loose, clearProps: "transform" },
-      0.9,
-    );
-    tl.fromTo(all('[data-intro="status"]'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.7 }, 1.05);
-    tl.fromTo(one(".hero__skip"), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.6 }, 1.1);
-    tl.call(() => section.setAttribute("data-alive", ""), undefined, 1.3);
 
     // ── 3. Scroll choreography (pinned track only) ─────────────────────────────────
     if (!html.classList.contains("hero-scrub")) return;

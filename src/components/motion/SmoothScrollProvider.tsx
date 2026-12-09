@@ -10,7 +10,7 @@
  *  - Under reduced motion Lenis is never created: native scrolling, instant anchors.
  */
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { ScrollTrigger } from "@/lib/gsap";
 import { createSmoothScroll, destroySmoothScroll, getLenis, scrollToTarget } from "@/lib/motion/scroll";
 
@@ -67,13 +67,25 @@ export function SmoothScrollProvider() {
     // Capture phase: runs before Next's <Link> handler, which then sees defaultPrevented.
     document.addEventListener("click", onClick, true);
 
+    // Re-measure only when something can actually have moved. ScrollTrigger refreshes itself on
+    // the window's load event and on viewport resize, and a refresh reverts and re-renders every
+    // scroll-linked animation, so each redundant one costs a full style and layout pass.
     let timer = 0;
     const refresh = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(() => ScrollTrigger.refresh(), 200);
     };
-    void document.fonts?.ready.then(refresh);
-    const resize = new ResizeObserver(refresh);
+    // Fonts that finish after load change line breaks (and SplitText's lines); before load, the
+    // load refresh already sees them.
+    void document.fonts?.ready.then(() => document.readyState === "complete" && refresh());
+    // Content height changes (images, retried data). The observer's first report is the initial
+    // size, and width changes are window resizes, which ScrollTrigger handles itself.
+    let height = -1;
+    const resize = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.height);
+      if (height >= 0 && next !== height) refresh();
+      height = next;
+    });
     resize.observe(document.body);
 
     return () => {
@@ -84,8 +96,14 @@ export function SmoothScrollProvider() {
     };
   }, []);
 
-  // New route: Lenis forgets any in-flight inertia, triggers re-measure after the new layout.
+  // New route: Lenis forgets any in-flight inertia, triggers re-measure after the new layout. Not on
+  // the first page: its triggers are measured by the load refresh (or on creation after load).
+  const first = useRef(true);
   useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
     const lenis = getLenis();
     lenis?.resize();
     const frame = requestAnimationFrame(() => ScrollTrigger.refresh());

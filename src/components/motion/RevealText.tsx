@@ -4,14 +4,16 @@
  *  - lines: masked lines rise (headings); words: words rise with a slight turn; chars: soft
  *    letter cascade; cross: masked lines glide in from alternate sides (closing statements);
  *    scrub: words brighten with the scroll (long paragraphs).
+ *  - Mobile tier: nothing is split; the block rises once (presets.ts → splitReveal).
  *  - Accessibility: SplitText's aria "auto" keeps the original text as the element's accessible
  *    name and hides the fragments; nothing is split without JS or under reduced motion.
- *  - Lines re-split on resize and font load (autoSplit) without restarting a finished reveal.
+ *  - Split and played when reached (presets.ts → splitReveal); lines re-split on resize and font
+ *    load (autoSplit) without restarting a finished reveal.
  */
 import { useRef, type ComponentPropsWithoutRef, type ElementType } from "react";
-import { SplitText, useGSAP } from "@/lib/gsap";
+import { useGSAP } from "@/lib/gsap";
 import { motionAllowed } from "@/lib/motion/config";
-import { afterPlacement, alreadyVisible, textReveal, type TextVariant } from "@/lib/motion/presets";
+import { afterPlacement, alreadyVisible, splitReveal, textVariantFor, type TextVariant } from "@/lib/motion/presets";
 
 type Props = ComponentPropsWithoutRef<"p"> & {
   as?: ElementType;
@@ -29,16 +31,9 @@ export function RevealText({ as = "p", variant = "lines", delay = 0, children, .
       if (!el || !motionAllowed()) return;
       // Decided once the page has been scrolled into place (see afterPlacement).
       return afterPlacement(contextSafe, () => {
-        if (variant !== "scrub" && alreadyVisible(el)) return;
-        SplitText.create(el, {
-          type: variant === "lines" || variant === "cross" ? "lines" : variant === "chars" ? "words,chars" : "words",
-          mask: variant === "lines" || variant === "cross" ? "lines" : undefined,
-          linesClass: "split-line",
-          autoSplit: variant === "lines" || variant === "cross",
-          aria: "auto",
-          onSplit: (self) => textReveal(el, self, variant, delay),
-        });
-      });
+        if (textVariantFor(variant) !== "scrub" && alreadyVisible(el)) return;
+        splitReveal(el, variant, delay);
+      }, el);
     },
     { scope: ref },
   );

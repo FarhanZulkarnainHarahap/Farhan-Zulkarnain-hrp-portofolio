@@ -32,7 +32,7 @@ export function Reveal({ as = "div", variant = "rise", stagger = false, delay = 
       return afterPlacement(contextSafe, () => {
         if (alreadyVisible(el)) return revealed();
         blockReveal(el, stagger ? Array.from(el.children) : el, variant, delay, revealed);
-      });
+      }, el);
     },
     { scope: ref },
   );

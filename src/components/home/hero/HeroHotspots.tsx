@@ -10,7 +10,7 @@
  * Hidden hotspots get `hidden`, so they leave the tab order. Hotspots are real links/buttons; the
  * same destinations are always available as the hero CTAs and the nav (semantic fallback).
  */
-import { useEffect, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { HERO_MEDIA } from "@/lib/hero/media";
 import type { HeroPlayer, Variant } from "./hero-player";
 
@@ -152,7 +152,7 @@ export function HeroHotspots({ player }: { player: HeroPlayer | null }) {
 
   return (
     <div ref={layer} className="hero__hotspots" data-lamp={lamp ? "on" : "off"} data-ambient>
-      {SPOTS.map((spot) => {
+      {SPOTS.map((spot, index) => {
         if (spot.kind === "decor")
           return (
             <span key={spot.id} data-spot={spot.id} hidden className="hotspot hotspot--decor" aria-hidden="true">
@@ -162,7 +162,7 @@ export function HeroHotspots({ player }: { player: HeroPlayer | null }) {
         const inner = (
           <>
             <span className={`hotspot__fx hotspot__fx--${spot.id}`} aria-hidden="true" />
-            <span className="hotspot__ring" aria-hidden="true" />
+            <span className="hotspot__ring" aria-hidden="true" style={{ "--loop-i": index } as CSSProperties} />
             <span className="hotspot__label">{spot.label}</span>
           </>
         );

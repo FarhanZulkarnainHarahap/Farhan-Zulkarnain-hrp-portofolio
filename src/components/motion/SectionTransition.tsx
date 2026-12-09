@@ -8,6 +8,7 @@ import { useRef } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
 import { Container } from "@/components/ui/container";
 import { EASE, motionAllowed } from "@/lib/motion/config";
+import { afterPlacement, alreadyVisible } from "@/lib/motion/presets";
 import { useMotionVisibility } from "@/hooks/useMotionVisibility";
 import { cn } from "@/lib/utils";
 
@@ -23,22 +24,27 @@ export function SectionTransition({
   const root = useRef<HTMLDivElement>(null);
   useMotionVisibility(root);
   useGSAP(
-    () => {
+    (_, contextSafe) => {
       const el = root.current;
       if (!el || !motionAllowed()) return;
-      const line = el.querySelector(".section-transition__line");
-      const caption = el.querySelector(".section-transition__caption");
-      const origin = from === "left" ? "0% 50%" : from === "right" ? "100% 50%" : "50% 50%";
-      gsap.fromTo(
-        line,
-        { scaleX: 0, transformOrigin: origin },
-        { scaleX: 1, ease: EASE.scrub, scrollTrigger: { trigger: el, start: "top 96%", end: "top 55%", scrub: 0.5 } },
-      );
-      gsap.fromTo(
-        caption,
-        { autoAlpha: 0, x: from === "right" ? 24 : -24 },
-        { autoAlpha: 1, x: 0, duration: 0.8, ease: EASE.enter, scrollTrigger: { trigger: el, start: "top 88%", once: true } },
-      );
+      // Set up with the page's other reveals (presets.ts → afterPlacement): off screen, in idle time.
+      return afterPlacement(contextSafe, () => {
+        const line = el.querySelector(".section-transition__line");
+        const caption = el.querySelector(".section-transition__caption");
+        const origin = from === "left" ? "0% 50%" : from === "right" ? "100% 50%" : "50% 50%";
+        gsap.fromTo(
+          line,
+          { scaleX: 0, transformOrigin: origin },
+          { scaleX: 1, ease: EASE.scrub, scrollTrigger: { trigger: el, start: "top 96%", end: "top 55%", scrub: 0.5 } },
+        );
+        // A caption already on screen stays as rendered (it would flash out and back in).
+        if (alreadyVisible(el)) return;
+        gsap.fromTo(
+          caption,
+          { autoAlpha: 0, x: from === "right" ? 24 : -24 },
+          { autoAlpha: 1, x: 0, duration: 0.8, ease: EASE.enter, scrollTrigger: { trigger: el, start: "top 88%", once: true } },
+        );
+      }, el);
     },
     { scope: root },
   );

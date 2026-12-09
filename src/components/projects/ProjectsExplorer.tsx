@@ -2,7 +2,7 @@
 import { m } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { ChevronDown, Search, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { type CSSProperties, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   ServerCollection,
   type CollectionState,
@@ -305,6 +305,7 @@ function ExplorerView({
                 key={project.id}
                 data-flip-id={project.id}
                 data-variant={variant}
+                style={{ "--loop-i": index } as CSSProperties}
                 className={cn(
                   "flex min-w-0",
                   variant === "feature" && "mb-16 md:col-span-12 lg:mb-24",

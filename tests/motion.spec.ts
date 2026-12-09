@@ -15,6 +15,7 @@ type MotionApi = {
   triggers: () => number;
   triggerList: () => string[];
   activeTweens: () => number;
+  pending: () => number;
 };
 /** Snapshot of the runtime counters MotionProvider exposes. */
 const motion = (page: Page) =>
@@ -30,6 +31,8 @@ const motion = (page: Page) =>
  * only measured this way are two visits of the same page comparable.
  */
 async function triggersAfterScrollThrough(page: Page) {
+  // Off-screen reveals are set up in idle time after hydration: wait until all of them exist.
+  await expect.poll(() => page.evaluate(() => (window as unknown as { __motion: MotionApi }).__motion.pending()), { timeout: 8_000 }).toBe(0);
   const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   for (const top of ["end", "start"]) {
     await page.evaluate((top) => window.scrollTo({ top: top === "end" ? document.documentElement.scrollHeight : 0, behavior: "instant" }), top);
@@ -38,6 +41,14 @@ async function triggersAfterScrollThrough(page: Page) {
   }
   return page.evaluate(() => (window as unknown as { __motion: MotionApi }).__motion.triggerList().sort());
 }
+
+/**
+ * Wait until a smooth scroll (anchor glide) has landed. While Lenis animates it overrides native
+ * scrolling, so Playwright's own scroll-into-view before a click would be undone and the click
+ * would land where the target used to be. A visitor's press stops the glide instead.
+ */
+const landed = (page: Page) =>
+  expect.poll(() => page.evaluate(() => document.documentElement.classList.contains("lenis-scrolling"))).toBe(false);
 
 /** Every split fragment (and the element itself) fully shown: opacity 1, visible, no offset. */
 const fullyShown = (page: Page, selector: string) =>
@@ -114,6 +125,20 @@ test.describe("with motion", () => {
     expect(await fullyShown(page, heading)).toBe(true);
   });
 
+  test("content waiting for its reveal stays focusable, and focus shows it at once, in place", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/motion-ready/);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { __motion: MotionApi }).__motion.pending())).toBe(0);
+    // A link or button further down, not reached by the scroll yet.
+    const pending = page.locator('[data-reveal="pending"] :is(a[href], button), :is(a[href], button)[data-reveal="pending"]').first();
+    await expect(pending).toBeAttached();
+    const control = await pending.elementHandle();
+    await control!.focus();
+    expect(await control!.evaluate((el) => el === document.activeElement)).toBe(true);
+    await expect.poll(() => control!.evaluate((el) => el.closest('[data-reveal="pending"]') === null)).toBe(true);
+    await expect.poll(() => control!.evaluate((el) => getComputedStyle(el.closest("[data-motion]") ?? el).opacity)).toBe("1");
+  });
+
   test("ambient loops pause off screen (without resetting) and in a hidden tab", async ({ page }) => {
     await page.goto("/");
     const desk = page.locator(".contact-desk");
@@ -180,10 +205,12 @@ test.describe("with motion", () => {
     for (let i = 0; i < 3; i++) {
       await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Projects" }).click();
       await expect(page).toHaveURL(/\/#projects$/);
+      await landed(page);
       await page.getByRole("link", { name: "All projects" }).first().click();
       await expect(page).toHaveURL(/\/projects$/);
       await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "About" }).click();
       await expect(page).toHaveURL(/\/#about$/);
+      await landed(page);
       await page.getByRole("link", { name: "More about me" }).click();
       await expect(page).toHaveURL(/\/about$/);
     }

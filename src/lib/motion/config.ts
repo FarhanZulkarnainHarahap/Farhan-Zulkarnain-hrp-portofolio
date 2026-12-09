@@ -48,6 +48,12 @@ export const SMOOTH_SCROLL = {
   /** Anchor scrolls: duration grows with distance, clamped. */
   anchorMin: 0.6,
   anchorMax: 1.4,
+  /**
+   * Only where a wheel or trackpad can exist (a mouse-like pointer). On touch-only devices Lenis
+   * would smooth nothing (touch stays native) yet still read the scroll position on every native
+   * scroll event, a forced layout per frame on a phone (docs/PERFORMANCE_REPORT.md).
+   */
+  query: "(any-pointer: fine)",
 } as const;
 
 /** ScrollTrigger defaults for one-shot reveals. */

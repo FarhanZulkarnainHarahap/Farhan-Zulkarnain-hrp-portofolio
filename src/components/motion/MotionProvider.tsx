@@ -13,6 +13,7 @@ import { useEffect, type ReactNode } from "react";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { currentTier, SPRING, TIER_QUERY } from "@/lib/motion/config";
 import { getLenis } from "@/lib/motion/scroll";
+import { pendingSetups } from "@/lib/motion/presets";
 
 const loadFeatures = () => import("./motion-features").then((m) => m.default);
 
@@ -25,6 +26,8 @@ declare global {
       /** What each ScrollTrigger watches ("region tag#id.class"), to tell which one leaked or is missing. */
       triggerList: () => string[];
       activeTweens: () => number;
+      /** Off-screen reveals not set up yet (they are set up in idle time after hydration). */
+      pending: () => number;
     };
   }
 }
@@ -38,7 +41,11 @@ const describe = (el: Element) =>
 export function MotionProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const html = document.documentElement;
-    const applyTier = () => html.setAttribute("data-motion-tier", currentTier());
+    // Usually already set before paint (app/layout.tsx): only a real change is written.
+    const applyTier = () => {
+      const tier = currentTier();
+      if (html.getAttribute("data-motion-tier") !== tier) html.setAttribute("data-motion-tier", tier);
+    };
     applyTier();
     const lists = Object.values(TIER_QUERY).map((q) => window.matchMedia(q));
     lists.forEach((l) => l.addEventListener("change", applyTier));
@@ -55,6 +62,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       triggers: () => ScrollTrigger.getAll().length,
       triggerList: () => ScrollTrigger.getAll().map(({ trigger: el }) => (el ? describe(el) : "page (viewport)")),
       activeTweens: () => gsap.globalTimeline.getChildren(true, true, false).filter((t) => t.isActive()).length,
+      pending: pendingSetups,
     };
     return () => {
       cancelAnimationFrame(ready);

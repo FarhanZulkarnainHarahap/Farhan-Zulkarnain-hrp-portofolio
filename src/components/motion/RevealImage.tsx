@@ -8,7 +8,7 @@
 import { useRef, type ReactNode } from "react";
 import { useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
-import { motionAllowed } from "@/lib/motion/config";
+import { currentTier, motionAllowed } from "@/lib/motion/config";
 import { afterPlacement, alreadyVisible, imageParallax, imageReveal, type ImageVariant } from "@/lib/motion/presets";
 
 export function RevealImage({
@@ -29,15 +29,17 @@ export function RevealImage({
       const box = root.current;
       const layer = inner.current;
       if (!box || !layer || !motionAllowed()) return;
+      // Phones: no scroll depth (a scrubbed tween restyled on every scroll frame); the mask stays.
+      const depth = currentTier() === "mobile" ? 0 : parallax;
       // Decided once the page has been scrolled into place (see afterPlacement).
       return afterPlacement(contextSafe, () => {
         if (alreadyVisible(box)) {
           // On screen at start: no mask, but the scroll depth still applies.
-          if (parallax) imageParallax(box, layer, parallax);
+          if (depth) imageParallax(box, layer, depth);
           return;
         }
-        imageReveal(box, layer, variant, parallax);
-      });
+        imageReveal(box, layer, variant, depth);
+      }, box);
     },
     { scope: root },
   );

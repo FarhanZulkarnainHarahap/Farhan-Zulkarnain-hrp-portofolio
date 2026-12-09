@@ -340,6 +340,14 @@ html:has(.site-frame) body {
   background: transparent;
 }
 
+/* A once-only reveal waiting for its trigger (lib/motion/presets.ts → whenReached): set by script
+   only when motion is allowed, removed in the frame its tween starts. Layout is untouched, so
+   triggers and line splits measure the real page; opacity (not visibility) keeps pending links in
+   the tab order and the accessibility tree. */
+[data-reveal="pending"] {
+  opacity: 0;
+}
+
 /* Lenis (lib/motion/scroll.ts): native scrolling stays the source of truth. Smoothness comes from
    Lenis only, never from CSS scroll-behavior: a CSS-smoothed jump (the browser's own scroll to a
    URL fragment on load, the router's scrollIntoView after a navigation) is cancelled midway by the
@@ -1192,8 +1200,10 @@ html.hero-scrub .hero__stage {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* --loop-i (the spot's index) offsets the phase: the halos breathe out of step. */
   .hotspot__ring::after {
     animation: halo-breathe 3.2s var(--ease-drift) infinite;
+    animation-delay: calc(var(--loop-i, 0) * -1.1s);
   }
   .hotspot:hover .hotspot__ring::after,
   .hotspot:focus-visible .hotspot__ring::after {
@@ -1446,7 +1456,11 @@ html[data-motion-tier="mobile"] {
 }
 
 /* AmbientField: fixed light behind every page. Opacity of the two groups is set by GSAP (tone of
-   the section in view); each orb drifts/breathes on its own alternate loop (never in sync). */
+   the section in view). The orbs and the grain are deliberately still: each animated orb was its
+   own screen-sized compositor layer under the (transparent) page, and blending those layers on
+   every scroll frame halved the frame rate while scrolling (docs/PERFORMANCE_REPORT.md). Still,
+   the whole field is painted once into a single fixed layer. The idle life lives in small
+   elements inside the sections instead (hero dust and light, desk steam, pulses). */
 .ambient-field {
   position: fixed;
   inset: 0;
@@ -1493,68 +1507,13 @@ html[data-motion-tier="mobile"] {
 }
 .ambient-grain {
   position: absolute;
-  inset: -64px;
+  inset: 0;
   opacity: 0.045;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .ambient-orb--lamp {
-    animation: orb-drift-a 17s var(--ease-drift) infinite alternate;
-  }
-  .ambient-orb--ember {
-    animation: orb-drift-b 13s var(--ease-drift) -5s infinite alternate;
-  }
-  .ambient-orb--city {
-    animation: orb-drift-c 23s var(--ease-drift) -9s infinite alternate;
-  }
-  .ambient-orb--dusk {
-    animation: orb-drift-b 19s var(--ease-drift) -3s infinite alternate-reverse;
-  }
-  .ambient-grain {
-    animation: grain-drift 22s linear infinite alternate;
-  }
-}
 html[data-motion-tier="mobile"] :is(.ambient-orb--ember, .ambient-orb--dusk) {
   display: none;
-}
-@keyframes orb-drift-a {
-  from {
-    transform: translate3d(calc(var(--ambient-amp) * -12px), 0, 0) scale(1);
-    opacity: 0.78;
-  }
-  to {
-    transform: translate3d(calc(var(--ambient-amp) * 14px), calc(var(--ambient-amp) * 10px), 0) scale(1.025);
-    opacity: 1;
-  }
-}
-@keyframes orb-drift-b {
-  from {
-    transform: translate3d(0, calc(var(--ambient-amp) * 8px), 0) scale(1.02);
-    opacity: 1;
-  }
-  to {
-    transform: translate3d(calc(var(--ambient-amp) * -11px), calc(var(--ambient-amp) * -9px), 0) scale(1);
-    opacity: 0.7;
-  }
-}
-@keyframes orb-drift-c {
-  from {
-    transform: translate3d(calc(var(--ambient-amp) * 10px), calc(var(--ambient-amp) * -6px), 0) scale(1);
-    opacity: 0.85;
-  }
-  to {
-    transform: translate3d(calc(var(--ambient-amp) * -14px), calc(var(--ambient-amp) * 12px), 0) scale(1.025);
-    opacity: 1;
-  }
-}
-@keyframes grain-drift {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(calc(var(--ambient-amp) * 15px), calc(var(--ambient-amp) * -12px), 0);
-  }
 }
 
 /* AmbientMotion accents inside sections. */
@@ -1886,12 +1845,10 @@ html[data-motion-tier="mobile"] :is(.ambient-orb--ember, .ambient-orb--dusk) {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
+  /* --loop-i (the card's list index) offsets the phase, so neighbouring dots never ping in step. */
   .live-dot::after {
     animation: live-breathe 3.6s var(--ease-drift) infinite;
-  }
-  [data-project]:nth-child(2n) .live-dot::after {
-    animation-duration: 4.4s;
-    animation-delay: -1.3s;
+    animation-delay: calc(var(--loop-i, 0) * -1.3s);
   }
 }
 /* A slow "ping": the ring grows and fades out, so the restart is invisible. */

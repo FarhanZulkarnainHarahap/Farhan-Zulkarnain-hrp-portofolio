@@ -63,10 +63,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }
   }, []);
   // Browser chrome follows the site theme, not only the OS one (Fase 12.4): both theme-color
-  // tags take the canvas colour the page actually shows.
+  // tags take the canvas colour the page actually shows. Public pages paint the canvas on <html>
+  // and keep <body> transparent (so the fixed ambient layer shows through): fall back to it.
   useEffect(() => {
     if (!theme) return;
-    const canvas = getComputedStyle(document.body).backgroundColor;
+    const body = getComputedStyle(document.body).backgroundColor;
+    const transparent = body === "transparent" || /^rgba\(.*,\s*0\)$/.test(body);
+    const canvas = transparent ? getComputedStyle(document.documentElement).backgroundColor : body;
     for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'))
       meta.content = canvas;
   }, [theme]);

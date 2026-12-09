@@ -40,8 +40,8 @@ function ordered(projects: Project[]) {
 
 const number = (index: number) => String(index + 1).padStart(2, "0");
 const anchorId = (project: Project) => `project-${getProjectSlug(project)}`;
-/** Stagger slot for the CSS filter swap (globals.css → [data-filter-swap] [data-project]). */
-const slot = (index: number) => ({ "--i": index }) as CSSProperties;
+/** Stagger slot for the CSS filter swap ([data-filter-swap] [data-project]) and the live-dot phase. */
+const slot = (index: number) => ({ "--i": index, "--loop-i": index }) as CSSProperties;
 
 function ProjectLinks({ project, className }: { project: Project; className?: string }) {
   const live = safeHref(project.demoUrl);
