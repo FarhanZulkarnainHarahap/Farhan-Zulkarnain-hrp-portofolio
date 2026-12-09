@@ -71,7 +71,8 @@ export function HeroSection({ proof }: { proof: HeroProof }) {
           {/* Copy: never follows the pointer; HeroMotion fades it with the scroll. */}
           <div className="hero__copy mx-auto flex w-full max-w-wide flex-col gap-6 px-gutter">
             <p data-intro="eyebrow" className="font-meta text-label text-body uppercase">
-              Farhan Zulkarnain Harahap · Full Stack Web Developer
+              Farhan Zulkarnain Harahap · <span className="whitespace-nowrap">Full-Stack Developer</span> &amp;{" "}
+              <span className="whitespace-nowrap">Data Entry Specialist</span>
             </p>
             <h1
               id="hero-title"
