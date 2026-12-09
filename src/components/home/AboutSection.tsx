@@ -72,7 +72,7 @@ export function AboutSection({
               Hi, I&apos;m Farhan. I connect product design with solid engineering.
             </RevealText>
             <RevealText as="p" variant="scrub" className="max-w-reading text-copy-lg text-body text-pretty">
-              I&apos;m a full-stack engineer based in Medan, Indonesia. I build web products from the
+              I&apos;m a full-stack developer and data entry specialist based in Medan, Indonesia. I build web products from the
               first interface sketch to deployment, keeping the frontend, the API, and the data
               model consistent with each other.
             </RevealText>

@@ -31,14 +31,14 @@ export function AboutIntro({ cvHref, experiences }: { cvHref: string; experience
           <div className="flex flex-col gap-5">
             <p data-intro="eyebrow" className="font-meta text-label text-muted uppercase">About</p>
             <h1 id="about-title" className="font-heading text-display-lg text-ink text-balance">
-              Engineer, from interface to database.
+              Developer, from interface to database.
             </h1>
             <span aria-hidden="true" data-intro-line className="block h-0.5 w-16 bg-amber" />
             <p data-intro="lead" className="max-w-reading font-heading text-title text-ink text-pretty">
               Hi, I&apos;m Farhan. I connect product design with solid engineering.
             </p>
             <p data-intro="lead" className="max-w-reading text-copy-lg text-body text-pretty">
-              I&apos;m a full-stack engineer based in Medan, Indonesia. I build web products from the
+              I&apos;m a full-stack developer and data entry specialist based in Medan, Indonesia. I build web products from the
               first interface sketch to deployment, keeping the frontend, the API, and the data model
               consistent with each other.
             </p>

@@ -11,20 +11,20 @@ import { loadDocuments, loadExperiences, loadSkills } from "@/lib/server/content
 export const metadata: Metadata = {
   title: "About",
   description:
-    "About Farhan Zulkarnain Harahap, a full-stack engineer in Medan: background, approach, full stack, CV, and certificates.",
+    "About Farhan Zulkarnain Harahap, a full-stack developer and data entry specialist in Medan: background, approach, full stack, CV, and certificates.",
   alternates: { canonical: "/about" },
   // Own title/description/url for social cards (images come from ./opengraph-image.tsx).
   openGraph: {
     title: "About · Farhan Zulkarnain Harahap",
     description:
-      "About Farhan Zulkarnain Harahap, a full-stack engineer in Medan: background, approach, full stack, CV, and certificates.",
+      "About Farhan Zulkarnain Harahap, a full-stack developer and data entry specialist in Medan: background, approach, full stack, CV, and certificates.",
     url: "/about",
   },
   twitter: {
     card: "summary_large_image",
     title: "About · Farhan Zulkarnain Harahap",
     description:
-      "About Farhan Zulkarnain Harahap, a full-stack engineer in Medan: background, approach, full stack, CV, and certificates.",
+      "About Farhan Zulkarnain Harahap, a full-stack developer and data entry specialist in Medan: background, approach, full stack, CV, and certificates.",
   },
 };
 

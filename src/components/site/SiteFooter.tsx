@@ -31,7 +31,7 @@ export function SiteFooter() {
               Farhan Zulkarnain Harahap
             </Link>
             <p className="max-w-sm text-copy text-body text-pretty">
-              Full Stack Web Developer in Medan, Indonesia. Careful with data,
+              Full-Stack Developer & Data Entry Specialist in Medan, Indonesia. Careful with data,
               from the form field to the database row.
             </p>
           </div>

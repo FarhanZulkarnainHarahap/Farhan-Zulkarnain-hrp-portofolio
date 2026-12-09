@@ -9,9 +9,9 @@ const typing = (i: number, chars: number) => ({ "--i": i, "--chars": Math.max(1,
 export function CodeCard({ stack }: { stack: string[] }) {
   const lines: { key: string; value: string; kind: "string" | "array" }[] = [
     { key: "name", value: "Farhan Zulkarnain Harahap", kind: "string" },
-    { key: "role", value: "Full Stack Web Developer", kind: "string" },
+    { key: "role", value: "Full-Stack Developer", kind: "string" },
     { key: "basedIn", value: "Medan, Indonesia", kind: "string" },
-    { key: "secondary", value: "Data Entry", kind: "string" },
+    { key: "secondary", value: "Data Entry Specialist", kind: "string" },
   ];
   return (
     <figure
@@ -24,8 +24,8 @@ export function CodeCard({ stack }: { stack: string[] }) {
         <span className="ml-2 font-meta text-meta text-muted">developer.ts</span>
       </div>
       <figcaption className="sr-only">
-        Summary as code: Farhan Zulkarnain Harahap, Full Stack Web Developer based in Medan,
-        Indonesia, secondary expertise in data entry
+        Summary as code: Farhan Zulkarnain Harahap, Full-Stack Developer and Data Entry
+        Specialist based in Medan, Indonesia
         {stack.length ? `, most-used stack ${stack.join(", ")}` : ""}.
       </figcaption>
       <pre

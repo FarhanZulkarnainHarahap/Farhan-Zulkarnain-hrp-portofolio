@@ -10,20 +10,20 @@ import { loadDocuments, loadExperiences } from "@/lib/server/content";
 export const metadata: Metadata = {
   title: "Journey",
   description:
-    "Work experience and learning path of Farhan Zulkarnain Harahap, full-stack engineer.",
+    "Work experience and learning path of Farhan Zulkarnain Harahap, full-stack developer and data entry specialist.",
   alternates: { canonical: "/journey" },
   // Own title/description/url for social cards (images come from ./opengraph-image.tsx).
   openGraph: {
     title: "Journey · Farhan Zulkarnain Harahap",
     description:
-      "Work experience and learning path of Farhan Zulkarnain Harahap, full-stack engineer.",
+      "Work experience and learning path of Farhan Zulkarnain Harahap, full-stack developer and data entry specialist.",
     url: "/journey",
   },
   twitter: {
     card: "summary_large_image",
     title: "Journey · Farhan Zulkarnain Harahap",
     description:
-      "Work experience and learning path of Farhan Zulkarnain Harahap, full-stack engineer.",
+      "Work experience and learning path of Farhan Zulkarnain Harahap, full-stack developer and data entry specialist.",
   },
 };
 

@@ -62,7 +62,7 @@ const structuredData = [
     "@type": "Person",
     name: "Farhan Zulkarnain Harahap",
     url: "https://farhanzulkarnainhrp.com",
-    jobTitle: "Full-Stack Engineer",
+    jobTitle: "Full-Stack Developer & Data Entry Specialist",
     email: `mailto:${profile.email}`,
     image: profile.image,
     address: {
@@ -87,23 +87,24 @@ const structuredData = [
     name: "Farhan Zulkarnain Portfolio",
     url: "https://farhanzulkarnainhrp.com",
     description:
-      "Portfolio of Farhan Zulkarnain Harahap, a full-stack engineer based in Medan, Indonesia.",
+      "Portfolio of Farhan Zulkarnain Harahap, a full-stack developer and data entry specialist based in Medan, Indonesia.",
   },
 ];
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://farhanzulkarnainhrp.com"),
   title: {
-    default: "Farhan Zulkarnain Harahap — Full-Stack Engineer",
+    default: "Farhan Zulkarnain Harahap — Full-Stack Developer & Data Entry Specialist",
     template: "%s · Farhan Zulkarnain Harahap",
   },
   description:
-    "Full-stack engineer in Medan, Indonesia, building web applications end to end with Next.js, React, TypeScript, Node.js, and PostgreSQL. Selected projects, case studies, and CV.",
+    "Full-stack developer and data entry specialist in Medan, Indonesia, building web applications end to end with Next.js, React, TypeScript, Node.js, and PostgreSQL. Selected projects, case studies, and CV.",
   keywords: [
     "Farhan Zulkarnain Harahap",
     "Farhan Zulkarnain portfolio",
     "Farhan Z portfolio",
-    "Full-Stack Engineer Medan",
+    "Full-Stack Developer Medan",
+    "Data Entry Specialist Medan",
     "Creative Web Developer",
     "UI/UX Designer",
     "Frontend Developer",
@@ -149,13 +150,13 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://farhanzulkarnainhrp.com",
     siteName: "Farhan Zulkarnain Portfolio",
-    title: "Farhan Zulkarnain Harahap — Full-Stack Engineer",
+    title: "Farhan Zulkarnain Harahap — Full-Stack Developer & Data Entry Specialist",
     description:
       "Web applications built end to end, from interface to database. Projects, case studies, and CV.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Farhan Zulkarnain Harahap — Full-Stack Engineer",
+    title: "Farhan Zulkarnain Harahap — Full-Stack Developer & Data Entry Specialist",
     description:
       "Web applications built end to end, from interface to database. Projects, case studies, and CV.",
   },

@@ -7,7 +7,7 @@ export const contentType = OG_CONTENT_TYPE;
 export default function Image() {
   return renderOg({
     eyebrow: "About",
-    title: "Engineer, from interface to database.",
+    title: "Developer, from interface to database.",
     description: "Background, the way I work, the full stack, and my CV.",
   });
 }

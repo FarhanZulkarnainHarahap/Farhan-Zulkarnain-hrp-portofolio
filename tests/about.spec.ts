@@ -9,7 +9,7 @@ test("initial HTML has the H1, profile, skills and documents", async ({
   request,
 }) => {
   const html = await initialHtml(request, "/about");
-  expect(html).toContain("Engineer, from interface to database.</h1>");
+  expect(html).toContain("Developer, from interface to database.</h1>");
   for (const id of ['id="profile"', 'id="stack"', 'id="documents"'])
     expect(html).toContain(id);
   for (const name of ["PostgreSQL", "VS Code", "NestJS", "Tailwind CSS"])
@@ -23,7 +23,7 @@ test("profile, grouped stack with sub-groups, and documents with downloads", asy
 }) => {
   await page.goto("/about");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Engineer, from interface to database.",
+    "Developer, from interface to database.",
   );
   await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
   await expect(page.getByRole("img", { name: /Portrait of/ })).toBeVisible();
