@@ -112,6 +112,7 @@
   --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-exit: cubic-bezier(0.4, 0, 1, 1);
   --ease-drift: cubic-bezier(0.45, 0, 0.55, 1);
+  --ease-editorial: cubic-bezier(0.65, 0.05, 0.2, 1);
   /* Spring-like curve with a soft overshoot, sampled for CSS linear(); use with ~600 ms. */
   --ease-spring: linear(0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077 20.4%, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
 }
@@ -2036,5 +2037,195 @@ html[data-motion-tier="mobile"] :is(.ambient-orb--ember, .ambient-orb--dusk) {
   100% {
     transform: translateX(560%);
     opacity: 0;
+  }
+}
+
+/* ── Site intro ("lights on at the desk"; components/site/SiteIntro.tsx) ──────────────
+   Shown only while <html class="intro-playing"> (set by the head script before first paint: first
+   public page of a visit, JS on, site motion not reduced). Pure CSS from first paint, so it runs
+   on the compositor while the page hydrates; transform/opacity only (plus one small SVG stroke).
+   The monogram rides in the top panel and the name/role in the bottom one, so the split along
+   the seam carries them apart. Timeline (s): frame 0.1–0.9 · F, Z 0.25–0.95 · name 0.4–1.35 ·
+   role 0.9–1.4 · hold · seam 1.15–1.65 · glow 1.5–2.4 · panels open 1.75–2.55 (the page's own
+   entrance starts here, lib/motion/intro.ts; halves fade 1.9–2.4) · overlay gone 2.6. */
+.site-intro {
+  display: none;
+}
+html.intro-playing .site-intro {
+  position: fixed;
+  inset: 0;
+  z-index: calc(var(--z-toast) + 10);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--ui-ink);
+  animation: intro-gone 1ms linear 2.6s forwards;
+}
+html.intro-skip .site-intro {
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-standard);
+}
+.site-intro__panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  height: 50.5%;
+  padding-inline: var(--spacing-gutter);
+  background: var(--ocean-950);
+  animation: intro-panel-up 0.8s var(--ease-editorial) 1.75s forwards;
+}
+.site-intro__panel--top {
+  top: 0;
+  align-items: flex-end;
+  padding-bottom: calc(0.5% + 1.5rem);
+}
+.site-intro__panel--bottom {
+  bottom: 0;
+  align-items: flex-start;
+  padding-top: calc(0.5% + 1.5rem);
+  animation-name: intro-panel-down;
+}
+.site-intro__half {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+  animation: intro-fade-out 0.5s var(--ease-standard) 1.9s forwards;
+}
+.site-intro__seam {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ui-amber) 20%, var(--ui-amber) 80%, transparent);
+  transform: scaleX(0);
+  animation:
+    intro-seam 0.5s var(--ease-enter) 1.15s forwards,
+    intro-fade-out 0.4s var(--ease-standard) 1.8s forwards;
+}
+.site-intro__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(140vw, 90rem);
+  aspect-ratio: 2 / 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(228 184 125 / 0.42), rgb(228 184 125 / 0.08) 55%, transparent);
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.4);
+  animation: intro-glow 0.9s var(--ease-enter) 1.5s forwards;
+}
+.site-intro__mark {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  width: 4rem;
+  height: 4rem;
+  overflow: hidden;
+  font-family: var(--font-heading);
+  font-size: 1.375rem;
+  font-weight: 600;
+}
+.site-intro__frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  stroke: var(--ui-amber);
+  stroke-width: 1.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: intro-draw 0.8s var(--ease-editorial) 0.1s forwards;
+}
+.site-intro__letter {
+  display: inline-block;
+  transform: translateY(110%);
+  animation: intro-rise 0.6s var(--ease-enter) calc(0.25s + var(--i) * 0.1s) forwards;
+}
+.site-intro__letter + .site-intro__letter {
+  color: var(--ui-amber);
+}
+.site-intro__name {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.28em;
+  font-family: var(--font-heading);
+  font-size: var(--text-display-lg);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+.site-intro__word {
+  display: inline-flex;
+  overflow: hidden;
+  padding-block: 0.06em;
+}
+.site-intro__char {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(105%) rotate(6deg);
+  transform-origin: 0% 100%;
+  animation: intro-rise 0.55s var(--ease-enter) calc(0.4s + var(--i) * 0.018s) forwards;
+}
+.site-intro__role {
+  font-family: var(--font-meta);
+  font-size: var(--text-label);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--ui-body);
+  opacity: 0;
+  transform: translateY(8px);
+  animation: intro-rise 0.5s var(--ease-enter) 0.9s forwards;
+}
+@keyframes intro-rise {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes intro-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes intro-seam {
+  to {
+    transform: scaleX(1);
+  }
+}
+@keyframes intro-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-glow {
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.6);
+  }
+}
+@keyframes intro-panel-up {
+  to {
+    transform: translateY(-101%);
+  }
+}
+@keyframes intro-panel-down {
+  to {
+    transform: translateY(101%);
+  }
+}
+@keyframes intro-gone {
+  to {
+    visibility: hidden;
   }
 }

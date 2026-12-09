@@ -187,6 +187,11 @@ matches the device. Without JavaScript the page is complete and static.
   mobile menu is a modal sheet that locks scroll, closes with Esc and pauses smooth scrolling.
 - Form errors move focus to the field or the summary. The motion on error is brief and decorative.
 - Decorative layers are `aria-hidden`. Contrast is still checked by `node design/contrast.mjs`.
+- **Site intro** (`SECTION_ANIMATION_MAP.md` → "Site intro"): about 2.6 s on the first public page
+  of a visit, at most once per 30 minutes. Any key, press, wheel or touch skips it. It is
+  `aria-hidden` with nothing focusable, so the page stays in the accessibility tree throughout.
+  It is never shown under "Reduce motion", without JavaScript, or on dashboard and auth pages.
+  Covered by `tests/intro.spec.ts`.
 
 ## 11. Performance
 

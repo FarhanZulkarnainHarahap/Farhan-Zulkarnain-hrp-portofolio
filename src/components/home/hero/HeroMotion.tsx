@@ -20,6 +20,7 @@ import { gsap, SplitText, useGSAP } from "@/lib/gsap";
 import { AMPLITUDE, currentTier, DURATION, EASE, STAGGER } from "@/lib/motion/config";
 import { useMouseParallax } from "@/hooks/useMouseParallax";
 import { countUp, scramble } from "@/lib/motion/text-effects";
+import { onIntroOpen } from "@/lib/motion/intro";
 
 const LAYERS = [
   { selector: "[data-hero-scene]", amount: AMPLITUDE.heroBackground },
@@ -49,7 +50,9 @@ export function HeroMotion() {
     const shownByFailsafe = firstLoad && !html.classList.contains("js-motion");
 
     // ── 1. Entrance ────────────────────────────────────────────────────────────────
-    const tl = gsap.timeline({ defaults: { ease: EASE.enter } });
+    // Held while the site intro covers the page; plays the moment its panels open (lib/motion/intro.ts).
+    const tl = gsap.timeline({ defaults: { ease: EASE.enter }, paused: true });
+    const cancelIntroWait = onIntroOpen(() => tl.play());
     if (shownByFailsafe) tl.call(() => section.setAttribute("data-alive", ""));
     else {
       tl.fromTo(one(".hero__veil"), { autoAlpha: 1 }, { autoAlpha: 0, duration: 1.2, ease: EASE.standard }, 0)
@@ -107,7 +110,7 @@ export function HeroMotion() {
     }
 
     // ── 3. Scroll choreography (pinned track only) ─────────────────────────────────
-    if (!html.classList.contains("hero-scrub")) return;
+    if (!html.classList.contains("hero-scrub")) return cancelIntroWait;
     const travel = () => Math.max(1, section.offsetHeight - window.innerHeight);
     const at = (p: number) => () => `top+=${Math.round(travel() * p)} top`;
     const scroll = gsap.context(() => {
@@ -149,7 +152,10 @@ export function HeroMotion() {
       watch.disconnect();
     });
     watch.observe(html, { attributes: true, attributeFilter: ["class"] });
-    return () => watch.disconnect();
+    return () => {
+      cancelIntroWait();
+      watch.disconnect();
+    };
   });
 
   return <span ref={anchor} hidden />;

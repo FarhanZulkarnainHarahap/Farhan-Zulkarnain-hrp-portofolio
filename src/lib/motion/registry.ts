@@ -46,6 +46,17 @@ export const MOTION_REGISTRY: MotionSpec[] = [
     reduced: "instant jump, same history and focus",
   },
   {
+    id: "site-intro",
+    section: "global",
+    trigger: "first public page of a visit (head script adds html.intro-playing before first paint; again only after 30 min, localStorage site-intro)",
+    target: ".site-intro overlay: monogram frame/letters, name chars, role, seam, glow, two panels",
+    timing: "about 2.6 s: monogram 0.1–0.95 · name 0.4–1.35 · role 0.9–1.4 · seam 1.15–1.65 · panels split 1.75–2.55 (ease-editorial)",
+    owner: "CSS (keyframes, transform/opacity, one SVG stroke); SiteIntro hands off to the hero/page entrance via lib/motion/intro.ts onIntroOpen",
+    interruption: "any key, pointer press, wheel or touch: 0.3 s fade, entrances start at once; entrances start at the latest after 3 s",
+    cleanup: "html.intro-playing removed when the panels finish (or after the skip fade); listeners removed",
+    reduced: "never shown (also without JavaScript and on /dashboard, /auth, /admin, /dev)",
+  },
+  {
     id: "ambient-field",
     section: "global",
     trigger: "always on; tone follows the <section data-tone> crossing 55 % of the viewport",

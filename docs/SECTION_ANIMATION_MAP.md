@@ -55,6 +55,23 @@ whole-block rise (nothing is split, the About and Journey word scrubs included) 
 their mask without scroll depth: measured on a 4× CPU phone profile, per-frame scrubs and splits
 inside scroll frames halved the frame rate (`PERFORMANCE_REPORT.md`).
 
+### Site intro (`SiteIntro`, `lib/motion/intro.ts`, globals.css → "Site intro")
+
+The first public page of a visit opens on a dark screen: the "FZ" monogram above the middle (its
+frame draws itself, F then Z rise) and the name below it, letter by letter, then the role. After a
+short hold a hairline amber seam draws across the middle, a warm lamp glow blooms from it and the
+screen splits along it: the top half carries the monogram up, the bottom half carries the name
+down, onto the page. About 2.6 s; flat, no 3D.
+
+| | |
+| --- | --- |
+| Start | head script adds `html.intro-playing` before first paint when JS runs, the site motion choice is not "Reduce motion", the path is public (not `/dashboard`, `/auth`, `/admin`, `/dev`) and the last intro was more than 30 min ago (`localStorage["site-intro"]`, a timestamp) |
+| Engine | CSS keyframes only (transform/opacity plus one SVG stroke), so it runs on the compositor from the first paint while the page hydrates |
+| Hand-off | the hero (`HeroMotion`) and page (`Entrance`) entrances are built paused and played by `onIntroOpen` when the panels start to open, at once on a skip, or at the latest after 3 s |
+| Skip | any key, pointer press, wheel or touch: 0.3 s fade, then the overlay is gone |
+| Accessibility | `aria-hidden`, nothing focusable; the page underneath is the content and is in the accessibility tree throughout |
+| Cost | lab LCP/CLS: `PERFORMANCE_REPORT.md` → "Site intro" |
+
 ### Text effects (combinations, once only)
 
 Patterns from React Bits, rebuilt on GSAP (`presets.ts` → `textReveal`, `text-effects.ts`), so the

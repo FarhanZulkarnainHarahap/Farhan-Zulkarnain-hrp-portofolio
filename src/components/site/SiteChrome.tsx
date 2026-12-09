@@ -5,6 +5,7 @@ import { SmoothScrollProvider } from "@/components/motion/SmoothScrollProvider";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
+import { SiteIntro } from "./SiteIntro";
 
 /**
  * Public page frame: skip link, header, page content, footer. Pages render their own
@@ -29,6 +30,7 @@ export function SiteChrome({ children }: { children: ReactNode }) {
         >
           Skip to content
         </a>
+        <SiteIntro />
         <AmbientField />
         <SiteHeader />
         {children}

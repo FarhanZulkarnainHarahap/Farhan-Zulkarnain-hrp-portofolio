@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/site/ThemeProvider";
 import { MOTION_PREF_KEY, MOTION_PREF_REDUCE, TIER_QUERY } from "@/lib/motion/config";
+import { INTRO_EXCLUDED, INTRO_KEY, INTRO_REPLAY_MS } from "@/lib/motion/intro";
 import { profile } from "@/lib/site";
 
 // Fonts (Midnight Ocean): local Latin variable subsets, OFL (src/app/fonts/README.md).
@@ -49,7 +50,11 @@ const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==
 // The site's own "Reduce motion" choice (localStorage, see lib/motion/config.ts → MOTION_PREF_KEY)
 // replaces prefers-reduced-motion everywhere on the public site.
 const tierScript = `var q=${JSON.stringify(TIER_QUERY)},r=false;try{r=localStorage.getItem(${JSON.stringify(MOTION_PREF_KEY)})===${JSON.stringify(MOTION_PREF_REDUCE)}}catch(e){}d.setAttribute("data-motion-tier",r?"reduced":matchMedia(q.desktop).matches?"desktop":matchMedia(q.tablet).matches?"tablet":"mobile");`;
-const motionScript = `try{var d=document.documentElement;${tierScript}if(!r){d.classList.add("js-motion");var n=navigator,c=n.connection;if(!(c&&c.saveData)&&!(n.deviceMemory&&n.deviceMemory<2))d.classList.add("hero-scrub");setTimeout(function(){if(!d.classList.contains("motion-ready"))d.classList.remove("js-motion")},2500)}}catch(e){}`;
+// Site intro (components/site/SiteIntro.tsx): first public page of a visit only (not again within
+// INTRO_REPLAY_MS), never under the site's "Reduce motion" choice; the class starts the CSS intro
+// with the first paint.
+const introScript = `try{if(!new RegExp(${JSON.stringify(INTRO_EXCLUDED)}).test(location.pathname)){var l=+localStorage.getItem(${JSON.stringify(INTRO_KEY)})||0,t=Date.now();if(t-l>${INTRO_REPLAY_MS}){d.classList.add("intro-playing");localStorage.setItem(${JSON.stringify(INTRO_KEY)},String(t))}}}catch(e){}`;
+const motionScript = `try{var d=document.documentElement;${tierScript}if(!r){${introScript}d.classList.add("js-motion");var n=navigator,c=n.connection;if(!(c&&c.saveData)&&!(n.deviceMemory&&n.deviceMemory<2))d.classList.add("hero-scrub");setTimeout(function(){if(!d.classList.contains("motion-ready"))d.classList.remove("js-motion")},2500)}}catch(e){}`;
 
 const structuredData = [
   {

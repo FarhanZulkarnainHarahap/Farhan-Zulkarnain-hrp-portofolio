@@ -120,6 +120,12 @@ a hydration mismatch.
    chain of forced style and layout passes (about 450 on the home page, about 0.9 s at 4× CPU;
    `PERFORMANCE_REPORT.md`). Scrubbed effects (text scrub, image scrub, depth, the journey rail,
    transition lines) follow the scroll from the start and are still created during setup.
+9. Site intro (`SECTION_ANIMATION_MAP.md` → "Site intro"): on the first public page of a visit the
+   same head script also adds `html.intro-playing`. The overlay is pure CSS and starts with the
+   first paint; the hero and page entrances are created paused in `useGSAP` as usual (their start
+   states still hide the targets under the overlay) and are played through `onIntroOpen`
+   (`lib/motion/intro.ts`) when the overlay opens, so the visitor sees the entrance instead of a
+   page that already played it.
 
 ## 5. Ownership: one owner per property per element
 

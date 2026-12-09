@@ -143,6 +143,34 @@ All differences are within the run-to-run spread. The blur is applied only while
 lands (once) and removed afterwards; the scrubbed paragraphs change opacity and one rotation, no
 filters.
 
+## Site intro (2026-12-09)
+
+The site intro (`SECTION_ANIMATION_MAP.md` → "Site intro") was measured on one build, 3 runs each,
+in two ways. "Intro" is a fresh visit, so the intro plays. "No intro" is the same build with the
+intro marked as already seen (`.qa/motion-overhaul/compare/intro-*.json`, `nointro-*.json`).
+Both were measured in the same session, so the comparison is fair. The machine was slower than in
+the text-effects session above: desktop scrub p50 is 50 ms with and without the intro.
+
+| Median | Desktop no intro → intro | Mobile no intro → intro |
+|---|---|---|
+| LCP | 236 → 344 ms | 1068 → 1160 ms |
+| CLS | 0 → 0 | 0 → 0 |
+| Long-task excess | 84 → 89 ms | 665 → 761 ms |
+| Hero scrub p50 | 49.9 → 50 ms | 16.7 → 16.7 ms |
+| Hero scrub frames > 33 ms | 119 → 119 | 18 → 18 |
+| INP proxy | 100.9 → 101 ms | 170.2 → 173.3 ms |
+
+Cost, stated plainly:
+
+- **LCP is about 0.1 s later**, and stays far below 2.5 s. The overlay is fixed and opaque, so the
+  hero image counts as painted a little later.
+- **No layout shift.** The overlay is `position: fixed`, and the page under it is laid out as
+  usual.
+- **Scrub and interaction are unchanged.** The intro is gone about 2.6 s after first paint.
+
+On mobile the long-task excess rose by about 0.1 s. That is within the run-to-run spread seen
+before (554–580 ms in one session).
+
 ## Remaining costs, stated plainly
 
 - **Mobile load is heavier.** Long-task excess is +280 ms and the load event is +585 ms on a 4×
