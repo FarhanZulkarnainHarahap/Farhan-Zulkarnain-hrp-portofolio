@@ -1,13 +1,13 @@
 "use client";
 /**
- * Site intro: "lights on at the desk" (docs/SECTION_ANIMATION_MAP.md → "Site intro").
+ * Site intro: a logo sting (docs/SECTION_ANIMATION_MAP.md → "Site intro").
  *
- * On the first public page of a visit, a dark screen holds the monogram above the middle (its
- * frame draws itself, F and Z rise) and the name and role below it (letters rise in a cascade).
- * A hairline seam draws across the middle, a warm lamp glow blooms from it, and the screen splits
- * open along it: the top half carries the monogram up, the bottom half carries the name down,
- * onto the page, whose own entrance (hero / page header) starts at that moment
- * (lib/motion/intro.ts). About 2.6 s; any key, press, wheel or touch skips it.
+ * On the first public page of a visit, the logo builds itself like the opening of an ad: the
+ * cream swoosh and then the gold one sweep in, the star pops with a sparkle, the name tracks in
+ * from the centre, the gold tagline rules extend and the roles rise, a light sweep crosses the
+ * logo and the star glints again. Then the logo lifts away and the dark screen splits open onto
+ * the page, whose own entrance (hero / page header) starts at that moment (lib/motion/intro.ts).
+ * About 3.4 s; any key, press, wheel or touch skips it.
  *
  * Everything moves in CSS (globals.css → "Site intro"), started by the class the head script sets
  * before first paint, so it runs on the compositor while the page hydrates and never waits for
@@ -18,9 +18,11 @@
  */
 import { useEffect, useRef, type CSSProperties } from "react";
 import { markIntroOpen } from "@/lib/motion/intro";
+import { BrandMark } from "./BrandMark";
 import { profile } from "@/lib/site";
 
-const ROLE = "Full Stack Web Developer";
+/** The tagline of the owner's logo artwork. */
+const ROLES = ["Full-Stack Developer", "Data Entry Specialist"] as const;
 const SKIP_EVENTS = ["keydown", "pointerdown", "wheel", "touchstart"] as const;
 
 export function SiteIntro() {
@@ -78,44 +80,56 @@ export function SiteIntro() {
     };
   }, []);
 
-  // Words stay whole (they wrap as words on narrow screens); letters carry a running index.
+  // Words stay whole (they wrap as words on narrow screens). Each letter carries its signed
+  // distance from the middle letter (--o, where it starts) and its absolute distance (--d, when).
+  const middle = (profile.name.replace(/\s+/g, "").length - 1) / 2;
   let index = 0;
-  const words = profile.name.split(" ").map((word) => Array.from(word, (ch) => ({ ch, i: index++ })));
+  const words = profile.name.split(" ").map((word) =>
+    Array.from(word, (ch) => ({ ch, o: index - middle, key: index++ })),
+  );
   return (
     <div ref={root} className="site-intro" aria-hidden="true">
-      <div className="site-intro__panel site-intro__panel--top">
-        <span className="site-intro__half">
-          <span className="site-intro__mark">
-            <svg className="site-intro__frame" viewBox="0 0 64 64" fill="none">
-              <rect x="1" y="1" width="62" height="62" rx="13" pathLength="1" />
-            </svg>
-            <span className="site-intro__letter" style={{ "--i": 0 } as CSSProperties}>
-              F
-            </span>
-            <span className="site-intro__letter" style={{ "--i": 1 } as CSSProperties}>
-              Z
-            </span>
-          </span>
-        </span>
-      </div>
-      <div className="site-intro__panel site-intro__panel--bottom">
-        <span className="site-intro__half">
-          <span className="site-intro__name">
-            {words.map((word, w) => (
-              <span key={w} className="site-intro__word">
-                {word.map(({ ch, i }) => (
-                  <span key={i} className="site-intro__char" style={{ "--i": i } as CSSProperties}>
-                    {ch}
-                  </span>
-                ))}
-              </span>
-            ))}
-          </span>
-          <span className="site-intro__role">{ROLE}</span>
-        </span>
-      </div>
+      <div className="site-intro__panel site-intro__panel--top" />
+      <div className="site-intro__panel site-intro__panel--bottom" />
       <span className="site-intro__glow" />
       <span className="site-intro__seam" />
+      <div className="site-intro__logo">
+        <span className="site-intro__mark">
+          <span className="site-intro__layer site-intro__layer--wipe site-intro__layer--cream">
+            <span className="site-intro__wipe">
+              <BrandMark id="intro-cream" parts={["cream"]} />
+            </span>
+          </span>
+          <span className="site-intro__layer site-intro__layer--wipe site-intro__layer--gold">
+            <span className="site-intro__wipe">
+              <BrandMark id="intro-gold" parts={["gold"]} />
+            </span>
+          </span>
+          <span className="site-intro__layer site-intro__layer--star">
+            <BrandMark id="intro-star" parts={["star"]} />
+          </span>
+          <span className="site-intro__flare" />
+        </span>
+        <span className="site-intro__name">
+          {words.map((word, w) => (
+            <span key={w} className="site-intro__word">
+              {word.map(({ ch, o, key }) => (
+                <span key={key} className="site-intro__char" style={{ "--o": o, "--d": Math.abs(o) } as CSSProperties}>
+                  {ch}
+                </span>
+              ))}
+            </span>
+          ))}
+        </span>
+        <span className="site-intro__tagline">
+          <span className="site-intro__rule" />
+          <span className="site-intro__role">{ROLES[0]}</span>
+          <span className="site-intro__dot" />
+          <span className="site-intro__role">{ROLES[1]}</span>
+          <span className="site-intro__rule" />
+        </span>
+        <span className="site-intro__sheen" />
+      </div>
     </div>
   );
 }

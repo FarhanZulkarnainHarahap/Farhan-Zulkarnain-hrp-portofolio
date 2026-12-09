@@ -15,6 +15,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import type { Document } from "@/services/api";
+import { BrandMark } from "./BrandMark";
 import { MobileMenu } from "./MobileMenu";
 import { cvHref, hireLink, primaryLinks } from "./nav";
 import { useActiveSection } from "./useActiveSection";
@@ -113,12 +114,12 @@ export function SiteHeader() {
         >
           <m.span
             aria-hidden="true"
-            whileHover={{ rotate: -8, scale: 1.06 }}
-            whileTap={{ scale: 0.94 }}
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
             transition={SPRING.press}
-            className="brand-mark grid size-8 place-items-center rounded-(--radius-control) border border-hairline-strong font-heading text-small font-semibold text-amber group-hover:border-amber group-hover:bg-amber-soft"
+            className="brand-logo inline-flex"
           >
-            FZ
+            <BrandMark id="brand-header" className="h-6 w-auto" />
           </m.span>
           <span className="hidden sm:inline">Farhan Zulkarnain</span>
         </Link>

@@ -80,7 +80,7 @@ test("old URLs answer 308 with the new location", async ({ request }) => {
   }
 });
 
-test("favicon set is the Fz monogram: SVG (light/dark) + PNG fallback + apple-touch-icon, all small", async ({ request }) => {
+test("favicon set is the brand mark: SVG + PNG fallback + apple-touch-icon, all small", async ({ request }) => {
   const html = await initialHtml(request, "/");
   const links = Array.from(html.matchAll(/<link[^>]+rel="(icon|apple-touch-icon)"[^>]*>/g), (m) => m[0]);
   const href = (re: RegExp) => links.find((l) => re.test(l))?.match(/href="([^"]+)"/)?.[1];
@@ -90,11 +90,13 @@ test("favicon set is the Fz monogram: SVG (light/dark) + PNG fallback + apple-to
   expect(svg, "icon.svg").toBeTruthy();
   expect(png, "png fallback").toBeTruthy();
   expect(apple, "apple-touch-icon").toBeTruthy();
-  for (const [url, max] of [[svg!, 2048], [png!, 2048], [apple!, 8192], ["/favicon.ico", 2048]] as const) {
+  // The SVG carries the traced mark (design/brand/build-icons.mjs), so it is larger than a glyph.
+  for (const [url, max] of [[svg!, 8192], [png!, 2048], [apple!, 8192], ["/favicon.ico", 2048]] as const) {
     const res = await request.get(url);
     expect(res.status(), url).toBe(200);
     expect((await res.body()).length, url).toBeLessThan(max);
   }
+  // Its own dark tile (--ocean-950), so it reads on light and dark browser chrome alike.
   const body = await (await request.get(svg!)).text();
-  expect(body).toContain("prefers-color-scheme:dark");
+  expect(body).toContain('fill="#0b111b"');
 });

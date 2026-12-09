@@ -55,19 +55,27 @@ whole-block rise (nothing is split, the About and Journey word scrubs included) 
 their mask without scroll depth: measured on a 4× CPU phone profile, per-frame scrubs and splits
 inside scroll frames halved the frame rate (`PERFORMANCE_REPORT.md`).
 
-### Site intro (`SiteIntro`, `lib/motion/intro.ts`, globals.css → "Site intro")
+### Site intro (`SiteIntro`, `BrandMark`, `lib/motion/intro.ts`, globals.css → "Site intro")
 
-The first public page of a visit opens on a dark screen: the "FZ" monogram above the middle (its
-frame draws itself, F then Z rise) and the name below it, letter by letter, then the role. After a
-short hold a hairline amber seam draws across the middle, a warm lamp glow blooms from it and the
-screen splits along it: the top half carries the monogram up, the bottom half carries the name
-down, onto the page. About 2.6 s; flat, no 3D.
+The first public page of a visit opens on the owner's logo, built like the opening of an ad
+(about 3.4 s, flat, no 3D):
 
-| | |
-| --- | --- |
+1. A warm glow comes up on the dark screen.
+2. The cream swoosh, then the gold one, sweep in from the left (a moving window over still art).
+3. The star pops in with a quarter turn and a sparkle.
+4. "Farhan Zulkarnain Harahap" tracks in towards its centre, middle letters first.
+5. The gold tagline rules extend outwards, the dot pops, and the two roles rise.
+6. A soft light sweep crosses the logo and the star glints again.
+7. The logo lifts away (slight zoom, fade), a hairline seam draws across the middle, and the
+   screen splits open onto the page.
+
+The mark is a vector traced from the supplied artwork (`components/site/BrandMark.tsx`, colours
+`--brand-*` in globals.css); the same mark is the header logo and the favicon set
+(`design/brand/build-icons.mjs`). On phones the name wraps to two lines and the roles stack.
+
 | Start | head script adds `html.intro-playing` before first paint when JS runs, the site motion choice is not "Reduce motion", the path is public (not `/dashboard`, `/auth`, `/admin`, `/dev`) and the last intro was more than 30 min ago (`localStorage["site-intro"]`, a timestamp) |
 | Engine | CSS keyframes only (transform/opacity plus one SVG stroke), so it runs on the compositor from the first paint while the page hydrates |
-| Hand-off | the hero (`HeroMotion`) and page (`Entrance`) entrances are built paused and played by `onIntroOpen` when the panels start to open, at once on a skip, or at the latest after 3 s |
+| Hand-off | the hero (`HeroMotion`) and page (`Entrance`) entrances are built paused and played by `onIntroOpen` when the panels start to open (2.6 s), at once on a skip, or at the latest after 3.8 s |
 | Skip | any key, pointer press, wheel or touch: 0.3 s fade, then the overlay is gone |
 | Accessibility | `aria-hidden`, nothing focusable; the page underneath is the content and is in the accessibility tree throughout |
 | Cost | lab LCP/CLS: `PERFORMANCE_REPORT.md` → "Site intro" |

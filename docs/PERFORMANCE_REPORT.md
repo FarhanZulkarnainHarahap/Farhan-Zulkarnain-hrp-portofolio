@@ -168,6 +168,10 @@ Cost, stated plainly:
   usual.
 - **Scrub and interaction are unchanged.** The intro is gone about 2.6 s after first paint.
 
+These numbers are for the first version of the intro (monogram and name, 2.6 s). The logo sting
+that replaced it the same day (about 3.4 s, same overlay technique, CSS only) has **not been
+re-measured** yet.
+
 On mobile the long-task excess rose by about 0.1 s. That is within the run-to-run spread seen
 before (554–580 ms in one session).
 

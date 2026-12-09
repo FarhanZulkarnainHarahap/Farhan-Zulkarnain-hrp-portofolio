@@ -15,7 +15,7 @@ export const INTRO_KEY = "site-intro";
 export const INTRO_REPLAY_MS = 30 * 60 * 1000;
 /** Public pages only (the dashboard, auth and dev pages have no site frame). */
 export const INTRO_EXCLUDED = "^/(dashboard|auth|admin|dev)(/|$)";
-const OPEN_FALLBACK_MS = 3000;
+const OPEN_FALLBACK_MS = 3800;
 
 let opened = false;
 let fallback = 0;
