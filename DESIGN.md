@@ -77,7 +77,7 @@ and an amber **Hire Me** (→ `#contact`). The deeper standalone pages stay at t
 `/projects`, `/projects/[slug]` case studies, `/journey`, `/contact`) and each home section links to
 its page. Former URLs keep their 308 redirects.
 
-## 6. Hero (the only pinned sequence)
+## 6. Hero (the pinned frame sequence)
 
 - One continuous first-person tilt from a fixed seat: desk (VS Code laptop, printed spreadsheet and
   chart reports, folders, notebook and pen, coffee, lamp, plant, envelope) up to an empty modern
@@ -91,8 +91,11 @@ its page. Former URLs keep their 308 redirects.
 
 ## 7. Motion
 
-Durations: fast 150 ms, base 240 ms, slow 420 ms, reveal 720 ms, ambient 6 s. Easing: standard,
-enter, exit, drift (sine in-out for idle loops). Reduced motion collapses durations and removes loops.
+Durations (CSS): fast 150 ms, base 240 ms, hover 320 ms, slow 420 ms, reveal 720 ms, ambient 6 s.
+Durations (GSAP, `src/lib/motion/config.ts`): micro 160 ms, hover 320 ms, reveal 700 ms, editorial
+950 ms, section 1.1 s, entrance 1.6 s; springs for press, hover, magnetic, tilt and layout. Easing:
+standard, enter, exit, editorial, drift (sine in-out for idle loops), and a spring-like CSS curve.
+Reduced motion collapses durations and removes loops.
 
 | Section | Primary | Supporting |
 |---|---|---|
@@ -104,11 +107,17 @@ enter, exit, drift (sine in-out for idle loops). Reduced motion collapses durati
 | Footer | subtle entrance | icon hover, back to top |
 | Navbar | active section tracking | underline, mobile menu |
 
-Ownership rules: one scroll authority (native scroll; no smooth-scroll library). The hero camera is
-owned by the frame player only; decorations are separate layers with their own clocks; hover, focus
-and click never write the camera. Each animation declares trigger, target, duration/easing, owner,
-interruption, cleanup and reduced-motion fallback in `src/lib/motion/registry.ts`. Only transform and
-opacity animate; nothing animates while off screen or while the tab is hidden.
+Ownership rules (updated by the creative motion overhaul, December 2026; full system in
+`docs/MOTION_SYSTEM.md`, per-section narrative in `docs/SECTION_ANIMATION_MAP.md`): one clock,
+`gsap.ticker`, drives Lenis (wheel smoothing only; touch, keyboard and scrollbar stay native; never
+created under reduced motion), ScrollTrigger and the hero player. GSAP owns scroll choreography,
+timelines and split text; Motion for React (`m` inside `LazyMotion`) owns springs for hover, press and
+shared-layout indicators; CSS owns ambient loops. Pinning is selective: the hero track and the
+desktop project index. The hero camera is owned by the frame player only; decorations are separate
+layers with their own clocks; hover, focus and click never write the camera. Each animation declares
+trigger, target, duration/easing, owner, interruption, cleanup and reduced-motion fallback in
+`src/lib/motion/registry.ts`. Loops and pointer/scroll-linked motion use transform and opacity only;
+nothing loops while off screen or while the tab is hidden.
 
 ## 8. Accessibility floor
 

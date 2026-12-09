@@ -29,8 +29,9 @@
 - Modul bersama yang dipindah dari kinetic/ (kode Kinetic sudah dihapus di Fase 11):
   src/hooks/useCollection.ts, src/types/content.ts (Skill, Experience), src/lib/site.ts (profile),
   src/components/admin/{Modal,Confirmation,CollectionState,DashboardShell,DashboardNavbar,
-  MotionPreference}.tsx. DashboardShell (dipakai /dashboard/user) satu-satunya pemakai framer-motion;
-  framer-motion tetap di package.json tetapi TIDAK boleh ter-import di rute publik.
+  MotionPreference}.tsx. DashboardShell (dipakai /dashboard/user) memakai framer-motion seperti biasa.
+  Di rute publik framer-motion (Motion for React) HANYA lewat `<LazyMotion strict>` + komponen `m`
+  (MotionProvider; fitur domMax dimuat async), tidak pernah `motion.*` langsung.
 - next.config.ts boleh diubah untuk redirects atas izin eksplisit (Fase 1.5: /about/* → /about#…).
 
 ## Lint
@@ -53,7 +54,14 @@
 - Copywriting: bahasa Inggris profesional, kecuali saya minta lain. Jangan mengarang kredensial,
   klien, angka, atau tanggal.
 - Animasi wajib menghormati prefers-reduced-motion dan tidak boleh memperburuk LCP/CLS.
-  Satu otoritas scroll (scroll native). Hanya hero yang di-pin. Registry animasi: src/lib/motion/registry.ts.
+  Scroll: Lenis disinkronkan ke gsap.ticker (satu jam untuk Lenis, ScrollTrigger dan hero player),
+  hanya untuk wheel; sentuhan, keyboard dan scrollbar tetap native; tidak dibuat sama sekali saat
+  reduced motion. Tidak ada CSS `scroll-behavior: smooth`; posisi anchor hanya dari
+  `scroll-padding-top` di root (jangan tambah `scroll-margin-top` di section). Pin/sticky selektif:
+  track hero dan indeks proyek desktop. Mesin: GSAP (scroll, timeline, SplitText), Motion for React
+  (spring hover/press/layout), CSS (loop ambient, hanya transform/opacity). Registry animasi:
+  src/lib/motion/registry.ts; dokumentasi: docs/MOTION_SYSTEM.md, docs/ANIMATION_GUIDELINES.md,
+  docs/SECTION_ANIMATION_MAP.md.
 - Komponen dasar di src/components/ui/, frame situs di src/components/site/.
 - Sistem visual lama (Kinetic, Fz card, fly-through, entrance, accents, StackAnatomy, ThemedPicture,
   public/3d) sudah dihapus di Midnight Ocean Fase 01; jangan dihidupkan lagi.

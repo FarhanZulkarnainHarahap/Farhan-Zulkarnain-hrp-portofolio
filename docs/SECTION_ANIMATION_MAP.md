@@ -1,0 +1,181 @@
+# Section animation map
+
+What moves where, and why, on the public site after the creative motion overhaul (December 2026).
+The per-animation contract (trigger, owner, interruption, cleanup, reduced motion) is
+`src/lib/motion/registry.ts`; this document is the narrative view of the same table. System rules:
+`MOTION_SYSTEM.md`. Rules for new work: `ANIMATION_GUIDELINES.md`.
+
+## 1. The story the page tells
+
+One evening at the desk. The hero is the desk at night, seen through the frame sequence; each
+section below it borrows a light from that scene, so the page reads as one continuous place rather
+than a stack of slabs:
+
+| Section | Tone (`data-tone`) | Light it borrows | Beat |
+|---|---|---|---|
+| Hero `#home` | none (the scene itself) | the whole desk | arrival, the camera tilts over the desk |
+| About `#about` | warm | the lamp on the person | who is working here |
+| Projects `#projects` | cool | the laptop screens | what has been built |
+| Journey `#journey` | neutral | the room | how it got here, in time |
+| Contact `#contact` | lamp | the lamp again, closer | back at the desk: talk |
+| Footer | (inherits) | a single travelling light | the end of the evening |
+
+Continuity devices:
+
+- `AmbientField` (fixed, behind everything): three soft light orbs and grain that never stop
+  drifting; its warm/cool groups cross-fade (1.4 s) when a section's `data-tone` crosses 55 % of
+  the viewport.
+- `SectionTransition` at the top of every home section after the hero: a hairline drawn with
+  the scroll (scrub), a small caption that glides in from the side the section's content leans
+  to (`from="left" | "right" | "center"`), and a breathing marker.
+- The hero's bottom edge dissolves into the page (84–100 % of the track), so the first section
+  grows out of the scene instead of cutting to it.
+
+## 2. Intensity
+
+The brief's intensity map, and what carries it:
+
+| Section | Target | Carried by |
+|---|---|---|
+| Hero | 90 % | frame-sequence scrub, layered entrance, three pointer planes, idle breathing, desk hotspots |
+| Navbar | 35 % | state change on scroll, sliding active indicator, reading progress, menu stagger |
+| About | 45 % | word-by-word heading, lead that brightens with the scroll, portrait curtain + depth, floating frame, stack pills |
+| Projects | 85 % | scrubbed screenshot masks with depth, sticky index with a travelling marker, pointer-aware cards, filter fill + list swap |
+| Project details | 65 % | page entrance, framed lead image with depth, chapter headings, key features |
+| Journey | 50 % | rail drawn by the scroll with a moving tip, milestones lighting up and dimming back |
+| Contact | 60 % | headline lines gliding toward each other, desk tilt-in, lamp pool breathing, magnetic links, form feedback |
+| Footer | 25 % | drawn hairline, one travelling light, column stagger, link underlines |
+
+## 3. Sections
+
+Every block below is visible without JavaScript and under reduced motion (nothing pre-hidden; see
+`MOTION_SYSTEM.md` §4). "Mobile" = the mobile tier (no pointer effects, smaller ambient
+amplitude, native touch scrolling).
+
+### Hero (`HeroSection`, `HeroMotion`, `hero-player.ts`, `HeroHotspots`)
+
+- Entrance (one ~1.8 s timeline): the scene fades up from a veil while settling from a slight
+  scale; light and dust follow; eyebrow, heading lines (desktop), lead, CTAs, status and the skip
+  link arrive in an overlapping cascade; then `[data-alive]` starts the idle loops.
+- Scroll (pinned track, `html.hero-scrub` only): scroll progress → frame index (600 desktop /
+  360 mobile frames), with an exponential settle on `gsap.ticker` that detaches once the frame is
+  drawn. The copy fades and lifts away between 18 % and 38 % of the track; dust drifts upward;
+  the bottom dissolves into About at the end.
+- Pointer (desktop): three planes at 4 / 7 / 11 px (scene, light, dust); the copy never moves.
+- Idle: scene breathing (scale 1.012, 19 s), light drift (17 s, 13 s), dust float (26 s), skip
+  arrow nudge.
+- Hotspots: tracked desk objects (laptop, printed report, notebook, envelope, lamp, coffee) are
+  real links and buttons placed through the same cover transform as the canvas. A hotspot is
+  withheld while its object is off frame, occluded, under the header, or behind the readable copy
+  (until the copy has faded), and all of them retire after 62 % of the track. On a 1280 × 720
+  viewport: notebook and envelope from the start, coffee from ~20 %, laptop and report from ~34 %,
+  lamp from ~52 %.
+- Mobile: portrait sequence, no pointer planes, same scrub. Reduced / Save-Data / < 2 GB memory:
+  poster and copy, no track, no player.
+
+### Navigation (`SiteHeader`, `ScrollProgress`, `MobileMenu`)
+
+- Header gains its background and border after 8 px of scroll (attribute toggled by a
+  ScrollTrigger; the visual change is a CSS transition). It stays solid at the very bottom of the
+  page.
+- Active section indicator slides between links (`layoutId`, layout spring).
+- Reading progress: a hairline under the header, scrubbed with the document scroll.
+- Mobile menu: links arrive with a 50 ms spring stagger; smooth scrolling pauses while it is open;
+  an anchor chosen in the menu scrolls after the dialog has closed.
+
+### About (`AboutSection`, `AboutStack`)
+
+- Heading reveals word by word; the lead paragraph brightens as it is read (scrubbed); facts
+  slide in under a drawn rule; the CTAs rise in a stagger and are magnetic.
+- Portrait: clip-path curtain once, then a 6 % depth drift with the scroll; an amber frame floats
+  behind it (14 s).
+- The data-role aside carries the only ambient accent in the section (a slow pulse).
+- Stack: the pressed category pill's fill glides between categories (shared layout); chips lift
+  on a spring and their icons turn a little; dimmed chips fade, they are never removed.
+- Code card: lines type in once it is revealed, then the caret blinks.
+
+### Projects (`ProjectsSection`, `BrowserFrame`, `InteractiveCard`, `DataDemo`)
+
+- Heading by lines; lead and actions fade in after it.
+- Lead project: its screenshot's mask opens with the scroll (scrubbed) while the image settles
+  with 5 % depth; the story (number, categories, title, summary) and then the chips, CTA and
+  links rise in two staggered groups. The pair below uses a curtain reveal and 3 % depth.
+- Desktop: the filters and a sticky project index sit in the left column. As each project crosses
+  the middle of the viewport the index marker travels to it (layout spring) and a progress hairline
+  fills with the reading position. Side-by-side cards resolve to the first in reading order.
+- Cards (fine pointers): static hit area, spring-lifted body (5–6 px) with ≤ 1.2–2.5° tilt toward
+  the pointer, screenshot zoom 1.05 with an 8 px pointer shift, light following the pointer, edge
+  highlight, title underline, CTA and arrow nudge. Leaving springs everything back; touch gets a
+  pressed state instead.
+- Filters: the pressed fill glides; the list swaps with a short staggered fade-in; the status line
+  announces the count.
+- Idle: a live dot pings in the address bar of projects with a live URL.
+- Data demo (sample data, labelled as such): rises in as one block; sorting and filtering are
+  instant.
+
+### Journey (`JourneySection`, `Timeline`, `useJourneyRail`)
+
+- Heading by characters, an amber rule drawn under it, lead brightening with the scroll.
+- The rail fills with the scroll ("top 62 %" → "bottom 62 %") and a tip rides its end. Each
+  milestone that crosses 62 % of the viewport is `[data-reached]`: its dot fills, its text
+  brightens, its date is wiped in; the latest one is `[data-current]` with a breathing halo.
+  Scrolling up un-reaches them again. Milestones above the line at load are marked at once.
+- Reduced motion: every milestone reached, full rail, no tip.
+
+### Contact (`ContactSection`, `ContactDesk`, `ContactForm`)
+
+- Home: the two headline lines glide in from opposite sides toward each other (a closing
+  statement); the lamp tone takes over the ambient light; the desk tilts in; links slide in, are
+  magnetic, and their marks turn on hover; the form card rises in.
+- /contact: the same block is the page entrance (eyebrow, heading, lead, desk, form).
+- Idle: the desk lamp's pool of light breathes (transform only; switching the lamp off fades it),
+  steam rises from the mug, the availability dot pings.
+- Form: focus draws a line under the field; an invalid submit shakes the invalid fields once
+  (≤ 7 px, 420 ms) while focus goes to the field or the error summary; the send icon flies off on
+  hover, a spinner shows while sending, the success check draws itself, the error mark nudges.
+
+### Footer (`SiteFooter`, `BackToTop`)
+
+- A hairline draws across the top as the footer enters; one soft light travels along it (14 s);
+  the columns fade in with a stagger.
+- Links underline from the left; social marks turn on a spring curve; "Back to top" glides on the
+  shared smooth scroll and moves focus to the top at once.
+
+### Standalone pages
+
+| Page | Motion |
+|---|---|
+| /about | page entrance (profile), word-by-word "how I work" heading, habits tilting in, full stack and documents sections with the shared reveals |
+| /projects | page header entrance, category pills with a gliding fill, GSAP Flip between filtered layouts, the same interactive cards and screenshot reveals as the home page |
+| /projects/[slug] | page entrance, framed lead screenshot with 4 % depth, chapter headings by lines, key features tilting in, back and related links with arrow nudges. There is one image per project in the API (`imageUrl`), so there is no gallery to transition. |
+| /journey | page entrance on the intro column, the same rail as the home section |
+| /contact | see Contact |
+
+## 4. Idle inventory
+
+Everything that moves without input. All loops are CSS keyframes on transform/opacity, declared
+only under `prefers-reduced-motion: no-preference`, paused (not reset) in a hidden tab, and paused
+off screen where marked `[data-ambient]`. Offsets marked × amp scale with `--ambient-amp` (desktop
+1, tablet 0.6, mobile 0.35).
+
+| Element | Keyframes | Duration | Amplitude |
+|---|---|---|---|
+| Ambient field orbs (4) | `orb-drift-a/b/c` | 13–23 s, alternate, offset starts | 12–14 px × amp, scale ≤ 1.025, opacity 0.78–1 |
+| Ambient grain | `grain-drift` | 22 s | 15 × 12 px × amp |
+| Hero scene | `hero-breathe` | 19 s | scale 1.012, 3 px |
+| Hero light planes | `light-drift-a/b` | 17 s, 13 s | 10–12 px, scale ≤ 1.025, opacity |
+| Hero dust (atmospheric particles, not content) | `dust-float` | 26 s | 14 × 38 px over 26 s (≈ 1.5 px/s) |
+| Hero skip arrow | `nudge-down` | 2.8 s | a few px |
+| Hotspot halos | `halo-breathe` | 3.2 s | scale 1.3, opacity |
+| Hotspot steam / paper / plant light / caret | `steam-drift`, `paper-breeze`, `leaf-light`, `caret-blink` | 6 s / 5 s / 7 s / 1.06 s | small, opacity-led |
+| Section transition marker | `halo-breathe` | 4.2 s | scale 1.3, opacity |
+| About pulse accent | `pulse-breathe` | 4.6–6.2 s, offset | scale 1.6 on a 1–2 px dot |
+| About portrait frame | `frame-float` | 14 s, alternate | 6 × 8 px × amp, 0.8° × amp |
+| Code card caret | `caret-blink` | 1.1 s | opacity steps |
+| Journey current milestone | `halo-breathe` | 3.6 s | scale 1.3, opacity |
+| Project live dots | `live-breathe` | 3.6 s / 4.4 s | ring scale 0.6 → 1, fades out |
+| Contact lamp pool | `lamp-breathe` | 9 s, alternate | 4 × 3 px × amp, scale 1.06 (a light pool, not content) |
+| Contact steam | `steam-rise` | 6 s, two out of phase | 6 px, opacity |
+| Footer light | `beam-travel` | 14 s | travels the width, fades in/out |
+
+Important text never loops; every loop sits on decoration (light, particles, markers, frames).
