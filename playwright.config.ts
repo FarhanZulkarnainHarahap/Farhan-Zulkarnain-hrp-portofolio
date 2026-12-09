@@ -1,4 +1,5 @@
 import { defineConfig } from "@playwright/test";
+import { motionReduced } from "./tests/motion-pref";
 
 /**
  * Default suite. No test here reaches the production API:
@@ -30,7 +31,10 @@ export default defineConfig({
   use: {
     baseURL: "http://localhost:3101",
     viewport: { width: 1440, height: 1000 },
+    // Quiet by default: the public site follows its own stored "Reduce motion" choice (not the OS
+    // setting); the dashboard still follows the OS setting.
     contextOptions: { reducedMotion: "reduce" },
+    storageState: motionReduced("http://localhost:3101"),
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
   },
@@ -41,7 +45,7 @@ export default defineConfig({
     {
       name: "dev-quality",
       testMatch: /public-quality\.spec\.ts/,
-      use: { baseURL: "http://localhost:3102" },
+      use: { baseURL: "http://localhost:3102", storageState: motionReduced("http://localhost:3102") },
     },
   ],
   webServer: [

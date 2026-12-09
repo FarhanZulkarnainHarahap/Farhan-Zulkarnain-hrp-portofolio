@@ -6,8 +6,9 @@
  * off screen, and no animation running at rest.
  */
 import { test, expect, type Page } from "@playwright/test";
+import { motionOn } from "./motion-pref";
 
-test.use({ contextOptions: { reducedMotion: "no-preference" } });
+test.use({ contextOptions: { reducedMotion: "no-preference" }, storageState: motionOn });
 
 type MotionApi = { tier: () => string; lenis: () => boolean; triggers: () => number; activeTweens: () => number };
 const motion = (page: Page) =>

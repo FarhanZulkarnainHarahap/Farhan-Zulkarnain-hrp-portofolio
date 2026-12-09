@@ -1,7 +1,7 @@
 "use client";
 /**
  * Starts the hero frame player (./hero-player) after hydration, only when:
- *  - motion is allowed (prefers-reduced-motion: no-preference), and
+ *  - motion is allowed (the site's "Reduce motion" choice is off; the OS setting is not used), and
  *  - the device is not asking to save data and does not report very low memory (< 2 GB).
  * The head script in layout.tsx applies html.hero-scrub before first paint under the same rules,
  * so the pinned layout never shifts when the player starts; this loader removes the class when
@@ -9,11 +9,12 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { HERO_MEDIA } from "@/lib/hero/media";
+import { motionAllowed } from "@/lib/motion/config";
 import type { HeroPlayer } from "./hero-player";
 import { HeroHotspots } from "./HeroHotspots";
 
 export function heroAllowed() {
-  if (!window.matchMedia("(prefers-reduced-motion: no-preference)").matches) return false;
+  if (!motionAllowed()) return false;
   const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
   if (nav.connection?.saveData) return false;
   if (typeof nav.deviceMemory === "number" && nav.deviceMemory < 2) return false;

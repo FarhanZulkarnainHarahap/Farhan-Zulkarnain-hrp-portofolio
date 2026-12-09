@@ -53,13 +53,19 @@
 - Kontras diukur dengan `node design/contrast.mjs` (harus exit 0). Teks muted tidak boleh di atas Elevated.
 - Copywriting: bahasa Inggris profesional, kecuali saya minta lain. Jangan mengarang kredensial,
   klien, angka, atau tanggal.
-- Animasi wajib menghormati prefers-reduced-motion dan tidak boleh memperburuk LCP/CLS.
+- Situs publik TIDAK mengikuti prefers-reduced-motion dari OS (keputusan pemilik, 2026-12-09: Windows
+  "Animation effects: off" mematikan seluruh cerita scroll). Gantinya pilihan situs "Reduce motion" di ⌘K
+  (localStorage `site-motion`, ditulis sebagai `<html data-motion-tier="reduced">` sebelum paint; lihat
+  src/lib/motion/config.ts). CSS loop memakai `:where(html:not([data-motion-tier="reduced"]))`, bukan media
+  query; varian Tailwind `motion-safe:`/`motion-reduce:` sudah didefinisikan ulang. Dashboard tetap mengikuti
+  OS. Test memakai storageState dari tests/motion-pref.ts. Animasi tidak boleh memperburuk LCP/CLS.
   Scroll: Lenis disinkronkan ke gsap.ticker (satu jam untuk Lenis, ScrollTrigger dan hero player),
   hanya untuk wheel; sentuhan, keyboard dan scrollbar tetap native; tidak dibuat sama sekali saat
-  reduced motion atau di perangkat tanpa mouse/trackpad (`(any-pointer: fine)`). Tidak ada CSS
+  "Reduce motion" situs dipilih atau di perangkat tanpa mouse/trackpad (`(any-pointer: fine)`). Tidak ada CSS
   `scroll-behavior: smooth`; posisi anchor hanya dari `scroll-padding-top` di root (jangan tambah
   `scroll-margin-top` di section). Pin/sticky selektif:
-  track hero dan indeks proyek desktop. Mesin: GSAP (scroll, timeline, SplitText), Motion for React
+  track hero dan indeks proyek desktop. Mesin: GSAP (scroll, timeline, SplitText; efek teks kombinasi ala React Bits dibangun di atas GSAP,
+  tanpa anime.js), Motion for React
   (spring hover/press/layout), CSS (loop ambient, hanya transform/opacity). Registry animasi:
   src/lib/motion/registry.ts; dokumentasi: docs/MOTION_SYSTEM.md, docs/ANIMATION_GUIDELINES.md,
   docs/SECTION_ANIMATION_MAP.md.

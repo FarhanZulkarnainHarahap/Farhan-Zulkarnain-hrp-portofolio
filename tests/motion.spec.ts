@@ -6,6 +6,7 @@
  */
 import { test, expect, type Page } from "@playwright/test";
 import { withFixtureApi } from "./helpers/fixture";
+import { motionOn } from "./motion-pref";
 
 withFixtureApi();
 
@@ -68,7 +69,7 @@ const railFill = (page: Page) =>
   });
 
 test.describe("with motion", () => {
-  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  test.use({ contextOptions: { reducedMotion: "no-preference" }, storageState: motionOn });
 
   test("Lenis drives the scroll on GSAP's clock; nothing runs at rest", async ({ page }) => {
     await page.goto("/about");
@@ -263,7 +264,7 @@ test.describe("with motion", () => {
 });
 
 test.describe("phone", () => {
-  test.use({ contextOptions: { reducedMotion: "no-preference" }, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  test.use({ contextOptions: { reducedMotion: "no-preference" }, storageState: motionOn, viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
   test("mobile tier: native touch scrolling, no pointer effects, reveals still play", async ({ page }) => {
     await page.goto("/");
@@ -289,4 +290,37 @@ test("reduced motion: nothing pre-hidden or split, no smooth scroll, no loops, r
   const list = page.getByTestId("journey-list");
   expect(await list.locator("[data-reached]").count()).toBe(await list.locator("[data-milestone]").count());
   expect(await motion(page).then((m) => m.activeTweens)).toBe(0);
+});
+
+test.describe("site motion preference", () => {
+  // The OS asks for reduced motion here; the site plays its motion anyway (owner's decision) and
+  // offers its own switch in the command palette instead.
+  test.use({ contextOptions: { reducedMotion: "reduce" }, storageState: motionOn });
+
+  test("the OS setting is ignored; ⌘K → Reduce motion switches the site off and back on", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/motion-ready/);
+    expect(await motion(page).then((m) => m.tier)).toBe("desktop");
+    expect(await motion(page).then((m) => m.lenis)).toBe(true);
+    await expect(page.locator("html")).toHaveClass(/hero-scrub/);
+
+    const choose = async (name: RegExp) => {
+      await page.keyboard.press("Control+k");
+      const search = page.getByRole("combobox", { name: "Search" });
+      await expect(search).toBeFocused();
+      await search.fill("motion");
+      await expect(page.getByRole("option", { name })).toBeVisible();
+      await Promise.all([page.waitForEvent("load"), page.keyboard.press("Enter")]);
+      await expect(page.locator("html")).toHaveClass(/motion-ready/);
+    };
+
+    await choose(/Reduce motion/);
+    await expect(page.locator("html")).toHaveAttribute("data-motion-tier", "reduced");
+    await expect(page.locator("html")).not.toHaveClass(/hero-scrub/);
+    expect(await motion(page).then((m) => m.lenis)).toBe(false);
+
+    await choose(/Turn animations back on/);
+    await expect(page.locator("html")).toHaveAttribute("data-motion-tier", "desktop");
+    await expect(page.locator("html")).toHaveClass(/hero-scrub/);
+  });
 });

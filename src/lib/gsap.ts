@@ -7,7 +7,8 @@
  *    (the shared curves in lib/motion/easing.ts), useGSAP (scoped contexts, cleanup on unmount).
  *  - One clock: Lenis is driven from gsap.ticker (lib/motion/scroll.ts), so smooth scrolling,
  *    ScrollTrigger and every tween advance in the same animation frame.
- *  - Reduced motion: callers check motionAllowed() / currentTier(); nothing is pre-hidden unless
+ *  - Reduced motion (the site's own "Reduce motion" choice, not the OS setting; see
+ *    lib/motion/config.ts): callers check motionAllowed() / currentTier(); nothing is pre-hidden unless
  *    <html class="js-motion"> was set before paint (app/layout.tsx).
  */
 import { useGSAP } from "@gsap/react";
@@ -15,10 +16,8 @@ import { gsap } from "gsap";
 import { CustomEase } from "gsap/CustomEase";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { DURATION, EASE, STAGGER, TIER_QUERY } from "@/lib/motion/config";
+import { DURATION, EASE, STAGGER, motionAllowed } from "@/lib/motion/config";
 import { registerEases } from "@/lib/motion/easing";
-
-export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 
 let registered = false;
 
@@ -42,7 +41,7 @@ export function tokens(): MotionTokens {
 }
 
 export function prefersMotion() {
-  return typeof window !== "undefined" && !window.matchMedia(TIER_QUERY.reduced).matches;
+  return typeof window !== "undefined" && motionAllowed();
 }
 
 export function markMotionReady() {

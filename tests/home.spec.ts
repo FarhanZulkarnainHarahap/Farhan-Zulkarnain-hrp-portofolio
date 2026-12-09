@@ -5,6 +5,7 @@
  */
 import { test, expect } from "@playwright/test";
 import { withFixtureApi, setScenario } from "./helpers/fixture";
+import { motionOn } from "./motion-pref";
 import projectsFixture from "./fixtures/projects.json";
 import experiencesFixture from "./fixtures/experiences.json";
 
@@ -27,7 +28,7 @@ test("initial HTML (no JavaScript) has every section in order with API data", as
 });
 
 test("without JavaScript every section is readable and nothing is hidden", async ({ browser }) => {
-  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: "no-preference" });
+  const context = await browser.newContext({ javaScriptEnabled: false, reducedMotion: "no-preference", storageState: motionOn });
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

@@ -17,7 +17,7 @@ export function useMotionTier(): MotionTier {
   return useSyncExternalStore(subscribe, currentTier, () => "reduced");
 }
 
-/** True when the visitor asked for reduced motion (or before hydration). */
+/** True when the visitor chose "Reduce motion" on this site (or before hydration). */
 export function useReducedMotion() {
   return useMotionTier() === "reduced";
 }

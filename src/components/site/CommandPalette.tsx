@@ -5,6 +5,8 @@ import {
   Copy,
   CornerDownLeft,
   FileText,
+  Pause,
+  Play,
   Search,
   X,
 } from "lucide-react";
@@ -18,6 +20,8 @@ import {
   type RefObject,
 } from "react";
 import { useCollection } from "@/hooks/useCollection";
+import { useReducedMotion } from "@/hooks/useMotionTier";
+import { setSiteReducedMotion } from "@/lib/motion/config";
 import { getProjectSlug } from "@/lib/portfolio/projects";
 import { profile } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -54,6 +58,8 @@ function Palette({
   const [status, setStatus] = useState("");
   const listId = useId();
   const listRef = useRef<HTMLDivElement>(null);
+  // The site's own motion switch (the OS reduced-motion setting is not used; lib/motion/config.ts).
+  const reducedMotion = useReducedMotion();
 
   const commands = useMemo<Command[]>(() => {
     return [
@@ -120,8 +126,16 @@ function Palette({
           }
         },
       },
+      {
+        id: "action-motion",
+        group: "Actions",
+        label: reducedMotion ? "Turn animations back on" : "Reduce motion",
+        keywords: "animation motion reduce accessibility parallax scroll calm",
+        icon: reducedMotion ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />,
+        run: () => setSiteReducedMotion(!reducedMotion),
+      },
     ];
-  }, [projects.data, cv]);
+  }, [projects.data, cv, reducedMotion]);
 
   const needle = query.trim().toLowerCase();
   const matches = needle

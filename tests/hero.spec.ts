@@ -5,9 +5,10 @@
  */
 import { test, expect, type Page } from "@playwright/test";
 import { withFixtureApi } from "./helpers/fixture";
+import { motionOn, motionReduced } from "./motion-pref";
 
 withFixtureApi();
-test.use({ contextOptions: { reducedMotion: "no-preference" } });
+test.use({ contextOptions: { reducedMotion: "no-preference" }, storageState: motionOn });
 
 async function ready(page: Page) {
   await expect(page.locator("#home")).toHaveAttribute("data-hero-state", "ready", { timeout: 20_000 });
@@ -164,8 +165,8 @@ test("anchors work through the pinned hero; leaving the page tears the player do
   expect(after).toEqual({ hero: false, scrub: false });
 });
 
-test("reduced motion: no player, no pin, no frame requests", async ({ browser }) => {
-  const context = await browser.newContext({ reducedMotion: "reduce" });
+test("reduced motion: no player, no pin, no frame requests", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce", storageState: motionReduced(baseURL) });
   const page = await context.newPage();
   const frames: string[] = [];
   page.on("request", (r) => /\/hero\/v1\/(desktop|mobile)\//.test(r.url()) && frames.push(r.url()));

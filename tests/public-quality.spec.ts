@@ -6,6 +6,7 @@ import { test, expect, type BrowserContext } from "@playwright/test";
 import projectsFixture from "./fixtures/projects.json";
 import skillsFixture from "./fixtures/skills.json";
 import documentsFixture from "./fixtures/documents.json";
+import { motionOn } from "./motion-pref";
 
 async function mockApi(context: BrowserContext) {
   const data: Record<string, unknown[]> = {
@@ -57,6 +58,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     const context = await browser.newContext({
       colorScheme,
       reducedMotion: "no-preference",
+      storageState: motionOn,
     });
     await mockApi(context);
     const page = await context.newPage();

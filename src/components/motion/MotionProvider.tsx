@@ -2,7 +2,8 @@
 /**
  * Motion environment for the public site (docs/MOTION_SYSTEM.md):
  *  - Motion for React through LazyMotion + `m` components (strict: the full `motion` bundle cannot
- *    be imported by accident); MotionConfig honours prefers-reduced-motion.
+ *    be imported by accident); MotionConfig follows the site's "Reduce motion" choice (the OS
+ *    setting is deliberately not used; lib/motion/config.ts → MOTION_PREF_KEY).
  *  - <html data-motion-tier> for CSS (ambient amplitude per tier), <html data-tab-hidden> while
  *    the tab is hidden (every CSS loop pauses; GSAP's ticker already sleeps in hidden tabs).
  *  - html.motion-ready once the first frame is painted (entrances replace the CSS pre-hide).
@@ -10,6 +11,7 @@
  */
 import { LazyMotion, MotionConfig } from "framer-motion";
 import { useEffect, type ReactNode } from "react";
+import { useReducedMotion } from "@/hooks/useMotionTier";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { currentTier, SPRING, TIER_QUERY } from "@/lib/motion/config";
 import { getLenis } from "@/lib/motion/scroll";
@@ -39,6 +41,7 @@ const describe = (el: Element) =>
   Array.from(el.classList, (c) => `.${c}`).slice(0, 2).join("");
 
 export function MotionProvider({ children }: { children: ReactNode }) {
+  const reduced = useReducedMotion();
   useEffect(() => {
     const html = document.documentElement;
     // Usually already set before paint (app/layout.tsx): only a real change is written.
@@ -73,7 +76,7 @@ export function MotionProvider({ children }: { children: ReactNode }) {
 
   return (
     <LazyMotion features={loadFeatures} strict>
-      <MotionConfig reducedMotion="user" transition={SPRING.hover}>
+      <MotionConfig reducedMotion={reduced ? "always" : "never"} transition={SPRING.hover}>
         {children}
       </MotionConfig>
     </LazyMotion>

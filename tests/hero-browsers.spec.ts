@@ -3,8 +3,9 @@
  * WebKit). A compact subset of tests/hero.spec.ts plus the six sections, with motion enabled.
  */
 import { test, expect, type Page } from "@playwright/test";
+import { motionOn, motionReduced } from "./motion-pref";
 
-test.use({ contextOptions: { reducedMotion: "no-preference" } });
+test.use({ contextOptions: { reducedMotion: "no-preference" }, storageState: motionOn });
 
 async function scrollTo(page: Page, p: number) {
   return page.evaluate((p) => {
@@ -54,8 +55,8 @@ test("every section renders and nothing overflows; leaving tears the player down
   expect(await page.evaluate(() => "__hero" in window)).toBe(false);
 });
 
-test("reduced motion: static hero, no frames requested", async ({ browser }) => {
-  const context = await browser.newContext({ reducedMotion: "reduce" });
+test("reduced motion: static hero, no frames requested", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ reducedMotion: "reduce", storageState: motionReduced(baseURL) });
   const page = await context.newPage();
   const frames: string[] = [];
   page.on("request", (r) => /\/hero\/v1\/(desktop|mobile)\//.test(r.url()) && frames.push(r.url()));

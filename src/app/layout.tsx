@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { ThemeProvider } from "@/components/site/ThemeProvider";
-import { TIER_QUERY } from "@/lib/motion/config";
+import { MOTION_PREF_KEY, MOTION_PREF_REDUCE, TIER_QUERY } from "@/lib/motion/config";
 import { profile } from "@/lib/site";
 
 // Fonts (Midnight Ocean): local Latin variable subsets, OFL (src/app/fonts/README.md).
@@ -43,11 +43,13 @@ const themeScript = `try{var t=localStorage.getItem("theme");if(t==="light"||t==
 // same initial states inline; if that has not happened within 2.5 s, the class is dropped so
 // everything shows (no content is ever stuck hidden).
 // hero-scrub (Phase 06): the pinned hero layout is applied before first paint under the same rules
-// HeroPlayerLoader uses (motion allowed, no Save-Data, not < 2 GB memory), so it never shifts later.
+// HeroPlayerLoader uses (motion not reduced on this site, no Save-Data, not < 2 GB memory), so it never shifts later.
 // data-motion-tier (lib/motion/config.ts → currentTier, same queries) is set here too: written after
 // hydration, a root attribute that changes an inherited custom property restyles the whole page.
-const tierScript = `var q=${JSON.stringify(TIER_QUERY)};d.setAttribute("data-motion-tier",matchMedia(q.reduced).matches?"reduced":matchMedia(q.desktop).matches?"desktop":matchMedia(q.tablet).matches?"tablet":"mobile");`;
-const motionScript = `try{var d=document.documentElement;${tierScript}if(matchMedia("(prefers-reduced-motion: no-preference)").matches){d.classList.add("js-motion");var n=navigator,c=n.connection;if(!(c&&c.saveData)&&!(n.deviceMemory&&n.deviceMemory<2))d.classList.add("hero-scrub");setTimeout(function(){if(!d.classList.contains("motion-ready"))d.classList.remove("js-motion")},2500)}}catch(e){}`;
+// The site's own "Reduce motion" choice (localStorage, see lib/motion/config.ts → MOTION_PREF_KEY)
+// replaces prefers-reduced-motion everywhere on the public site.
+const tierScript = `var q=${JSON.stringify(TIER_QUERY)},r=false;try{r=localStorage.getItem(${JSON.stringify(MOTION_PREF_KEY)})===${JSON.stringify(MOTION_PREF_REDUCE)}}catch(e){}d.setAttribute("data-motion-tier",r?"reduced":matchMedia(q.desktop).matches?"desktop":matchMedia(q.tablet).matches?"tablet":"mobile");`;
+const motionScript = `try{var d=document.documentElement;${tierScript}if(!r){d.classList.add("js-motion");var n=navigator,c=n.connection;if(!(c&&c.saveData)&&!(n.deviceMemory&&n.deviceMemory<2))d.classList.add("hero-scrub");setTimeout(function(){if(!d.classList.contains("motion-ready"))d.classList.remove("js-motion")},2500)}}catch(e){}`;
 
 const structuredData = [
   {

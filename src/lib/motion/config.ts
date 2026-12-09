@@ -64,9 +64,38 @@ export const TRIGGER = {
 
 export type MotionTier = "desktop" | "tablet" | "mobile" | "reduced";
 
-/** Media queries that define the tiers (evaluated in order). */
+/**
+ * The site's own motion preference. The site does NOT follow the operating system's
+ * prefers-reduced-motion (owner's decision, 2026-12-09: Windows turns it on with "Animation
+ * effects: off", which hid the whole scroll story from visitors who never asked for that).
+ * Visitors who need less motion choose "Reduce motion" in the command palette (⌘K); the choice is
+ * kept in localStorage under this key and read before first paint (app/layout.tsx).
+ */
+export const MOTION_PREF_KEY = "site-motion";
+export const MOTION_PREF_REDUCE = "reduce";
+
+/** True when the visitor chose "Reduce motion" on this site. */
+export function siteReducedMotion() {
+  try {
+    return window.localStorage.getItem(MOTION_PREF_KEY) === MOTION_PREF_REDUCE;
+  } catch {
+    return false; // storage blocked: full motion
+  }
+}
+
+/** Store the choice; the page reloads so every layer (hero track, reveals, loops) starts clean. */
+export function setSiteReducedMotion(reduce: boolean) {
+  try {
+    if (reduce) window.localStorage.setItem(MOTION_PREF_KEY, MOTION_PREF_REDUCE);
+    else window.localStorage.removeItem(MOTION_PREF_KEY);
+  } catch {
+    return;
+  }
+  window.location.reload();
+}
+
+/** Media queries that define the device tiers (evaluated in order, after the site preference). */
 export const TIER_QUERY = {
-  reduced: "(prefers-reduced-motion: reduce)",
   desktop: "(min-width: 1024px) and (hover: hover) and (pointer: fine)",
   tablet: "(min-width: 640px)",
 } as const;
@@ -107,7 +136,7 @@ export const INTENSITY = {
 
 export function currentTier(): MotionTier {
   if (typeof window === "undefined") return "reduced";
-  if (window.matchMedia(TIER_QUERY.reduced).matches) return "reduced";
+  if (siteReducedMotion()) return "reduced";
   if (window.matchMedia(TIER_QUERY.desktop).matches) return "desktop";
   if (window.matchMedia(TIER_QUERY.tablet).matches) return "tablet";
   return "mobile";
