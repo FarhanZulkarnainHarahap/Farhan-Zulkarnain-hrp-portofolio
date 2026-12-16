@@ -90,8 +90,8 @@ export function journeyRail(list: HTMLElement) {
       {
         y: () => rail.offsetHeight,
         ease: EASE.scrub,
-        invalidateOnRefresh: true,
-        scrollTrigger: { trigger: list, start: line, end: "bottom 62%", scrub: 0.4 },
+        // A ScrollTrigger option (re-reads y() on every refresh), not a tween property.
+        scrollTrigger: { trigger: list, start: line, end: "bottom 62%", scrub: 0.4, invalidateOnRefresh: true },
       },
     );
   const setCurrent = () => {
