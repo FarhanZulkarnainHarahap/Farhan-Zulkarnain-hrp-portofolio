@@ -13,6 +13,7 @@ import {
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api-client";
+import { ProjectGallery, saveGallery, type GalleryItem } from "@/components/admin/ProjectGallery";
 
 export default function UploadPortoPage() {
   const router = useRouter();
@@ -26,6 +27,9 @@ export default function UploadPortoPage() {
     [preview],
   );
   const [successOpen, setSuccessOpen] = useState(false);
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
+  const [progress, setProgress] = useState("");
+  const [galleryWarning, setGalleryWarning] = useState("");
 
   const [formData, setFormData] = useState({
     title: "",
@@ -58,17 +62,21 @@ export default function UploadPortoPage() {
     if (!file) return alert("Please choose a project image first!");
 
     setLoading(true);
-    const data = new FormData();
-    data.append("title", formData.title);
-    data.append("description", formData.description);
-    data.append("demoUrl", formData.demoUrl);
-    data.append("repoUrl", formData.repoUrl);
-    data.append("caseType", formData.caseType);
-    data.append("tags", formData.tags);
-    data.append("caseProblem", formData.caseProblem);
-    data.append("caseSolution", formData.caseSolution);
-    data.append("caseResult", formData.caseResult);
-    data.append("features", formData.features);
+    const fields = () => {
+      const data = new FormData();
+      data.append("title", formData.title);
+      data.append("description", formData.description);
+      data.append("demoUrl", formData.demoUrl);
+      data.append("repoUrl", formData.repoUrl);
+      data.append("caseType", formData.caseType);
+      data.append("tags", formData.tags);
+      data.append("caseProblem", formData.caseProblem);
+      data.append("caseSolution", formData.caseSolution);
+      data.append("caseResult", formData.caseResult);
+      data.append("features", formData.features);
+      return data;
+    };
+    const data = fields();
     data.append("image", file);
 
     try {
@@ -81,6 +89,16 @@ export default function UploadPortoPage() {
       const result = await response.json();
 
       if (response.ok && result.success) {
+        // Gallery files are uploaded after the project exists (one per request).
+        if (gallery.length) {
+          const outcome = await saveGallery(result.data.id, gallery, fields, (done, total) =>
+            setProgress(done < total ? `Uploading image ${done + 1} of ${total}...` : "Saving gallery..."),
+          );
+          if (outcome.failed.length || !outcome.project)
+            setGalleryWarning(
+              `Some gallery images were not saved${outcome.failed.length ? `: ${outcome.failed.join(", ")}` : ""}. You can add them from Edit.`,
+            );
+        }
         setSuccessOpen(true);
         router.refresh();
       } else {
@@ -91,6 +109,7 @@ export default function UploadPortoPage() {
       alert("Server connection error.");
     } finally {
       setLoading(false);
+      setProgress("");
     }
   };
 
@@ -113,6 +132,11 @@ export default function UploadPortoPage() {
               Project data has been created successfully and is ready to appear
               on the portfolio page.
             </p>
+            {galleryWarning && (
+              <p role="alert" className="mt-3 text-sm font-bold text-amber-600">
+                {galleryWarning}
+              </p>
+            )}
             <button
               type="button"
               onClick={() => router.push("/admin/portofolio")}
@@ -385,6 +409,8 @@ export default function UploadPortoPage() {
             )}
           </div>
 
+          <ProjectGallery items={gallery} onChange={setGallery} disabled={loading} />
+
           <div className="space-y-3 pt-4">
             <button
               type="submit"
@@ -396,7 +422,7 @@ export default function UploadPortoPage() {
               ) : (
                 <LuCircleCheck size={20} />
               )}
-              {loading ? "Publishing..." : "Publish Project"}
+              {loading ? progress || "Publishing..." : "Publish Project"}
             </button>
             <button
               type="button"

@@ -23,6 +23,14 @@ import {
 } from "react-icons/lu";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api-client";
+import {
+  ProjectGallery,
+  revokePreviews,
+  saveGallery,
+  savedImages,
+  toGalleryItems,
+  type GalleryItem,
+} from "@/components/admin/ProjectGallery";
 
 interface Project {
   id: string;
@@ -37,6 +45,7 @@ interface Project {
   caseResult?: string | null;
   tags?: string[] | string | null;
   features?: string[] | string | null;
+  images?: unknown;
 }
 
 type ProjectForm = {
@@ -103,6 +112,8 @@ export default function PortfolioPage() {
     [editPreview],
   );
   const [updating, setUpdating] = useState(false);
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
+  const [progress, setProgress] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   const fetchPortfolios = useCallback(async () => {
@@ -133,6 +144,7 @@ export default function PortfolioPage() {
     setEditForm(projectToForm(project));
     setEditFile(null);
     setEditPreview(null);
+    setGallery(toGalleryItems(project.images));
   };
 
   const closeEditModal = () => {
@@ -144,6 +156,8 @@ export default function PortfolioPage() {
     setEditForm(emptyForm);
     setEditFile(null);
     setEditPreview(null);
+    revokePreviews(gallery);
+    setGallery([]);
   };
 
   const handleEditChange = (
@@ -174,17 +188,23 @@ export default function PortfolioPage() {
     }
 
     setUpdating(true);
-    const data = new FormData();
-    data.append("title", editForm.title);
-    data.append("description", editForm.description);
-    data.append("demoUrl", editForm.demoUrl);
-    data.append("repoUrl", editForm.repoUrl);
-    data.append("caseType", editForm.caseType);
-    data.append("tags", editForm.tags);
-    data.append("caseProblem", editForm.caseProblem);
-    data.append("caseSolution", editForm.caseSolution);
-    data.append("caseResult", editForm.caseResult);
-    data.append("features", editForm.features);
+    const fields = () => {
+      const data = new FormData();
+      data.append("title", editForm.title);
+      data.append("description", editForm.description);
+      data.append("demoUrl", editForm.demoUrl);
+      data.append("repoUrl", editForm.repoUrl);
+      data.append("caseType", editForm.caseType);
+      data.append("tags", editForm.tags);
+      data.append("caseProblem", editForm.caseProblem);
+      data.append("caseSolution", editForm.caseSolution);
+      data.append("caseResult", editForm.caseResult);
+      data.append("features", editForm.features);
+      return data;
+    };
+    const data = fields();
+    // Existing gallery images in their new order (removals included); new files follow below.
+    data.append("images", JSON.stringify(savedImages(gallery)));
 
     if (editFile) {
       data.append("image", editFile);
@@ -200,15 +220,27 @@ export default function PortfolioPage() {
       const result = await response.json();
 
       if (response.ok && result.success) {
+        let saved = result.data;
+        let message = "Project updated successfully.";
+        if (gallery.some((item) => item.kind === "new")) {
+          const outcome = await saveGallery(editingProject.id, gallery, fields, (done, total) =>
+            setProgress(done < total ? `Uploading image ${done + 1} of ${total}...` : "Saving gallery..."),
+          );
+          if (outcome.project) saved = outcome.project;
+          if (outcome.failed.length || !outcome.project)
+            message = `Project updated, but some gallery images were not saved${outcome.failed.length ? `: ${outcome.failed.join(", ")}` : "."}`;
+        }
         setProjects((current) =>
           current.map((project) =>
-            project.id === editingProject.id ? result.data : project,
+            project.id === editingProject.id ? saved : project,
           ),
         );
         setEditingProject(null);
         setEditFile(null);
         setEditPreview(null);
-        setSuccessMessage("Project updated successfully.");
+        revokePreviews(gallery);
+        setGallery([]);
+        setSuccessMessage(message);
       } else {
         alert("Failed to update project: " + (result.error || "Server error"));
       }
@@ -217,6 +249,7 @@ export default function PortfolioPage() {
       alert("Connection error.");
     } finally {
       setUpdating(false);
+      setProgress("");
     }
   };
 
@@ -516,6 +549,8 @@ export default function PortfolioPage() {
                   </label>
                 </div>
 
+                <ProjectGallery items={gallery} onChange={setGallery} disabled={updating} />
+
                 <button
                   type="submit"
                   disabled={updating}
@@ -526,7 +561,7 @@ export default function PortfolioPage() {
                   ) : (
                     <LuSave size={18} />
                   )}
-                  {updating ? "Updating..." : "Save Changes"}
+                  {updating ? progress || "Updating..." : "Save Changes"}
                 </button>
 
                 <button

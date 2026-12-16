@@ -387,7 +387,7 @@ test("project and document uploads, project edits, and skill CRUD preserve suppo
   await page
     .getByLabel("description", { exact: true })
     .fill("Only sent to a mocked endpoint.");
-  await page.locator('input[type="file"]').setInputFiles({
+  await page.locator('input[type="file"]:not([multiple])').setInputFiles({
     name: "qa-preview.png",
     mimeType: "image/png",
     buffer: Buffer.from(
