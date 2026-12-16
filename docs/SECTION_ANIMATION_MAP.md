@@ -196,7 +196,7 @@ Mobile tier: decrypt and count-up still play (no layout work); split effects bec
 |---|---|
 | /about | page entrance (profile), word-by-word "how I work" heading, habits tilting in, full stack and documents sections with the shared reveals |
 | /projects | page header entrance, category pills with a gliding fill, GSAP Flip between filtered layouts, the same interactive cards and screenshot reveals as the home page |
-| /projects/[slug] | page entrance, framed lead screenshot with 4 % depth, chapter headings by lines, key features tilting in, back and related links with arrow nudges. There is one image per project in the API (`imageUrl`), so there is no gallery to transition. |
+| /projects/[slug] | page entrance (title block and spec sheet), cover screenshot at its own ratio with a frame reveal and 3 % depth, numbered chapters (number slides, title by lines, text rises), a gallery of 1 … n screenshots in varied rows (ratio-justified pairs/trios, wide, offset; rows rise in), workflow steps, features, stack rows, highlights and outcome tiles rising in with a stagger, screenshot hover (zoom hint, slight image scale), a full-screen lightbox (native dialog: fade in, slides fade/scale, ← → keys, swipe, Esc), next-project teaser hover (arrow, screenshot drift). Images come from `imageUrl` + an optional API `images` field + src/content/case-studies.ts. |
 | /journey | page entrance on the intro column, the same rail as the home section |
 | /contact | see Contact |
 

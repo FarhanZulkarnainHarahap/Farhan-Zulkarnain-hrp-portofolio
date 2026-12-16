@@ -2399,3 +2399,159 @@ html.intro-skip .site-intro {
     visibility: hidden;
   }
 }
+
+/* ── Case study (components/case-study) ─────────────────────────────────────────────────────── */
+/* Screenshot frames: hairline brightens, the zoom hint fades in, the image eases in a touch.
+   The hairline is an inset outline drawn over the image, not a border: the frame box is exactly
+   the image box, so images side by side in a ratio-justified row get the same height. */
+.case-figure__frame {
+  outline: 1px solid var(--ui-hairline);
+  outline-offset: -1px;
+  transition: outline-color var(--duration-base) var(--ease-standard);
+}
+.case-figure__frame:hover {
+  outline-color: var(--ui-hairline-strong);
+}
+.case-figure__frame:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+.case-figure__zoom {
+  opacity: 0;
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-hover) var(--ease-enter);
+  transform: translateY(4px);
+}
+.case-figure__frame:is(:hover, :focus-visible) .case-figure__zoom {
+  opacity: 1;
+  transform: none;
+}
+@media (hover: none) {
+  .case-figure__zoom {
+    opacity: 1;
+    transform: none;
+  }
+}
+.case-figure__image img {
+  transition: transform var(--duration-reveal) var(--ease-enter);
+}
+@media (hover: hover) and (pointer: fine) {
+  .case-figure__frame:hover .case-figure__image img {
+    transform: scale(1.015);
+  }
+}
+
+/* Next project teaser: the arrow leaves toward the corner, the screenshot drifts up. */
+.case-next__arrow svg,
+.case-next__media {
+  transition: transform var(--duration-hover) var(--ease-enter);
+}
+.case-next:is(:hover, :focus-visible) .case-next__arrow svg {
+  transform: translate(2px, -2px);
+}
+.case-next:is(:hover, :focus-visible) .case-next__media {
+  transform: translateY(-6px) scale(1.02);
+}
+.case-next:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 3px;
+}
+.case-next:is(:hover, :focus-visible) .related-link__title {
+  background-size: 100% 1px;
+}
+
+/* "Live" status dot: a slow ping. */
+:where(html:not([data-motion-tier="reduced"])) .case-live-dot {
+  animation: case-ping var(--duration-ambient) var(--ease-drift) infinite;
+}
+@keyframes case-ping {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ui-success) 55%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+
+/* Lightbox: a full-screen native dialog. */
+.case-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--ui-ink);
+  /* Solid and a step lighter than the screenshots (mostly the canvas colour), so their edges read. */
+  background: var(--ocean-900);
+  overscroll-behavior: contain;
+}
+.case-lightbox::backdrop {
+  background: var(--ui-scrim);
+}
+html:has(.case-lightbox[open]) {
+  overflow: hidden;
+}
+.case-lightbox__control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--hit-area-min);
+  height: var(--hit-area-min);
+  flex-shrink: 0;
+  border: 1px solid var(--ui-hairline-strong);
+  border-radius: var(--radius-pill);
+  background: var(--ocean-950);
+  color: var(--ui-ink);
+  transition:
+    border-color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+.case-lightbox__control:hover {
+  border-color: var(--ui-ink);
+}
+.case-lightbox__control:focus-visible {
+  outline: 2px solid var(--ui-focus);
+  outline-offset: 2px;
+}
+.case-lightbox__control svg {
+  width: var(--icon-md);
+  height: var(--icon-md);
+}
+.case-lightbox__nav {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+}
+@media (width < 40rem) {
+  /* Phones: arrows at the bottom corners, the image gets the full width (swipe also works). */
+  .case-lightbox__nav {
+    top: auto;
+    bottom: 0.75rem;
+    translate: none;
+  }
+}
+:where(html:not([data-motion-tier="reduced"])) {
+  .case-lightbox[open] {
+    animation: case-lightbox-in var(--duration-slow) var(--ease-enter);
+  }
+  .case-lightbox__image {
+    animation: case-lightbox-image var(--duration-slow) var(--ease-enter);
+  }
+}
+@keyframes case-lightbox-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes case-lightbox-image {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
+}

@@ -18,6 +18,7 @@ import {
   type Project,
 } from "@/services/api";
 import type { Experience, Skill } from "@/types/content";
+import type { ProjectMedia } from "@/lib/case-study/media";
 
 export const CONTENT_REVALIDATE_SECONDS = 300;
 
@@ -83,6 +84,36 @@ async function readExperiences() {
     .filter((item): item is Experience => item !== null);
 }
 
+/**
+ * Optional gallery images per project, for when the backend adds an `images` field to
+ * /api/portofolios (api.ts's Project type has only `imageUrl` and stays unchanged). Accepts
+ * ["https://…"] or [{ url | src, alt?, caption?, width?, height? }]. Today the API sends no
+ * `images`, so this returns empty lists and the case study uses imageUrl + local extras.
+ */
+type ProjectImages = { id: string; images: ProjectMedia[] };
+const num = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) && value > 0 ? value : undefined;
+function parseImage(value: unknown): ProjectMedia | null {
+  if (typeof value === "string") return value.trim() ? { src: value.trim(), alt: "" } : null;
+  if (!isRecord(value)) return null;
+  const src = str(value.url) ?? str(value.src);
+  if (!src?.trim()) return null;
+  return {
+    src: src.trim(),
+    alt: str(value.alt) ?? "",
+    caption: str(value.caption),
+    width: num(value.width),
+    height: num(value.height),
+  };
+}
+async function readProjectImages(): Promise<ProjectImages[]> {
+  return items(await getPublicPayload("/api/portofolios")).flatMap((value) => {
+    if (!isRecord(value) || !str(value.id) || !Array.isArray(value.images)) return [];
+    const images = value.images.map(parseImage).filter((image): image is ProjectMedia => image !== null);
+    return images.length ? [{ id: str(value.id)!, images }] : [];
+  });
+}
+
 const cacheOff = () => process.env.CONTENT_CACHE === "off";
 
 function cached<T>(key: string, read: () => Promise<T[]>) {
@@ -97,6 +128,7 @@ const projects = cached<Project>("projects", getProjects);
 const skills = cached<Skill>("skills", readSkills);
 const experiences = cached<Experience>("experiences", readExperiences);
 const documents = cached<Document>("documents", getDocuments);
+const projectImages = cached<ProjectImages>("project-images", readProjectImages);
 
 const MESSAGE =
   "The content service may be temporarily unavailable. Please try again in a moment.";
@@ -112,6 +144,15 @@ async function settle<T>(read: () => Promise<T[]>): Promise<Loaded<T>> {
 
 /** Cached projects read that throws on failure (case study pages: errors go to error.tsx). */
 export const getCachedProjects = projects;
+
+/** Extra images of one project from the API (never throws: a failure means "no extras"). */
+export async function getCachedProjectImages(id: string): Promise<ProjectMedia[]> {
+  try {
+    return (await projectImages()).find((entry) => entry.id === id)?.images ?? [];
+  } catch {
+    return [];
+  }
+}
 
 /** Per-collection loaders: never throw; a failure becomes { data: [], error }. */
 export const loadProjects = () => settle(projects);

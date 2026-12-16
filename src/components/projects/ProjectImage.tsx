@@ -16,6 +16,8 @@ export function ProjectImage({
   sizes,
   priority = false,
   fallbackLabel = "Image unavailable",
+  ratio,
+  quality,
   className,
 }: {
   src: string | null | undefined;
@@ -24,6 +26,9 @@ export function ProjectImage({
   priority?: boolean;
   /** Text of the calm fallback (e.g. "No preview" for a document that never had one). */
   fallbackLabel?: string;
+  /** Width / height of the image: the frame takes the image's own ratio (nothing is cropped). */
+  ratio?: number;
+  quality?: number;
   className?: string;
 }) {
   const [failed, setFailed] = useState(false);
@@ -31,9 +36,11 @@ export function ProjectImage({
   return (
     <div
       className={cn(
-        "relative aspect-[16/10] overflow-hidden rounded-(--media-radius) bg-(--media-bg)",
+        "relative overflow-hidden rounded-(--media-radius) bg-(--media-bg)",
+        !ratio && "aspect-[16/10]",
         className,
       )}
+      style={ratio ? { aspectRatio: String(ratio) } : undefined}
     >
       {usable ? (
         <Image
@@ -42,6 +49,7 @@ export function ProjectImage({
           fill
           sizes={sizes}
           priority={priority}
+          quality={quality}
           loader={isCloudinaryImage(src!) ? cloudinaryImageLoader : undefined}
           unoptimized={!isCloudinaryImage(src!)}
           onError={() => setFailed(true)}

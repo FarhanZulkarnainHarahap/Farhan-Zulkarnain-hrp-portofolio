@@ -43,8 +43,9 @@ test("worst-case data: one-line case types on cards, a short stack list, honest 
   expect((await badge.boundingBox())!.height).toBeLessThan(40);
 
   await page.goto(`/projects/${LONG_SLUG}`);
-  await expect(page.getByRole("button", { name: "40 more technologies" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Show all 94 features" })).toBeVisible();
+  // Spec sheet: five technologies, then a count; features grouped under the "📦 Module n" headings.
+  await expect(page.getByRole("complementary", { name: "Project details" })).toContainText(/\+\d+/);
+  await expect(page.getByRole("heading", { level: 3, name: "Module 7" })).toBeVisible();
 
   await page.goto("/about");
   await expect(page.getByText("No preview")).toBeVisible();
