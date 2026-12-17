@@ -36,3 +36,30 @@ export function formatRange(
       : "";
   return [start, end].filter(Boolean).join(" – ");
 }
+
+export type DescriptionBlock = { kind: "p"; text: string } | { kind: "list"; items: string[] };
+
+const BULLET = /^\s*(?:[-*•·–]|\d+[.)])\s+/;
+
+/**
+ * An experience description as typed in the dashboard: lines that start with a bullet ("- ", "• ",
+ * "1.") become one list, other lines stay paragraphs with their line breaks.
+ */
+export function descriptionBlocks(text: string | null | undefined): DescriptionBlock[] {
+  const blocks: DescriptionBlock[] = [];
+  for (const line of (text ?? "").replace(/\r\n?/g, "\n").split("\n")) {
+    const last = blocks.at(-1);
+    if (BULLET.test(line)) {
+      const item = line.replace(BULLET, "").trim();
+      if (!item) continue;
+      if (last?.kind === "list") last.items.push(item);
+      else blocks.push({ kind: "list", items: [item] });
+    } else if (line.trim()) {
+      if (last?.kind === "p") last.text += `\n${line.trim()}`;
+      else blocks.push({ kind: "p", text: line.trim() });
+    } else if (last?.kind === "p") {
+      blocks.push({ kind: "p", text: "" });
+    }
+  }
+  return blocks.filter((block) => block.kind === "list" || block.text);
+}

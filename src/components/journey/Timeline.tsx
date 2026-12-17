@@ -12,7 +12,7 @@ import { Container } from "@/components/ui/container";
 import { EmptyState } from "@/components/ui/empty-state";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatRange, sortExperiences } from "@/lib/display/experiences";
+import { descriptionBlocks, formatRange, sortExperiences } from "@/lib/display/experiences";
 import { displayTags } from "@/lib/display/projects";
 import type { Loaded } from "@/lib/server/content";
 import type { Experience } from "@/types/content";
@@ -25,7 +25,7 @@ function TimelineView({ state, aside }: { state: CollectionState<Experience>; as
     <section aria-label="Timeline" className="pb-section">
       <Container size="wide" className="grid gap-12 lg:grid-cols-12 lg:gap-16 [&>*]:min-w-0">
         {aside && (
-          <div className="flex flex-col gap-8 lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:col-span-4 lg:self-start">
+          <div className="max-lg:contents flex flex-col gap-8 lg:sticky lg:top-[calc(var(--nav-height)+2rem)] lg:col-span-4 lg:self-start">
             {aside}
           </div>
         )}
@@ -104,10 +104,21 @@ function TimelineView({ state, aside }: { state: CollectionState<Experience>; as
                           .join(" · ")}
                       </p>
                     </div>
-                    {item.description && (
-                      <p className="max-w-reading text-copy text-body text-pretty whitespace-pre-line [overflow-wrap:anywhere]">
-                        {item.description}
-                      </p>
+                    {descriptionBlocks(item.description).map((block, i) =>
+                      block.kind === "list" ? (
+                        <ul key={i} className="flex max-w-reading flex-col gap-2">
+                          {block.items.map((line, j) => (
+                            <li key={j} className="flex gap-3 text-copy text-body text-pretty [overflow-wrap:anywhere]">
+                              <span aria-hidden="true" className="mt-[0.7em] size-1.5 shrink-0 rounded-pill bg-accent" />
+                              <span className="min-w-0">{line}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      ) : (
+                        <p key={i} className="max-w-reading text-copy text-body text-pretty whitespace-pre-line [overflow-wrap:anywhere]">
+                          {block.text}
+                        </p>
+                      ),
                     )}
                     {stack.length > 0 && (
                       <div className="flex flex-col gap-2">

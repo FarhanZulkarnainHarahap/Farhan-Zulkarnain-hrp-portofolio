@@ -52,7 +52,7 @@ export default async function JourneyPage() {
               </p>
             </Entrance>
             {credentials.length > 0 && (
-              <section aria-labelledby="credentials-title" className="flex flex-col gap-3 rounded-(--card-radius) border border-hairline bg-surface p-(--card-padding)">
+              <section aria-labelledby="credentials-title" className="flex flex-col gap-3 rounded-(--card-radius) border border-hairline bg-surface p-(--card-padding) max-lg:order-last">
                 <h2 id="credentials-title" className="font-meta text-label text-amber uppercase">Education &amp; certificates</h2>
                 <ul className="flex flex-col">
                   {credentials.map((doc) => (
