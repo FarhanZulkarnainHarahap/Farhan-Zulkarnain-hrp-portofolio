@@ -25,7 +25,7 @@ export function ProjectWorkflow({ steps }: { steps: CaseStep[] }) {
           </div>
           <div className="flex min-w-0 flex-col gap-1.5 pt-1 sm:pt-0 sm:pr-6">
             <h3 className="font-heading text-title text-ink">{step.title}</h3>
-            <p className="text-small text-body text-pretty [overflow-wrap:anywhere]">{step.detail}</p>
+            <p className="text-copy text-body text-pretty md:text-small [overflow-wrap:anywhere]">{step.detail}</p>
           </div>
         </li>
       ))}

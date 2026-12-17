@@ -88,7 +88,7 @@ export function ProjectHero({
           </nav>
           {position && (
             <p className="hidden shrink-0 font-meta text-meta text-muted tabular-nums sm:block">
-              Case {pad(position.index)} <span className="text-hairline-strong">/</span> {pad(position.total)}
+              Case {pad(position.index)} <span aria-hidden="true">/</span><span className="sr-only">of</span> {pad(position.total)}
             </p>
           )}
         </div>

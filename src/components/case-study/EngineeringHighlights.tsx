@@ -12,7 +12,7 @@ export function EngineeringHighlights({ items }: { items: CaseHighlight[] }) {
           </span>
           <div className="flex min-w-0 flex-col gap-2">
             <h3 className="font-heading text-title text-ink">{item.title}</h3>
-            <p className="text-small text-body text-pretty [overflow-wrap:anywhere]">{item.detail}</p>
+            <p className="text-copy text-body text-pretty md:text-small [overflow-wrap:anywhere]">{item.detail}</p>
           </div>
         </li>
       ))}
