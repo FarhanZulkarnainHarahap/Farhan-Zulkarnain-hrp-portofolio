@@ -34,6 +34,10 @@ function SkillList({ skills }: { skills: Skill[] }) {
   );
 }
 
+/**
+ * Two columns from md. With an odd number of categories the first one spans both columns, so the
+ * rest pair up and no empty cell is left; with an even number they simply fill the grid.
+ */
 function FullStackView({ state }: { state: CollectionState<Skill> }) {
   const groups = groupSkills(state.data);
   return (
@@ -70,7 +74,7 @@ function FullStackView({ state }: { state: CollectionState<Skill> }) {
             return (
               <div
                 key={group.category}
-                className={`flex flex-col gap-5 rounded-(--card-radius) border border-hairline bg-surface p-(--card-padding) ${index === 0 ? "md:col-span-2" : ""}`}
+                className={`flex flex-col gap-5 rounded-(--card-radius) border border-hairline bg-surface p-(--card-padding) ${index === 0 && groups.length % 2 === 1 ? "md:col-span-2" : ""}`}
               >
                 <h3 className="flex items-baseline gap-3 font-heading text-title text-ink">
                   {group.label}

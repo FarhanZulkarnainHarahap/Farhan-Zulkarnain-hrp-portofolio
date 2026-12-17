@@ -52,7 +52,7 @@ export function AboutIntro({ cvHref, experiences }: { cvHref: string; experience
             ))}
           </dl>
           {dataRole && (
-            <p data-intro="status" className="max-w-reading border-l-2 border-amber pl-4 text-small text-body text-pretty">
+            <p data-intro="status" className="max-w-reading border-l-2 border-amber pl-4 text-copy text-body text-pretty">
               <span className="font-medium text-ink">Secondary expertise: data entry.</span>{" "}
               {dataRole.title} at {dataRole.company}
               {formatRange(dataRole) ? ` (${formatRange(dataRole)})` : ""}. The same care for

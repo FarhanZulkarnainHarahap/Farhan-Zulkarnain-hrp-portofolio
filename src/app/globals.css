@@ -1403,6 +1403,12 @@ html.hero-scrub .hero__stage {
 .about-portrait-frame {
   isolation: isolate;
 }
+/* Phones: the portrait fills the column, so a smaller offset keeps the frame off the screen edge. */
+@media (width < 40rem) {
+  .about-portrait-frame::before {
+    inset: 0.75rem -0.625rem 2.75rem 0.75rem;
+  }
+}
 
 /* /about documents: cards rest slightly askew like papers on the desk; hover/focus straightens
    and lifts them. Transform only; none under reduced motion. */
