@@ -18,24 +18,18 @@ export function useActiveSection(pathname: string): SectionId | null {
       .map((link) => document.getElementById(link.id))
       .filter((el): el is HTMLElement => el !== null);
     if (!sections.length) return;
-    const passed = new Set<string>();
+    // On every crossing, re-measure all sections instead of keeping a set of "passed" ones: a jump
+    // (Home key, Back to top) moves sections from above the line to below it without ever touching
+    // the line, so those sections would get no entry of their own and stay "passed".
     const pick = () => {
+      const line = window.innerHeight * 0.35;
       let id: SectionId = "home";
-      for (const link of primaryLinks) if (passed.has(link.id)) id = link.id;
+      for (const section of sections)
+        if (section.getBoundingClientRect().top <= line) id = section.id as SectionId;
       setCurrent(id);
     };
-    // A band 1px tall at 35% of the viewport: a section "has passed" once its top is above it.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const above = entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0);
-          if (entry.isIntersecting || above) passed.add(entry.target.id);
-          else passed.delete(entry.target.id);
-        }
-        pick();
-      },
-      { rootMargin: "-35% 0px -65% 0px", threshold: 0 },
-    );
+    // A band 1px tall at 35% of the viewport: whenever any section enters or leaves it, re-pick.
+    const observer = new IntersectionObserver(pick, { rootMargin: "-35% 0px -65% 0px", threshold: 0 });
     sections.forEach((section) => observer.observe(section));
     return () => observer.disconnect();
   }, [onHome]);

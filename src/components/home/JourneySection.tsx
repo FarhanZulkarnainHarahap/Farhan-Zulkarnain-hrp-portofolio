@@ -11,7 +11,7 @@ import { Container } from "@/components/ui/container";
 import { ErrorState } from "@/components/ui/error-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { projectCategories } from "@/lib/display/categories";
-import { formatRange } from "@/lib/display/experiences";
+import { descriptionBlocks, formatRange } from "@/lib/display/experiences";
 import { displayTags } from "@/lib/display/projects";
 import { getProjectSlug } from "@/lib/portfolio/projects";
 import type { Loaded } from "@/lib/server/content";
@@ -73,10 +73,21 @@ function TimelineView({ state, projects }: { state: CollectionState<Experience>;
               <p className="font-meta text-meta text-muted">
                 <time dateTime={entry.item.startDate}>{formatRange(entry.item)}</time>
               </p>
-              {entry.item.description && (
-                <p className="max-w-reading whitespace-pre-line text-small text-body text-pretty">
-                  {entry.item.description}
-                </p>
+              {descriptionBlocks(entry.item.description).map((block, i) =>
+                block.kind === "list" ? (
+                  <ul key={i} className="flex max-w-reading flex-col gap-1.5">
+                    {block.items.map((line, j) => (
+                      <li key={j} className="flex gap-2.5 text-copy text-body text-pretty sm:text-small">
+                        <span aria-hidden="true" className="mt-[0.7em] size-1 shrink-0 rounded-pill bg-accent" />
+                        <span className="min-w-0">{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p key={i} className="max-w-reading whitespace-pre-line text-copy text-body text-pretty sm:text-small">
+                    {block.text}
+                  </p>
+                ),
               )}
             </article>
           ) : (

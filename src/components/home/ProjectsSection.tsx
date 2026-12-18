@@ -177,7 +177,7 @@ function Pair({ project, index, tall = false }: { project: Project; index: numbe
               <TitleLink project={project} />
             </h3>
             {project.description && (
-              <p className="line-clamp-2 text-small text-body text-pretty [overflow-wrap:anywhere]">{project.description}</p>
+              <p className="line-clamp-2 text-copy text-body text-pretty [overflow-wrap:anywhere] sm:text-small">{project.description}</p>
             )}
             <Cta project={project} />
             <ProjectLinks project={project} />
