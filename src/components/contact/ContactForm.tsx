@@ -78,6 +78,12 @@ export function ContactForm() {
       }));
   }
 
+  /** On blur, check a field the visitor has typed in (an empty field waits for the submit). */
+  function check(field: Field) {
+    if (!values[field].trim()) return;
+    setErrors((current) => ({ ...current, [field]: validate(values)[field] }));
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting) return; // no double submit
@@ -181,6 +187,7 @@ export function ContactForm() {
                 }
                 value={values[field]}
                 onChange={(event) => set(field, event.target.value)}
+                onBlur={() => check(field)}
                 aria-invalid={Boolean(errors[field])}
                 aria-describedby={
                   errors[field] ? `${fieldId(field)}-error` : undefined
@@ -205,6 +212,7 @@ export function ContactForm() {
             placeholder="e.g. Frontend role at Acme"
             value={values.subject}
             onChange={(event) => set("subject", event.target.value)}
+            onBlur={() => check("subject")}
             aria-invalid={Boolean(errors.subject)}
             aria-describedby={
               errors.subject ? `${fieldId("subject")}-error` : undefined
@@ -228,6 +236,7 @@ export function ContactForm() {
             placeholder="What are you working on, and how can I help?"
             value={values.message}
             onChange={(event) => set("message", event.target.value)}
+            onBlur={() => check("message")}
             aria-invalid={Boolean(errors.message)}
             aria-describedby={
               errors.message ? `${fieldId("message")}-error` : undefined
@@ -261,8 +270,10 @@ export function ContactForm() {
         </MagneticButton>
       </div>
 
-      {/* Success is announced politely; a failed send is assertive. Both regions stay mounted. */}
-      <div role="status" className="min-h-6">
+      {/* Success is announced politely; a failed send is assertive. Both regions stay mounted, in
+          one wrapper so the empty pair takes a single row of space. */}
+      <div className="min-h-6">
+      <div role="status">
         {status === "success" && (
           <p className="flex items-start gap-2 transition-[opacity,translate] duration-(--duration-base) ease-enter starting:translate-y-1 starting:opacity-0 motion-reduce:starting:translate-y-0 text-copy text-success">
             <CircleCheck
@@ -283,6 +294,7 @@ export function ContactForm() {
             {result}
           </p>
         )}
+      </div>
       </div>
     </form>
   );

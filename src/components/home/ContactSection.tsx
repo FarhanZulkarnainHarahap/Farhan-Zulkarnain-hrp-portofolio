@@ -124,14 +124,16 @@ export function ContactSection({
       <section id="contact" aria-labelledby="contact-title" className="pt-section-sm pb-section">
         <Container size="wide">
           <Entrance className="grid gap-12 lg:grid-cols-12 lg:gap-16 [&>*]:min-w-0">
-            <div className="flex flex-col gap-8 lg:col-span-5">
+            {/* Phones: the column dissolves so the form follows the introduction, then the direct
+                links, then the desk illustration; from lg it is the left column as before. */}
+            <div className="flex flex-col gap-8 max-lg:contents lg:col-span-5">
               {intro}
-              <div data-intro="visual">
+              <div data-intro="visual" className="max-lg:order-3">
                 <ContactDesk formSelector="#contact form" />
               </div>
-              {links}
+              <div className="max-lg:order-2">{links}</div>
             </div>
-            <div data-intro="visual" className={formCard}>
+            <div data-intro="visual" className={`${formCard} max-lg:order-1`}>
               <ContactForm />
             </div>
           </Entrance>
