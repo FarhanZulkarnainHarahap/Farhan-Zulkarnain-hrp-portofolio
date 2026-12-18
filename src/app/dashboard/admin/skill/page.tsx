@@ -116,10 +116,10 @@ export default function SkillPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
         <div>
-          <h2 className="text-2xl font-bold text-[var(--text)] tracking-tight flex items-center gap-2">
-            <LuShieldCheck className="text-[var(--secondary)]" />
+          <h1 className="text-2xl font-bold text-[var(--text)] tracking-tight flex items-center gap-2">
+            <LuShieldCheck aria-hidden="true" className="text-[var(--secondary)]" />
             Manage Skills
-          </h2>
+          </h1>
           <p className="text-[var(--muted)] text-sm mt-1">
             Your technical skills list.
           </p>
@@ -127,7 +127,7 @@ export default function SkillPage() {
 
         <Link
           href="/admin/skill/manage"
-          className="bg-[var(--primary)] hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2"
+          className="bg-[var(--primary-strong)] hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2"
         >
           <LuPlus size={18} />
           Add Skill
@@ -135,13 +135,13 @@ export default function SkillPage() {
       </div>
 
       {/* Search Bar */}
-      <div className="bg-[var(--card)] p-4 rounded-lg border border-[var(--border)] mb-8 flex items-center gap-3 shadow-sm focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
+      <div className="bg-[var(--card)] px-4 py-1.5 rounded-lg border border-[var(--border)] mb-8 flex items-center gap-3 shadow-sm focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
         <LuSearch className="text-[var(--muted)] ml-2" />
         <input
           aria-label="Search skills (example: Next.js)..."
           type="text"
           placeholder="Search skills (example: Next.js)..."
-          className="bg-transparent border-none focus:ring-0 text-sm w-full outline-none text-[var(--muted)]"
+          className="min-h-11 bg-transparent border-none focus:ring-0 text-sm w-full outline-none text-[var(--muted)]"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
@@ -174,7 +174,7 @@ export default function SkillPage() {
                   <h3 className="font-bold text-[var(--text)] text-lg">
                     {skill.name}
                   </h3>
-                  <div className="mt-2 px-3 py-1 bg-[var(--section)] text-[var(--secondary)] text-[10px] font-black uppercase tracking-widest rounded-full">
+                  <div className="mt-2 px-3 py-1 bg-[var(--section)] text-[var(--secondary)] text-xs font-black uppercase tracking-widest rounded-full">
                     Published capability
                   </div>
 

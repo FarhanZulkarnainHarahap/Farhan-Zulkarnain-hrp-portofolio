@@ -349,7 +349,7 @@ export default function PortfolioPage() {
           >
             <div className="mb-6 flex items-start justify-between gap-4">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--primary)]">
+                <p className="text-xs font-black uppercase tracking-[0.3em] text-[var(--primary)]">
                   Edit Project
                 </p>
                 <h2 className="mt-2 text-2xl font-black tracking-tight text-[var(--text)]">
@@ -375,7 +375,7 @@ export default function PortfolioPage() {
                 <div className="rounded-lg border border-[var(--border)] bg-[var(--section)] p-6">
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                     <div className="md:col-span-2">
-                      <label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-[var(--muted)]">
+                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
                         Project Title
                       </label>
                       <input
@@ -390,7 +390,7 @@ export default function PortfolioPage() {
                     </div>
 
                     <div className="md:col-span-2">
-                      <label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-[var(--muted)]">
+                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
                         Description
                       </label>
                       <textarea
@@ -405,7 +405,7 @@ export default function PortfolioPage() {
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-[var(--muted)]">
+                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
                         Demo URL
                       </label>
                       <input
@@ -419,7 +419,7 @@ export default function PortfolioPage() {
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-[var(--muted)]">
+                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
                         Repository URL
                       </label>
                       <input
@@ -436,7 +436,7 @@ export default function PortfolioPage() {
 
                 <div className="rounded-lg border border-blue-100 bg-[var(--section)] p-6">
                   <div className="mb-5">
-                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500">
+                    <p className="text-xs font-black uppercase tracking-[0.3em] text-blue-500">
                       Case Study
                     </p>
                     <h3 className="mt-2 text-xl font-black tracking-tight text-[var(--text)]">
@@ -446,7 +446,7 @@ export default function PortfolioPage() {
 
                   <div className="grid grid-cols-1 gap-5">
                     <div>
-                      <label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-[var(--muted)]">
+                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
                         Project Type
                       </label>
                       <input
@@ -461,7 +461,7 @@ export default function PortfolioPage() {
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-[var(--muted)]">
+                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
                         Tags / Tech Stack
                       </label>
                       <textarea
@@ -490,7 +490,7 @@ export default function PortfolioPage() {
                         ["caseResult", "Result", "What was achieved?"],
                       ].map(([name, label, placeholder]) => (
                         <div key={name}>
-                          <label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-[var(--muted)]">
+                          <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
                             {label}
                           </label>
                           <textarea
@@ -506,7 +506,7 @@ export default function PortfolioPage() {
                     </div>
 
                     <div>
-                      <label className="mb-2 block text-[10px] font-black uppercase tracking-widest text-[var(--muted)]">
+                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
                         Features
                       </label>
                       <textarea
@@ -518,7 +518,7 @@ export default function PortfolioPage() {
                         className="w-full rounded-lg border border-blue-100 bg-[var(--card)] p-5 text-sm font-bold text-[var(--text)] outline-none transition-all focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
                         aria-label="features"
                       />
-                      <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">
+                      <p className="mt-2 text-xs font-bold uppercase tracking-widest text-[var(--muted)]">
                         Separate tags and features with comma or new line
                       </p>
                     </div>

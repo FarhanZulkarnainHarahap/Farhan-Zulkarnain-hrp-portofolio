@@ -87,7 +87,7 @@ export default function UploadDocPage() {
     <div className="max-w-xl mx-auto p-4">
       <Link
         href="/admin/document"
-        className="inline-flex items-center gap-2 text-[var(--muted)] hover:text-[var(--secondary)] mb-6 text-sm font-bold uppercase tracking-tighter group"
+        className="inline-flex min-h-11 items-center gap-2 text-[var(--muted)] hover:text-[var(--secondary)] mb-6 text-sm font-bold uppercase tracking-tighter group"
       >
         <LuArrowLeft className="group-hover:-translate-x-1 transition-transform" />{" "}
         Back
@@ -98,9 +98,9 @@ export default function UploadDocPage() {
           <LuFileUp size={40} />
         </div>
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-black text-[var(--text)] mb-2 tracking-tight">
+          <h1 className="text-2xl font-black text-[var(--text)] mb-2 tracking-tight">
             Upload Document
-          </h2>
+          </h1>
           <p className="text-[var(--muted)] text-sm italic">
             Upload your CV, diploma, or certificate in PDF format.
           </p>
@@ -109,7 +109,7 @@ export default function UploadDocPage() {
         <form onSubmit={handleSubmit} className="space-y-5 text-left">
           {/* Document Name */}
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2 ml-1">
+            <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2 ml-1">
               Document Name
             </label>
             <input
@@ -125,7 +125,7 @@ export default function UploadDocPage() {
 
           {/* Select Category */}
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2 ml-1">
+            <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2 ml-1">
               Category
             </label>
             <select
@@ -143,7 +143,7 @@ export default function UploadDocPage() {
 
           {/* Dropzone/File Picker */}
           <div>
-            <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2 ml-1">
+            <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2 ml-1">
               Document File (PDF)
             </label>
             {file ? (
@@ -156,7 +156,7 @@ export default function UploadDocPage() {
                     <p className="text-xs font-bold text-indigo-900 truncate max-w-50">
                       {file.name}
                     </p>
-                    <p className="text-[10px] text-indigo-400 uppercase font-black">
+                    <p className="text-xs text-indigo-400 uppercase font-black">
                       {(file.size / 1024).toFixed(0)} KB
                     </p>
                   </div>

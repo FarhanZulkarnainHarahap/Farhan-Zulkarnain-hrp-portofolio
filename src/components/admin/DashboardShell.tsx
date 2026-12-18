@@ -34,7 +34,7 @@ function Footer() {
       <div className="footer-top">
         <Link href="/" className="footer-name">
           FARHAN<span> ZULKARNAIN HARAHAP</span>
-          <small>Full-Stack Engineer · Software Engineer</small>
+          <small>Full-Stack Developer &amp; Data Entry Specialist</small>
         </Link>
         <div className="footer-links">
           <a href={profile.github} target="_blank" rel="noreferrer">
@@ -47,7 +47,7 @@ function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} FARHAN / KINETIC SYSTEMS</span>
+        <span>© {new Date().getFullYear()} FARHAN ZULKARNAIN HARAHAP</span>
         <span>MEDAN, INDONESIA · {time}</span>
         <button
           onClick={() =>

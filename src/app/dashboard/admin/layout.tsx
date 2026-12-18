@@ -85,7 +85,7 @@ export default function DashboardLayout({
   if (!user)
     return (
       <div className="admin-gate">
-        <p className="eyebrow">KINETIC SYSTEMS / ADMIN</p>
+        <p className="eyebrow">FARHAN ZULKARNAIN / ADMIN</p>
         <h1>{error ? "Connection interrupted." : "Verifying your session…"}</h1>
         {error && (
           <>
@@ -125,7 +125,7 @@ export default function DashboardLayout({
             FZ<span>↗</span>
           </span>
           <span className="brand-name">
-            KINETIC SYSTEMS<span>CONTENT WORKSPACE</span>
+            FARHAN<span>CONTENT WORKSPACE</span>
           </span>
         </Link>
         <p className="eyebrow">MANAGE YOUR PORTFOLIO</p>

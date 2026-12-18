@@ -128,7 +128,7 @@ export default function DocumentsPage() {
         </div>
 
         <Link href="/admin/document/upload">
-          <button className="flex items-center gap-2 rounded-lg bg-[var(--primary)] px-6 py-3 text-sm font-bold text-[var(--text)] shadow-lg shadow-indigo-100 transition-all hover:bg-indigo-700 active:scale-95">
+          <button className="flex items-center gap-2 rounded-lg bg-[var(--primary-strong)] px-6 py-3 text-sm font-bold text-[var(--text)] shadow-lg shadow-indigo-100 transition-all hover:bg-indigo-700 active:scale-95">
             <LuPlus size={20} />
             Upload New File
           </button>
@@ -141,16 +141,16 @@ export default function DocumentsPage() {
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-[var(--border)] bg-[var(--section)]">
-                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--muted)]">
+                <th className="px-8 py-5 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)]">
                   File Info
                 </th>
-                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--muted)]">
+                <th className="px-6 py-5 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)]">
                   Category
                 </th>
-                <th className="px-6 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--muted)]">
+                <th className="px-6 py-5 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)]">
                   Size
                 </th>
-                <th className="px-8 py-5 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--muted)] text-right">
+                <th className="px-8 py-5 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)] text-right">
                   Actions
                 </th>
               </tr>
@@ -172,7 +172,7 @@ export default function DocumentsPage() {
                           <p className="font-bold text-[var(--text)] transition-colors group-hover:text-[var(--secondary)]">
                             {doc.name}
                           </p>
-                          <div className="mt-1 flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">
+                          <div className="mt-1 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--muted)]">
                             <LuCalendar size={12} className="text-slate-300" />
                             <span>
                               {new Date(doc.createdAt).toLocaleDateString(
@@ -191,7 +191,7 @@ export default function DocumentsPage() {
 
                     {/* Column: Category */}
                     <td className="px-6 py-5 text-center md:text-left">
-                      <span className="rounded-full border border-[var(--border)] bg-[var(--section)] px-3 py-1 text-[9px] font-black uppercase tracking-widest text-[var(--muted)]">
+                      <span className="rounded-full border border-[var(--border)] bg-[var(--section)] px-3 py-1 text-[11px] font-black uppercase tracking-widest text-[var(--muted)]">
                         {doc.category}
                       </span>
                     </td>
@@ -247,7 +247,7 @@ export default function DocumentsPage() {
 
         {/* Footer Summary */}
         <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--section)] px-8 py-6">
-          <div className="flex items-center gap-4 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--muted)]">
+          <div className="flex items-center gap-4 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)]">
             <p>Total Items: {docs.length}</p>
             <p className="hidden md:block border-l border-[var(--border)] pl-4 uppercase tracking-tighter italic">
               Status: Secured by Nexxus

@@ -12,6 +12,8 @@
   --card: #151b23;
   --border: #273142;
   --primary: #3b82f6;
+  /* Fill for buttons with white text: #3b82f6 gives 3.7:1 with white, this gives 5.2:1. */
+  --primary-strong: #2563eb;
   --secondary: #22d3ee;
   --accent: #8b5cf6;
   --text: #f8fafc;
@@ -119,7 +121,7 @@ body:has(.dashboard-root) {
 }
 .dashboard-root .eyebrow {
   font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-size: 10px;
+  font-size: 11px;
   letter-spacing: 0.14em;
   line-height: 1.7;
   font-weight: 400;
@@ -144,7 +146,7 @@ body:has(.dashboard-root) {
   top: -100px;
   left: 20px;
   z-index: 1000;
-  background: var(--primary);
+  background: var(--primary-strong);
   padding: 12px;
 }
 .dashboard-root .skip-link:focus {
@@ -184,7 +186,7 @@ body:has(.dashboard-root) {
   top: -5px;
 }
 .dashboard-root .brand-name {
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.17em;
   border-left: 1px solid var(--border);
@@ -194,7 +196,7 @@ body:has(.dashboard-root) {
 .dashboard-root .brand-name > span {
   display: block;
   font:
-    8px/1.7 ui-monospace,
+    11px/1.7 ui-monospace,
     monospace;
   letter-spacing: 0.11em;
   color: var(--muted);
@@ -215,7 +217,7 @@ body:has(.dashboard-root) {
 }
 .dashboard-root .main-nav a > span {
   font:
-    9px ui-monospace,
+    11px ui-monospace,
     monospace;
   color: var(--muted);
   opacity: 0.65;
@@ -253,7 +255,7 @@ body:has(.dashboard-root) {
 }
 .dashboard-root .command-trigger kbd {
   font:
-    10px ui-monospace,
+    11px ui-monospace,
     monospace;
 }
 .dashboard-root .menu-toggle {
@@ -310,7 +312,7 @@ body:has(.dashboard-root) {
   padding: 42px 0;
 }
 .dashboard-root .hero-role {
-  font-size: 9px;
+  font-size: 11px;
   color: var(--secondary);
   letter-spacing: 0.17em;
   margin-bottom: 25px;
@@ -364,8 +366,8 @@ body:has(.dashboard-root) {
   gap: 24px;
   min-height: 48px;
   padding: 13px 20px;
-  background: var(--primary);
-  border: 1px solid var(--primary);
+  background: var(--primary-strong);
+  border: 1px solid var(--primary-strong);
   border-radius: 4px;
   font-size: 12px;
   color: var(--text);
@@ -407,7 +409,7 @@ body:has(.dashboard-root) {
   align-items: center;
   gap: 14px;
   font:
-    9px ui-monospace,
+    11px ui-monospace,
     monospace;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -458,7 +460,7 @@ body:has(.dashboard-root) {
 .dashboard-root .spatial-tag {
   position: absolute;
   font:
-    8px ui-monospace,
+    11px ui-monospace,
     monospace;
   letter-spacing: 0.12em;
   color: var(--muted);
@@ -489,7 +491,7 @@ body:has(.dashboard-root) {
   display: flex;
   justify-content: space-between;
   font:
-    8px ui-monospace,
+    11px ui-monospace,
     monospace;
   letter-spacing: 0.1em;
   color: var(--muted);
@@ -605,7 +607,7 @@ body:has(.dashboard-root) {
   bottom: 20px;
   left: 20px;
   font:
-    8px ui-monospace,
+    11px ui-monospace,
     monospace;
   letter-spacing: 0.12em;
   background: var(--background);
@@ -685,7 +687,7 @@ body:has(.dashboard-root) {
 }
 .dashboard-root .tab-count {
   font:
-    10px ui-monospace,
+    11px ui-monospace,
     monospace;
   color: var(--muted);
   margin-left: auto;
@@ -762,7 +764,7 @@ body:has(.dashboard-root) {
   left: 50%;
 }
 .dashboard-root .graph-caption {
-  font-size: 8px;
+  font-size: 11px;
 }
 .dashboard-root .trajectory-path {
   display: grid;
@@ -794,7 +796,7 @@ body:has(.dashboard-root) {
   width: 34px;
   height: 34px;
   font:
-    10px ui-monospace,
+    11px ui-monospace,
     monospace;
   border: 1px solid var(--primary);
   background: var(--section);
@@ -808,7 +810,7 @@ body:has(.dashboard-root) {
   font-size: 13px;
 }
 .dashboard-root .trajectory-stop .eyebrow {
-  font-size: 9px;
+  font-size: 11px;
 }
 .dashboard-root .trajectory-company {
   color: var(--text);
@@ -822,7 +824,7 @@ body:has(.dashboard-root) {
 }
 .dashboard-root .tags > span {
   font:
-    9px/1.6 ui-monospace,
+    11px/1.6 ui-monospace,
     monospace;
   border: 1px solid var(--border);
   background: var(--section);
@@ -833,7 +835,7 @@ body:has(.dashboard-root) {
 }
 .dashboard-root .trajectory-note {
   margin-top: 35px;
-  font-size: 8px;
+  font-size: 11px;
 }
 .dashboard-root .project-explorer {
   display: grid;
@@ -895,7 +897,7 @@ body:has(.dashboard-root) {
   padding: 0 14px;
   border-bottom: 1px solid var(--border);
   font:
-    8px ui-monospace,
+    11px ui-monospace,
     monospace;
   color: var(--muted);
 }
@@ -933,7 +935,7 @@ body:has(.dashboard-root) {
   margin-top: 25px;
 }
 .dashboard-root .project-summary .eyebrow {
-  font-size: 8px;
+  font-size: 11px;
   max-width: 400px;
 }
 .dashboard-root .project-summary h3 {
@@ -1101,7 +1103,7 @@ body:has(.dashboard-root) {
   justify-content: space-between;
 }
 .dashboard-root .form-submit > .eyebrow {
-  font-size: 8px;
+  font-size: 11px;
 }
 .dashboard-root .form-message {
   font-size: 12px;
@@ -1152,10 +1154,17 @@ body:has(.dashboard-root) {
   justify-content: space-between;
   gap: 20px;
   font:
-    8px ui-monospace,
+    11px ui-monospace,
     monospace;
   letter-spacing: 0.07em;
   color: var(--muted);
+}
+/* Footer links and Back to top: at least 44 px tall to tap. */
+.dashboard-root .footer-links a,
+.dashboard-root .footer-bottom button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 .dashboard-root .footer-bottom button {
   font: inherit;
@@ -1204,7 +1213,7 @@ body:has(.dashboard-root) {
   margin: 12px 0 20px;
 }
 .dashboard-root .document-item .eyebrow {
-  font-size: 8px;
+  font-size: 11px;
 }
 .dashboard-root .project-detail {
   border-top: 0;
@@ -1368,7 +1377,7 @@ body:has(.dashboard-root) {
 }
 .dashboard-root .command-hint {
   font:
-    10px ui-monospace,
+    11px ui-monospace,
     monospace;
   display: flex;
   gap: 20px;
@@ -1385,7 +1394,7 @@ body:has(.dashboard-root) {
   background: var(--secondary);
   color: var(--background);
   font:
-    9px ui-monospace,
+    11px ui-monospace,
     monospace;
   border-radius: 3px;
 }
@@ -1545,7 +1554,7 @@ body:has(.dashboard-root) {
     padding-top: 23px;
   }
   .dashboard-root .hero-topline .eyebrow {
-    font-size: 8px;
+    font-size: 11px;
   }
   .dashboard-root .hero-topline > .eyebrow:last-child {
     display: none;
@@ -1619,10 +1628,10 @@ body:has(.dashboard-root) {
   }
   .dashboard-root .hero-socials {
     gap: 14px;
-    font-size: 8px;
+    font-size: 11px;
   }
   .dashboard-root .scroll-cue {
-    font-size: 8px;
+    font-size: 11px;
     gap: 8px;
   }
   .dashboard-root .section-heading {
@@ -1676,7 +1685,7 @@ body:has(.dashboard-root) {
     border: 1px solid var(--border);
   }
   .dashboard-root .capability-tabs .eyebrow {
-    font-size: 8px;
+    font-size: 11px;
   }
   .dashboard-root .capability-graph {
     padding: 36px 16px;
@@ -1756,7 +1765,7 @@ body:has(.dashboard-root) {
     font-size: 27px;
   }
   .dashboard-root .project-summary .text-link {
-    font-size: 10px;
+    font-size: 11px;
   }
   .dashboard-root .project-summary .eyebrow {
     font-size: 7px;
@@ -1826,12 +1835,12 @@ body:has(.dashboard-root) {
     font-size: 15px;
   }
   .dashboard-root .footer-name > span {
-    font-size: 9px;
+    font-size: 11px;
   }
   .dashboard-root .footer-bottom {
     flex-direction: column;
     gap: 15px;
-    font-size: 8px;
+    font-size: 11px;
     align-items: flex-start;
   }
   .dashboard-root .route-intro {
@@ -1925,7 +1934,7 @@ body:has(.dashboard-root) {
   margin: 0 6px 50px;
 }
 .dashboard-root .admin-sidebar > .eyebrow {
-  font-size: 8px;
+  font-size: 11px;
   margin: 0 10px 20px;
 }
 .dashboard-root .admin-sidebar nav {
@@ -1999,7 +2008,7 @@ body:has(.dashboard-root) {
   display: block;
   color: var(--muted);
   font:
-    8px/1.8 ui-monospace,
+    11px/1.8 ui-monospace,
     monospace;
   letter-spacing: 0.1em;
 }
@@ -2007,6 +2016,11 @@ body:has(.dashboard-root) {
   display: none;
   background: none;
   border: 0;
+  /* 44 px touch target around the 20 px icon, pulled back so the header row keeps its alignment. */
+  min-width: 44px;
+  min-height: 44px;
+  margin: -12px 0 -12px -12px;
+  place-items: center;
 }
 .dashboard-root .admin-content {
   padding: 35px;
@@ -2161,7 +2175,7 @@ body:has(.dashboard-root) {
   }
   .dashboard-root .admin-sidebar .brand-name {
     display: block;
-    font-size: 8px;
+    font-size: 11px;
   }
   .dashboard-root .admin-workspace {
     margin-left: 210px;
@@ -2216,7 +2230,7 @@ body:has(.dashboard-root) {
     z-index: 45;
   }
   .dashboard-root .admin-topbar .eyebrow {
-    font-size: 8px;
+    font-size: 11px;
   }
   .dashboard-root .admin-topbar > div > span {
     font-size: 11px;
@@ -2225,11 +2239,11 @@ body:has(.dashboard-root) {
     margin-right: auto;
   }
   .dashboard-root .admin-user {
-    font-size: 10px;
+    font-size: 11px;
     max-width: 100px;
   }
   .dashboard-root .admin-menu-button {
-    display: block;
+    display: grid;
   }
   .dashboard-root .admin-content {
     padding: 25px 18px;
@@ -2533,7 +2547,7 @@ body:has(.dashboard-root) {
 .dashboard-root .matrix-placeholder { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; gap: 12px; }
 .dashboard-root .matrix-node-label { color: #bfdbe7; background: #0d1117dc; padding: 4px 8px; border: 1px solid #273142; border-radius: 3px; font: 11px ui-monospace, monospace; }
 .dashboard-root .matrix-node-label.is-selected { color: #72eeff; border-color: #22d3ee; }
-.dashboard-root .matrix-core-label { color: #94c8da; font: 8px ui-monospace, monospace; letter-spacing: .08em; }
+.dashboard-root .matrix-core-label { color: #94c8da; font: 11px ui-monospace, monospace; letter-spacing: .08em; }
 .dashboard-root .matrix-skills { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; justify-content: center; }
 .dashboard-root .matrix-skills button, .dashboard-root .matrix-pager button, .dashboard-root .matrix-detail button { font-size: 11px; padding: 8px 12px; border: 1px solid var(--border); background: var(--section); border-radius: 3px; }
 .dashboard-root .matrix-skills button[aria-pressed="true"], .dashboard-root .matrix-skills button:focus-visible { border-color: var(--secondary); color: var(--secondary); }

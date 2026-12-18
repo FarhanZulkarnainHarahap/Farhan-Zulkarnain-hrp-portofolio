@@ -9,10 +9,10 @@ import { useCollection } from "@/hooks/useCollection";
 import type { Document } from "@/services/api";
 import { getDocumentSlug } from "@/lib/portfolio/documents";
 const links = [
-  { href: "/", label: "Index" },
+  { href: "/", label: "Home" },
   { href: "/about", label: "About" },
   { href: "/journey", label: "Journey" },
-  { href: "/projects", label: "Work" },
+  { href: "/projects", label: "Projects" },
   { href: "/contact", label: "Contact" },
 ];
 function Palette({
@@ -30,12 +30,7 @@ function Palette({
   const commands = [
     ...links.map((link) => ({
       ...link,
-      label:
-        link.label === "Index"
-          ? "Home"
-          : link.label === "Work"
-            ? "Projects"
-            : link.label,
+      label: link.label,
     })),
     { label: "GitHub", href: profile.github },
     { label: "LinkedIn", href: profile.linkedin },
@@ -168,7 +163,7 @@ export default function DashboardNavbar() {
             FZ<span>↗</span>
           </span>
           <span className="brand-name">
-            FARHAN<span>KINETIC SYSTEMS</span>
+            FARHAN<span>ZULKARNAIN HARAHAP</span>
           </span>
         </Link>
         <nav

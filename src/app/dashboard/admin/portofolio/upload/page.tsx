@@ -152,7 +152,7 @@ export default function UploadPortoPage() {
       <div className="mb-10 flex items-center justify-between">
         <Link
           href="/admin/portofolio"
-          className="flex items-center gap-2 text-[var(--muted)] hover:text-[var(--primary)] transition-colors text-sm font-bold group"
+          className="flex min-h-11 items-center gap-2 text-[var(--muted)] hover:text-[var(--primary)] transition-colors text-sm font-bold group"
         >
           <LuArrowLeft className="group-hover:-translate-x-1 transition-transform" />
           Back to List
@@ -161,7 +161,7 @@ export default function UploadPortoPage() {
           <h1 className="text-2xl font-black text-[var(--text)] italic uppercase tracking-tighter leading-none">
             New Project
           </h1>
-          <p className="text-[10px] text-[var(--muted)] font-bold uppercase tracking-[0.2em] mt-1">
+          <p className="text-xs text-[var(--muted)] font-bold uppercase tracking-[0.2em] mt-1">
             Portfolio Management
           </p>
         </div>
@@ -175,7 +175,7 @@ export default function UploadPortoPage() {
         <div className="lg:col-span-3 space-y-6">
           <div className="bg-[var(--section)] p-8 rounded-lg border border-[var(--border)] space-y-5">
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2">
+              <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2">
                 Project Title
               </label>
               <input
@@ -191,7 +191,7 @@ export default function UploadPortoPage() {
             </div>
 
             <div>
-              <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2">
+              <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2">
                 Description
               </label>
               <textarea
@@ -208,7 +208,7 @@ export default function UploadPortoPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-[10px]  uppercase tracking-widest font-black text-[var(--muted)] mb-2">
+                <label className="block text-xs  uppercase tracking-widest font-black text-[var(--muted)] mb-2">
                   Demo URL
                 </label>
                 <div className="relative">
@@ -228,7 +228,7 @@ export default function UploadPortoPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2">
+                <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2">
                   Repository URL
                 </label>
                 <div className="relative">
@@ -252,7 +252,7 @@ export default function UploadPortoPage() {
 
           <div className="rounded-lg border border-blue-100 bg-[var(--section)] p-8">
             <div className="mb-6">
-              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-blue-500">
+              <p className="text-xs font-black uppercase tracking-[0.3em] text-blue-500">
                 Case Study Content
               </p>
               <h2 className="mt-2 text-xl font-black uppercase tracking-tight text-[var(--text)]">
@@ -265,7 +265,7 @@ export default function UploadPortoPage() {
 
             <div className="space-y-5">
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2">
+                <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2">
                   Project Type
                 </label>
                 <input
@@ -280,7 +280,7 @@ export default function UploadPortoPage() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2">
+                <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2">
                   Tags / Tech Stack
                 </label>
                 <textarea
@@ -292,14 +292,14 @@ export default function UploadPortoPage() {
                   className="w-full bg-[var(--card)] border border-blue-100 rounded-lg p-5 text-sm outline-none focus:ring-4 focus:ring-blue-500/10 font-bold text-[var(--text)] focus:border-blue-500 transition-all"
                   aria-label="tags"
                 />
-                <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">
+                <p className="mt-2 text-xs font-bold uppercase tracking-widest text-[var(--muted)]">
                   Separate with comma or new line
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4">
                 <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2">
+                  <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2">
                     Problem
                   </label>
                   <textarea
@@ -314,7 +314,7 @@ export default function UploadPortoPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2">
+                  <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2">
                     Solution
                   </label>
                   <textarea
@@ -329,7 +329,7 @@ export default function UploadPortoPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2">
+                  <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2">
                     Result
                   </label>
                   <textarea
@@ -345,7 +345,7 @@ export default function UploadPortoPage() {
               </div>
 
               <div>
-                <label className="block text-[10px] font-black uppercase tracking-widest text-[var(--muted)] mb-2">
+                <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2">
                   Features
                 </label>
                 <textarea
@@ -357,7 +357,7 @@ export default function UploadPortoPage() {
                   className="w-full bg-[var(--card)] border border-blue-100 rounded-lg p-5 text-sm outline-none focus:ring-4 focus:ring-blue-500/10 font-bold text-[var(--text)] focus:border-blue-500 transition-all"
                   aria-label="features"
                 />
-                <p className="mt-2 text-[10px] font-bold uppercase tracking-widest text-[var(--muted)]">
+                <p className="mt-2 text-xs font-bold uppercase tracking-widest text-[var(--muted)]">
                   Separate with comma or new line
                 </p>
               </div>
@@ -396,7 +396,7 @@ export default function UploadPortoPage() {
                 <p className="mt-5 text-sm font-bold text-[var(--muted)] group-hover:text-[var(--text)] transition-colors">
                   Choose Screenshot
                 </p>
-                <span className="text-[10px] text-[var(--muted)] uppercase tracking-widest mt-1">
+                <span className="text-xs text-[var(--muted)] uppercase tracking-widest mt-1">
                   Format: JPG, PNG (16:9)
                 </span>
                 <input

@@ -173,14 +173,14 @@ export function ProjectGallery({
     <section aria-labelledby="gallery-title" className="rounded-lg border border-[var(--border)] bg-[var(--section)] p-5">
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <p id="gallery-title" className="text-[10px] font-black uppercase tracking-[0.3em] text-[var(--primary)]">
+          <p id="gallery-title" className="text-xs font-black uppercase tracking-[0.3em] text-[var(--primary)]">
             Gallery
           </p>
           <p className="mt-1 text-xs font-medium text-[var(--muted)]">
             Extra screenshots shown after the cover on the case study. JPG, PNG or WebP, up to 4 MB each.
           </p>
         </div>
-        <span className="shrink-0 text-[10px] font-black uppercase tracking-widest text-[var(--muted)]">
+        <span className="shrink-0 text-xs font-black uppercase tracking-widest text-[var(--muted)]">
           {items.length} / {MAX_GALLERY_IMAGES}
         </span>
       </div>
@@ -193,7 +193,7 @@ export function ProjectGallery({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.kind === "new" ? item.preview : item.url} alt="" className="h-full w-full object-cover" />
                 {item.kind === "new" && (
-                  <span className="absolute left-1 top-1 rounded bg-emerald-600 px-1.5 py-0.5 text-[9px] font-black uppercase tracking-widest text-white">
+                  <span className="absolute left-1 top-1 rounded bg-emerald-600 px-1.5 py-0.5 text-[11px] font-black uppercase tracking-widest text-white">
                     New
                   </span>
                 )}

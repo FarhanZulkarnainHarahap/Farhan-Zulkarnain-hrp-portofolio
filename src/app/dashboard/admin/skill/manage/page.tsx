@@ -118,7 +118,7 @@ export default function ManageSkillPage() {
               <LuCircleCheck size={42} />
             </div>
 
-            <p className="mt-6 text-[10px] font-black uppercase tracking-[0.35em] text-emerald-500">
+            <p className="mt-6 text-xs font-black uppercase tracking-[0.35em] text-emerald-500">
               Publish Successful
             </p>
             <h2
@@ -141,7 +141,7 @@ export default function ManageSkillPage() {
             <button
               type="button"
               onClick={goToSkillList}
-              className="mt-8 flex w-full items-center justify-center gap-3 rounded-lg bg-[var(--primary)] px-5 py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-xl shadow-indigo-100 transition-all hover:bg-indigo-700 active:scale-[0.98]"
+              className="mt-8 flex w-full items-center justify-center gap-3 rounded-lg bg-[var(--primary-strong)] px-5 py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-xl shadow-indigo-100 transition-all hover:bg-indigo-700 active:scale-[0.98]"
             >
               View Skill List
               <LuArrowRight size={18} />
@@ -154,7 +154,7 @@ export default function ManageSkillPage() {
       <div className="mb-10 flex items-center justify-between">
         <Link
           href="/admin/skill"
-          className="flex items-center gap-2 text-[var(--muted)] hover:text-[var(--secondary)] transition-all font-bold text-xs uppercase tracking-tighter group"
+          className="flex min-h-11 items-center gap-2 text-[var(--muted)] hover:text-[var(--secondary)] transition-all font-bold text-xs uppercase tracking-tighter group"
         >
           <LuArrowLeft className="group-hover:-translate-x-1 transition-transform" />{" "}
           Back
@@ -163,7 +163,7 @@ export default function ManageSkillPage() {
           <h1 className="text-2xl font-black uppercase italic tracking-tighter text-[var(--text)]">
             Add Skill
           </h1>
-          <p className="text-[10px] text-[var(--secondary)] font-bold uppercase tracking-[0.2em] mt-1">
+          <p className="text-xs text-[var(--secondary)] font-bold uppercase tracking-[0.2em] mt-1">
             Auto Icon Detection
           </p>
         </div>
@@ -183,7 +183,7 @@ export default function ManageSkillPage() {
             )}
           </div>
           <div className="mt-5 px-5 py-1.5 bg-[var(--section)] rounded-full border border-indigo-100">
-            <p className="text-[9px] font-black uppercase tracking-[0.3em] text-[var(--secondary)]">
+            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[var(--secondary)]">
               {detectedIcon
                 ? `Detected: ${detectedIcon}`
                 : "Waiting for Input..."}
@@ -194,7 +194,7 @@ export default function ManageSkillPage() {
         <form onSubmit={handleSubmit} className="space-y-10">
           {/* Single Input */}
           <div className="space-y-4">
-            <label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--muted)] ml-2">
+            <label className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)] ml-2">
               <LuType size={14} className="text-[var(--secondary)]" /> Skill
               Name
             </label>
@@ -212,7 +212,7 @@ export default function ManageSkillPage() {
           <div className="space-y-4">
             <label
               htmlFor="skill-category"
-              className="ml-2 flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.2em] text-[var(--muted)]"
+              className="ml-2 flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)]"
             >
               <LuLayers size={14} className="text-[var(--secondary)]" />{" "}
               Category
@@ -252,7 +252,7 @@ export default function ManageSkillPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-[var(--primary)] hover:bg-indigo-700 text-white py-6 rounded-[28px] font-black uppercase tracking-[0.2em] text-sm shadow-xl shadow-indigo-100 transition-all active:scale-[0.97] flex items-center justify-center gap-3 disabled:opacity-50"
+              className="w-full bg-[var(--primary-strong)] hover:bg-indigo-700 text-white py-6 rounded-[28px] font-black uppercase tracking-[0.2em] text-sm shadow-xl shadow-indigo-100 transition-all active:scale-[0.97] flex items-center justify-center gap-3 disabled:opacity-50"
             >
               {loading ? (
                 <LuLoader className="animate-spin" size={20} />
