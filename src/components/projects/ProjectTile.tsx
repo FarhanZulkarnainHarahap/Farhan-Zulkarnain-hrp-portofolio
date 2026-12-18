@@ -108,7 +108,7 @@ export function ProjectTile({ project, variant }: { project: Project; variant: T
             <TitleLink project={project} />
           </h2>
           {project.description && (
-            <p className="line-clamp-2 text-small text-body text-pretty [overflow-wrap:anywhere]">{project.description}</p>
+            <p className="line-clamp-2 text-copy text-body text-pretty [overflow-wrap:anywhere] sm:text-small">{project.description}</p>
           )}
         </div>
         <div className="flex min-w-0 flex-col gap-3 sm:col-span-3 sm:items-end">
@@ -141,7 +141,7 @@ export function ProjectTile({ project, variant }: { project: Project; variant: T
             <TitleLink project={project} className="card-title" />
           </h2>
           {summary && (
-            <p className={cn("text-body text-pretty [overflow-wrap:anywhere]", feature ? "line-clamp-4 text-copy" : "line-clamp-3 text-small")}>
+            <p className={cn("text-body text-pretty [overflow-wrap:anywhere]", feature ? "line-clamp-4 text-copy" : "line-clamp-3 text-copy sm:text-small")}>
               {summary}
             </p>
           )}

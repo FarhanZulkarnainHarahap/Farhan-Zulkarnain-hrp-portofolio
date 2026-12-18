@@ -264,7 +264,8 @@ function ExplorerView({
             />
           </div>
         </div>
-        <div className="md:col-span-1">
+        {/* Phones: no empty row while there is nothing to clear; from md the slot stays reserved. */}
+        <div className={cn("md:col-span-1", !active && "max-md:hidden")}>
           <Button
             variant="ghost"
             className={cn("w-full", !active && "invisible")}

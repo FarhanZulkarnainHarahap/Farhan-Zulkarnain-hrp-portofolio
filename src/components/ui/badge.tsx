@@ -74,7 +74,8 @@ export function ChipList({
             className={cn(
               chipBase,
               "relative cursor-pointer border-(color:--chip-border) bg-transparent text-(color:--chip-text) transition-colors duration-(--duration-fast) ease-standard hover:bg-(--chip-bg)",
-              "after:absolute after:inset-x-0 after:top-1/2 after:h-(--hit-area-min) after:-translate-y-1/2",
+              // Hit area: 44 px tall, and 4 px past each side (into the chip gap) so "+N" is not too narrow to tap.
+              "after:absolute after:-inset-x-1 after:top-1/2 after:h-(--hit-area-min) after:-translate-y-1/2",
             )}
             aria-expanded={expanded}
             aria-controls={listId}
