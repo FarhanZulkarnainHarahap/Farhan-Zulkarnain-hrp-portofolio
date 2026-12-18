@@ -322,7 +322,7 @@ test("admin routes render, project edit modal traps focus, and login/logout work
   await page.getByRole("button", { name: "Edit", exact: true }).first().click();
   const modal = page.getByRole("dialog", { name: "Edit project" });
   await expect(modal).toBeVisible();
-  await modal.getByLabel("title", { exact: true }).fill("QA edit");
+  await modal.getByLabel("Title", { exact: true }).fill("QA edit");
   await page.keyboard.press("Escape");
   await expect(modal).not.toBeVisible();
   expect(state.writes.filter((item) => item.method === "PUT")).toHaveLength(0);
@@ -383,9 +383,9 @@ test("project and document uploads, project edits, and skill CRUD preserve suppo
   await authenticate(context);
   page.on("dialog", (dialog) => dialog.accept());
   await page.goto("/admin/portofolio/upload");
-  await page.getByLabel("title", { exact: true }).fill("QA project fixture");
+  await page.getByLabel("Title", { exact: true }).fill("QA project fixture");
   await page
-    .getByLabel("description", { exact: true })
+    .getByLabel("Description", { exact: true })
     .fill("Only sent to a mocked endpoint.");
   await page.locator('input[type="file"]:not([multiple])').setInputFiles({
     name: "qa-preview.png",
@@ -407,7 +407,7 @@ test("project and document uploads, project edits, and skill CRUD preserve suppo
   await page.getByRole("button", { name: "Edit", exact: true }).first().click();
   await page
     .getByRole("dialog", { name: "Edit project" })
-    .getByLabel("title", { exact: true })
+    .getByLabel("Title", { exact: true })
     .fill("QA update");
   await page.getByRole("button", { name: "Save Changes" }).click();
   await expect(
@@ -429,7 +429,7 @@ test("project and document uploads, project edits, and skill CRUD preserve suppo
     .getByPlaceholder("Example: Next.js, Laravel, Docker...")
     .fill("QA capability");
   await page
-    .getByRole("button", { name: "PUBLISH SKILL", exact: true })
+    .getByRole("button", { name: "Publish skill", exact: true })
     .click();
   await expect(
     page.getByRole("dialog", { name: "Skill created" }),

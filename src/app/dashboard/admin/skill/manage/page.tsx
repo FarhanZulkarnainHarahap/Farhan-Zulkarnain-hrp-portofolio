@@ -12,6 +12,7 @@ import {
   LuCircleCheck,
   LuArrowRight,
   LuX,
+  LuChevronDown,
 } from "react-icons/lu";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -96,174 +97,124 @@ export default function ManageSkillPage() {
     }
   };
 
+  const DetectedIcon = detectedIcon ? allIcons[detectedIcon] : undefined;
+
   return (
-    <div className="max-w-4xl mx-auto p-6 min-h-screen bg-[var(--section)]">
+    <div className="mx-auto max-w-2xl">
       {createdSkill && (
         <Modal
           label="Skill created"
           onClose={() => setCreatedSkill(null)}
           busy={false}
         >
-          <div className="relative w-full max-w-md overflow-hidden rounded-lg border border-emerald-100 bg-[var(--card)] p-8 text-center shadow-2xl shadow-emerald-950/20 md:p-10">
+          <div className="dash-result">
             <button
               type="button"
               onClick={() => setCreatedSkill(null)}
               aria-label="Close modal"
-              className="absolute right-5 top-5 rounded-full p-2 text-slate-300 transition-colors hover:bg-[var(--section)] hover:text-[var(--muted)]"
+              className="icon-button"
             >
-              <LuX size={18} />
+              <LuX size={18} aria-hidden="true" />
             </button>
-
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border border-emerald-100 bg-[var(--section)] text-emerald-500 shadow-inner">
-              <LuCircleCheck size={42} />
+            <div className="dash-result-icon">
+              <LuCircleCheck size={28} aria-hidden="true" />
             </div>
-
-            <p className="mt-6 text-xs font-black uppercase tracking-[0.35em] text-emerald-500">
-              Publish Successful
+            <h2 id="skill-success-title">Skill added</h2>
+            <p>
+              <strong className="text-[var(--text)]">{createdSkill.name}</strong> was added to{" "}
+              <strong className="text-[var(--text)]">{createdSkill.category}</strong>.
             </p>
-            <h2
-              id="skill-success-title"
-              className="mt-3 text-2xl font-black uppercase tracking-tight text-[var(--text)]"
-            >
-              Skill Created Successfully
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
-              <span className="font-bold text-[var(--text)]">
-                {createdSkill.name}
-              </span>{" "}
-              was added to the{" "}
-              <span className="font-bold text-[var(--secondary)]">
-                {createdSkill.category}
-              </span>
-              .
-            </p>
-
-            <button
-              type="button"
-              onClick={goToSkillList}
-              className="mt-8 flex w-full items-center justify-center gap-3 rounded-lg bg-[var(--primary-strong)] px-5 py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-xl shadow-indigo-100 transition-all hover:bg-indigo-700 active:scale-[0.98]"
-            >
+            <button type="button" onClick={goToSkillList} className="button block">
               View Skill List
-              <LuArrowRight size={18} />
+              <LuArrowRight size={18} aria-hidden="true" />
             </button>
           </div>
         </Modal>
       )}
 
-      {/* Navigation */}
-      <div className="mb-10 flex items-center justify-between">
-        <Link
-          href="/admin/skill"
-          className="flex min-h-11 items-center gap-2 text-[var(--muted)] hover:text-[var(--secondary)] transition-all font-bold text-xs uppercase tracking-tighter group"
-        >
-          <LuArrowLeft className="group-hover:-translate-x-1 transition-transform" />{" "}
-          Back
-        </Link>
-        <div className="text-right">
-          <h1 className="text-2xl font-black uppercase italic tracking-tighter text-[var(--text)]">
-            Add Skill
-          </h1>
-          <p className="text-xs text-[var(--secondary)] font-bold uppercase tracking-[0.2em] mt-1">
-            Auto Icon Detection
-          </p>
+      <Link href="/admin/skill" className="dash-back">
+        <LuArrowLeft size={18} aria-hidden="true" />
+        All skills
+      </Link>
+      <div className="admin-page-heading mt-2">
+        <div>
+          <h1>Add skill</h1>
+          <p>Type the technology name; the icon is picked automatically.</p>
         </div>
       </div>
 
-      <div className="bg-[var(--card)] p-8 md:p-12 rounded-[48px] border border-[var(--border)] shadow-2xl shadow-indigo-100/50">
-        {/* Preview Section */}
-        <div className="flex flex-col items-center mb-12">
-          <div className="w-32 h-32 bg-[var(--section)] rounded-[40px] shadow-inner flex items-center justify-center border border-white transition-all duration-500 transform hover:scale-110">
-            {detectedIcon && allIcons[detectedIcon] ? (
-              (() => {
-                const Icon = allIcons[detectedIcon];
-                return <Icon className="text-[var(--secondary)]" size={54} />;
-              })()
+      <form onSubmit={handleSubmit} className="dash-panel dash-stack !gap-6">
+        <div className="flex items-center gap-4 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--background)] p-4">
+          <span className="grid h-14 w-14 shrink-0 place-items-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--section)]">
+            {DetectedIcon ? (
+              <DetectedIcon className="text-[var(--text)]" size={28} aria-hidden="true" />
             ) : (
-              <LuShieldCheck className="text-slate-200" size={54} />
+              <LuShieldCheck className="text-[var(--subtle)]" size={28} aria-hidden="true" />
             )}
-          </div>
-          <div className="mt-5 px-5 py-1.5 bg-[var(--section)] rounded-full border border-indigo-100">
-            <p className="text-[11px] font-black uppercase tracking-[0.3em] text-[var(--secondary)]">
-              {detectedIcon
-                ? `Detected: ${detectedIcon}`
-                : "Waiting for Input..."}
+          </span>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-[var(--text)]">Icon preview</p>
+            <p className="text-sm" aria-live="polite">
+              {detectedIcon ? `Matched: ${detectedIcon}` : "Start typing to find a matching icon."}
             </p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-10">
-          {/* Single Input */}
-          <div className="space-y-4">
-            <label className="flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)] ml-2">
-              <LuType size={14} className="text-[var(--secondary)]" /> Skill
-              Name
-            </label>
+        <div className="dash-field">
+          <label className="dash-label" htmlFor="skill-name">
+            Skill name
+          </label>
+          <div className="dash-input-wrap">
+            <LuType size={18} aria-hidden="true" />
             <input
-              aria-label="Example: Next.js, Laravel, Docker..."
+              id="skill-name"
               type="text"
               value={skillName}
               onChange={(e) => setSkillName(e.target.value)}
               placeholder="Example: Next.js, Laravel, Docker..."
-              className="w-full bg-[var(--section)] border border-[var(--border)] rounded-lg px-8 py-5 outline-none focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 transition-all font-bold text-[var(--text)] text-lg shadow-sm"
+              className="dash-input lg"
+              required
             />
           </div>
+        </div>
 
-          {/* Category */}
-          <div className="space-y-4">
-            <label
-              htmlFor="skill-category"
-              className="ml-2 flex items-center gap-2 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)]"
+        <div className="dash-field">
+          <label className="dash-label" htmlFor="skill-category">
+            Category
+          </label>
+          <div className="dash-input-wrap">
+            <LuLayers size={18} aria-hidden="true" />
+            <select
+              id="skill-category"
+              name="category"
+              value={category}
+              onChange={(event) => setCategory(event.target.value as SkillCategory)}
+              required
+              aria-describedby="skill-category-hint"
+              className="dash-input"
             >
-              <LuLayers size={14} className="text-[var(--secondary)]" />{" "}
-              Category
-            </label>
-            <div className="relative">
-              <select
-                aria-label="category"
-                id="skill-category"
-                name="category"
-                value={category}
-                onChange={(event) =>
-                  setCategory(event.target.value as SkillCategory)
-                }
-                required
-                className="w-full appearance-none rounded-lg border border-[var(--border)] bg-[var(--section)] px-8 py-5 text-base font-bold text-[var(--text)] shadow-sm outline-none transition-all focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
-              >
-                {CATEGORY_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-              <LuLayers
-                aria-hidden="true"
-                className="pointer-events-none absolute right-7 top-1/2 -translate-y-1/2 text-[var(--secondary)]"
-                size={18}
-              />
-            </div>
-            <p className="ml-2 text-xs leading-relaxed text-[var(--muted)]">
-              Database dan UI/UX dari data lama tetap dikenali otomatis
-              berdasarkan nama skill.
-            </p>
+              {CATEGORY_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+            <LuChevronDown size={18} aria-hidden="true" className="trailing" />
           </div>
+          <p className="dash-hint" id="skill-category-hint">
+            Skills saved earlier as Database or UI/UX are still recognised from their name.
+          </p>
+        </div>
 
-          {/* Button */}
-          <div className="pt-4">
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-[var(--primary-strong)] hover:bg-indigo-700 text-white py-6 rounded-[28px] font-black uppercase tracking-[0.2em] text-sm shadow-xl shadow-indigo-100 transition-all active:scale-[0.97] flex items-center justify-center gap-3 disabled:opacity-50"
-            >
-              {loading ? (
-                <LuLoader className="animate-spin" size={20} />
-              ) : (
-                <LuSave size={20} />
-              )}
-              {loading ? "SAVING..." : "PUBLISH SKILL"}
-            </button>
-          </div>
-        </form>
-      </div>
+        <button type="submit" disabled={loading} className="button cta block">
+          {loading ? (
+            <LuLoader className="animate-spin" size={18} aria-hidden="true" />
+          ) : (
+            <LuSave size={18} aria-hidden="true" />
+          )}
+          {loading ? "Saving…" : "Publish skill"}
+        </button>
+      </form>
     </div>
   );
 }

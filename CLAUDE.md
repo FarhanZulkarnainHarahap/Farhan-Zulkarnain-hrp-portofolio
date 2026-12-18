@@ -17,19 +17,22 @@
 - Logika /auth/login, /auth/register (JWT via jose) dan /dashboard (redirect ke /admin/home,
   dijaga proxy.ts untuk role ADMIN) jangan diubah. Tampilan /auth boleh diselaraskan.
 
-## Dashboard (di luar cakupan redesign)
-- Tampilan dashboard tidak diubah dalam redesign ini; komponennya ada di src/components/admin/
-  dan CSS-nya di src/app/dashboard/admin.css.
-- admin.css adalah salinan globals.css lama yang di-scope ke `.dashboard-root` (wrapper di
-  src/app/dashboard/layout.tsx, display: contents). Aturan baru di globals.css tetap bisa "bocor"
-  ke dashboard untuk properti yang tidak didefinisikan admin.css, dan utilitas Tailwind dashboard
-  memakai tema default Tailwind. Jadi: jangan reset namespace tema default Tailwind
-  (mis. `--color-*: initial`), dan setelah mengubah globals.css jalankan
-  `npx playwright test tests/admin-visual.spec.ts` (baseline screenshot dashboard harus tetap identik).
+## Dashboard
+- Didesain ulang ke Midnight Ocean atas permintaan pemilik (2026-12-18). Komponennya ada di
+  src/components/admin/ dan CSS-nya di src/app/dashboard/admin.css.
+- admin.css di-scope ke `.dashboard-root` (wrapper di src/app/dashboard/layout.tsx, display: contents)
+  dan memakai primitif warna/font dari `:root` globals.css (--ocean-*, --mist-*, --blue-*, --amber-*,
+  --stack-*); nama lama (--background, --card, --text, --muted, --primary…) tetap ada sebagai alias.
+  Kosakata halaman: .admin-page-heading, .dash-panel, .dash-label/.dash-input, .button
+  (.secondary/.cta/.danger), .icon-button, .dash-card, .dash-dropzone, .dash-table (lihat kepala admin.css).
+  Aturan baru di globals.css tetap bisa "bocor" ke dashboard, dan utilitas Tailwind dashboard memakai
+  tema default Tailwind. Jadi: jangan reset namespace tema default Tailwind (mis. `--color-*: initial`),
+  dan setelah mengubah globals.css jalankan `npx playwright test tests/admin-visual.spec.ts`
+  (baseline screenshot dashboard hanya berubah dengan sengaja).
 - Modul bersama yang dipindah dari kinetic/ (kode Kinetic sudah dihapus di Fase 11):
   src/hooks/useCollection.ts, src/types/content.ts (Skill, Experience), src/lib/site.ts (profile),
-  src/components/admin/{Modal,Confirmation,CollectionState,DashboardShell,DashboardNavbar,
-  MotionPreference}.tsx. DashboardShell (dipakai /dashboard/user) memakai framer-motion seperti biasa.
+  src/components/admin/{Modal,Confirmation,CollectionState,DashboardShell,ProjectGallery}.tsx.
+  DashboardShell (dipakai /dashboard/user) adalah header + footer sederhana tanpa framer-motion.
   Di rute publik framer-motion (Motion for React) HANYA lewat `<LazyMotion strict>` + komponen `m`
   (MotionProvider; fitur domMax dimuat async), tidak pernah `motion.*` langsung.
 - next.config.ts boleh diubah untuk redirects atas izin eksplisit (Fase 1.5: /about/* → /about#…).

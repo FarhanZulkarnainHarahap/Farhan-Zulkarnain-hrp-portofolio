@@ -8,6 +8,7 @@ import {
   LuRefreshCw,
   LuFileText,
   LuX,
+  LuChevronDown,
 } from "react-icons/lu";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -84,122 +85,105 @@ export default function UploadDocPage() {
   };
 
   return (
-    <div className="max-w-xl mx-auto p-4">
-      <Link
-        href="/admin/document"
-        className="inline-flex min-h-11 items-center gap-2 text-[var(--muted)] hover:text-[var(--secondary)] mb-6 text-sm font-bold uppercase tracking-tighter group"
-      >
-        <LuArrowLeft className="group-hover:-translate-x-1 transition-transform" />{" "}
-        Back
+    <div className="mx-auto max-w-2xl">
+      <Link href="/admin/document" className="dash-back">
+        <LuArrowLeft size={18} aria-hidden="true" />
+        All documents
       </Link>
-
-      <div className="bg-[var(--card)] border-2 border-[var(--border)] rounded-lg p-8 md:p-10 shadow-sm">
-        <div className="w-20 h-20 bg-[var(--section)] text-[var(--secondary)] rounded-lg flex items-center justify-center mx-auto mb-6">
-          <LuFileUp size={40} />
+      <div className="admin-page-heading mt-2">
+        <div>
+          <h1>Upload Document</h1>
+          <p>Add a CV, diploma or certificate as a PDF.</p>
         </div>
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-black text-[var(--text)] mb-2 tracking-tight">
-            Upload Document
-          </h1>
-          <p className="text-[var(--muted)] text-sm italic">
-            Upload your CV, diploma, or certificate in PDF format.
-          </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="dash-panel dash-stack !gap-6">
+        <div className="dash-field">
+          <label className="dash-label" htmlFor="document-name">
+            Document name
+          </label>
+          <input
+            id="document-name"
+            type="text"
+            required
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="Example: CV_Farhan_2026"
+            className="dash-input"
+          />
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5 text-left">
-          {/* Document Name */}
-          <div>
-            <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2 ml-1">
-              Document Name
-            </label>
-            <input
-              aria-label="Document name"
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Example: CV_Farhan_2026"
-              className="w-full bg-[var(--section)] border-none rounded-xl px-5 py-4 text-sm focus:ring-2  focus:ring-indigo-100 outline-none font-medium text-[var(--text)]"
-            />
-          </div>
-
-          {/* Select Category */}
-          <div>
-            <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2 ml-1">
-              Category
-            </label>
+        <div className="dash-field">
+          <label className="dash-label" htmlFor="document-category">
+            Category
+          </label>
+          <div className="dash-input-wrap">
             <select
-              aria-label="Category"
+              id="document-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="w-full bg-[var(--section)] border-none rounded-xl px-5 py-4 text-sm focus:ring-2 focus:ring-indigo-100 outline-none font-medium text-[var(--text)] appearance-none"
+              className="dash-input !pl-[14px]"
             >
               <option value="Resume">CV / Resume</option>
               <option value="Certificate">Certificate</option>
               <option value="Education">Diploma / Education Document</option>
               <option value="Other">Other</option>
             </select>
+            <LuChevronDown size={18} aria-hidden="true" className="trailing" />
           </div>
+        </div>
 
-          {/* Dropzone/File Picker */}
-          <div>
-            <label className="block text-xs font-black uppercase tracking-widest text-[var(--muted)] mb-2 ml-1">
-              Document File (PDF)
-            </label>
-            {file ? (
-              <div className="flex items-center justify-between bg-[var(--section)] border-2 border-indigo-100 rounded-lg p-4 transition-all">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-[var(--card)] rounded-lg flex items-center justify-center text-[var(--secondary)] shadow-sm">
-                    <LuFileText size={20} />
-                  </div>
-                  <div className="overflow-hidden">
-                    <p className="text-xs font-bold text-indigo-900 truncate max-w-50">
-                      {file.name}
-                    </p>
-                    <p className="text-xs text-indigo-400 uppercase font-black">
-                      {(file.size / 1024).toFixed(0)} KB
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Remove selected file"
-                  onClick={() => setFile(null)}
-                  className="p-2 hover:bg-red-50 text-[var(--muted)] hover:text-red-500 rounded-full transition-colors"
-                >
-                  <LuX size={18} />
-                </button>
-              </div>
-            ) : (
-              <label className="block w-full py-10 bg-[var(--section)] border-2 border-dashed border-[var(--border)] rounded-lg cursor-pointer hover:bg-[var(--section)] hover:border-indigo-200 transition-all text-center group">
-                <span className="text-xs font-bold text-[var(--muted)] group-hover:text-[var(--secondary)] uppercase tracking-widest">
-                  Click to choose a PDF file
+        <div className="dash-field">
+          <span className="dash-label" id="document-file-label">
+            File (PDF)
+          </span>
+          {file ? (
+            <div className="dash-file-row">
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[var(--radius-control)] border border-[var(--border)] text-[var(--primary)]">
+                  <LuFileText size={18} aria-hidden="true" />
                 </span>
-                <input
-                  type="file"
-                  className="sr-only"
-                  accept=".pdf"
-                  onChange={handleFileChange}
-                />
-              </label>
-            )}
-          </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-semibold text-[var(--text)]">{file.name}</p>
+                  <p className="font-mono text-[13px]">{(file.size / 1024).toFixed(0)} KB</p>
+                </div>
+              </div>
+              <button
+                type="button"
+                aria-label="Remove selected file"
+                onClick={() => setFile(null)}
+                className="icon-button danger"
+              >
+                <LuX size={18} aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <label className="dash-dropzone">
+              <span className="dash-dropzone-icon">
+                <LuFileUp size={22} aria-hidden="true" />
+              </span>
+              <strong>Choose a PDF file</strong>
+              <span>One file, PDF only</span>
+              <input
+                type="file"
+                className="sr-only"
+                accept=".pdf"
+                aria-labelledby="document-file-label"
+                onChange={handleFileChange}
+              />
+            </label>
+          )}
+        </div>
 
-          {/* Submit Button */}
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-black hover:bg-[var(--primary)] text-white py-4 rounded-lg font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 shadow-lg active:scale-95 disabled:opacity-50"
-          >
-            {loading ? (
-              <LuRefreshCw className="animate-spin" />
-            ) : (
-              <LuShieldCheck size={20} />
-            )}
-            {loading ? "Uploading..." : "Save Document"}
-          </button>
-        </form>
-      </div>
+        <button type="submit" disabled={loading} className="button cta block">
+          {loading ? (
+            <LuRefreshCw className="animate-spin" aria-hidden="true" />
+          ) : (
+            <LuShieldCheck size={18} aria-hidden="true" />
+          )}
+          {loading ? "Uploading…" : "Save Document"}
+        </button>
+      </form>
     </div>
   );
 }

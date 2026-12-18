@@ -13,7 +13,6 @@ import {
   LuCircleCheck,
   LuExternalLink,
   LuImagePlus,
-  LuLayers,
   LuLoader,
   LuPencilLine,
   LuPlus,
@@ -306,34 +305,67 @@ export default function PortfolioPage() {
 
   if (loading) {
     return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <LuLoader className="h-10 w-10 animate-spin text-[var(--primary)]" />
+      <div className="collection-state" role="status">
+        <span className="loading-line" />
+        Loading projects…
       </div>
     );
   }
 
+  const field = (
+    name: keyof ProjectForm,
+    label: string,
+    options: { type?: string; rows?: number; placeholder?: string; required?: boolean; hint?: string } = {},
+  ) => {
+    const id = `edit-${name}`;
+    const shared = {
+      id,
+      name,
+      value: editForm[name],
+      onChange: handleEditChange,
+      placeholder: options.placeholder,
+      required: options.required,
+      className: "dash-input",
+      "aria-describedby": options.hint ? `${id}-hint` : undefined,
+    };
+    return (
+      <div className="dash-field">
+        <label className="dash-label" htmlFor={id}>
+          {label}
+          {!options.required && <span className="optional"> (optional)</span>}
+        </label>
+        {options.rows ? (
+          <textarea rows={options.rows} {...shared} />
+        ) : (
+          <input type={options.type || "text"} {...shared} />
+        )}
+        {options.hint && (
+          <p className="dash-hint" id={`${id}-hint`}>
+            {options.hint}
+          </p>
+        )}
+      </div>
+    );
+  };
+
   return (
-    <div className="p-6 lg:p-8">
+    <div>
       {successMessage && (
         <Modal
           label="Project updated"
           onClose={() => setSuccessMessage("")}
           busy={false}
         >
-          <div className="w-full max-w-md rounded-lg border border-blue-100 bg-[var(--card)] p-8 text-center shadow-2xl shadow-blue-950/20">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-lg bg-[var(--section)] text-blue-600">
-              <LuCircleCheck size={34} />
+          <div className="dash-result">
+            <div className="dash-result-icon">
+              <LuCircleCheck size={28} aria-hidden="true" />
             </div>
-            <h2 className="mt-6 text-2xl font-black tracking-tight text-[var(--text)]">
-              Update Complete
-            </h2>
-            <p className="mt-2 text-sm font-medium leading-relaxed text-[var(--muted)]">
-              {successMessage}
-            </p>
+            <h2>Update Complete</h2>
+            <p>{successMessage}</p>
             <button
               type="button"
               onClick={() => setSuccessMessage("")}
-              className="mt-7 w-full rounded-lg bg-blue-600 py-4 text-xs font-black uppercase tracking-[0.2em] text-white shadow-lg shadow-blue-100 transition-all hover:bg-blue-700 active:scale-95"
+              className="button block"
             >
               Continue
             </button>
@@ -343,341 +375,168 @@ export default function PortfolioPage() {
 
       {editingProject && (
         <Modal label="Edit project" onClose={closeEditModal} busy={updating}>
-          <form
-            onSubmit={handleUpdate}
-            className="my-auto w-full max-w-5xl rounded-lg border border-[var(--border)] bg-[var(--card)] p-5 shadow-2xl shadow-slate-950/20 md:p-8"
-          >
+          <form onSubmit={handleUpdate} className="p-4 md:p-8">
             <div className="mb-6 flex items-start justify-between gap-4">
-              <div>
-                <p className="text-xs font-black uppercase tracking-[0.3em] text-[var(--primary)]">
-                  Edit Project
-                </p>
-                <h2 className="mt-2 text-2xl font-black tracking-tight text-[var(--text)]">
-                  {editingProject.title}
-                </h2>
-                <p className="mt-1 text-sm font-medium text-[var(--muted)]">
-                  Update project information and public case study content.
+              <div className="min-w-0">
+                <p className="eyebrow">Edit project</p>
+                <h2 className="mt-1 text-2xl">{editingProject.title}</h2>
+                <p className="mt-1 text-sm">
+                  Update the project details and the public case study.
                 </p>
               </div>
-
               <button
                 type="button"
                 onClick={closeEditModal}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--section)] text-[var(--muted)] transition-colors hover:bg-red-50 hover:text-red-500"
+                className="icon-button"
                 aria-label="Close edit modal"
               >
-                <LuX size={20} />
+                <LuX size={20} aria-hidden="true" />
               </button>
             </div>
 
-            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1fr_340px]">
-              <div className="space-y-6">
-                <div className="rounded-lg border border-[var(--border)] bg-[var(--section)] p-6">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+              <div className="dash-stack">
+                <section className="dash-panel dash-stack" aria-labelledby="edit-basics">
+                  <h3 id="edit-basics" className="dash-panel-title">Basics</h3>
+                  {field("title", "Title", { required: true })}
+                  {field("description", "Description", { rows: 4, required: true })}
                   <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-                    <div className="md:col-span-2">
-                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
-                        Project Title
-                      </label>
-                      <input
-                        type="text"
-                        name="title"
-                        required
-                        value={editForm.title}
-                        onChange={handleEditChange}
-                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-5 py-4 font-bold text-[var(--text)] outline-none transition-all focus:border-[var(--primary)] focus:ring-4 focus:ring-purple-500/10"
-                        aria-label="title"
-                      />
-                    </div>
-
-                    <div className="md:col-span-2">
-                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
-                        Description
-                      </label>
-                      <textarea
-                        rows={4}
-                        name="description"
-                        required
-                        value={editForm.description}
-                        onChange={handleEditChange}
-                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] p-5 text-sm font-bold text-[var(--text)] outline-none transition-all focus:border-[var(--primary)] focus:ring-4 focus:ring-purple-500/10"
-                        aria-label="description"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
-                        Demo URL
-                      </label>
-                      <input
-                        type="url"
-                        name="demoUrl"
-                        value={editForm.demoUrl}
-                        onChange={handleEditChange}
-                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-5 py-4 text-sm font-bold text-[var(--text)] outline-none transition-all focus:border-[var(--primary)] focus:ring-4 focus:ring-purple-500/10"
-                        aria-label="demoUrl"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
-                        Repository URL
-                      </label>
-                      <input
-                        type="url"
-                        name="repoUrl"
-                        value={editForm.repoUrl}
-                        onChange={handleEditChange}
-                        className="w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-5 py-4 text-sm font-bold text-[var(--text)] outline-none transition-all focus:border-[var(--primary)] focus:ring-4 focus:ring-purple-500/10"
-                        aria-label="repoUrl"
-                      />
-                    </div>
+                    {field("demoUrl", "Live URL", { type: "url", placeholder: "https://" })}
+                    {field("repoUrl", "Repository URL", { type: "url", placeholder: "https://github.com/" })}
                   </div>
-                </div>
+                </section>
 
-                <div className="rounded-lg border border-blue-100 bg-[var(--section)] p-6">
-                  <div className="mb-5">
-                    <p className="text-xs font-black uppercase tracking-[0.3em] text-blue-500">
-                      Case Study
-                    </p>
-                    <h3 className="mt-2 text-xl font-black tracking-tight text-[var(--text)]">
-                      Public Project Story
-                    </h3>
+                <section className="dash-panel dash-stack" aria-labelledby="edit-story">
+                  <div>
+                    <h3 id="edit-story" className="dash-panel-title">Case study</h3>
+                    <p className="dash-hint mt-1">Shown on the public project page.</p>
                   </div>
-
-                  <div className="grid grid-cols-1 gap-5">
-                    <div>
-                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
-                        Project Type
-                      </label>
-                      <input
-                        type="text"
-                        name="caseType"
-                        value={editForm.caseType}
-                        onChange={handleEditChange}
-                        placeholder="E-Commerce Platform, Chat Application..."
-                        className="w-full rounded-lg border border-blue-100 bg-[var(--card)] px-5 py-4 font-bold text-[var(--text)] outline-none transition-all focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                        aria-label="caseType"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
-                        Tags / Tech Stack
-                      </label>
-                      <textarea
-                        rows={3}
-                        name="tags"
-                        value={editForm.tags}
-                        onChange={handleEditChange}
-                        placeholder="Next.js, TypeScript, Tailwind"
-                        className="w-full rounded-lg border border-blue-100 bg-[var(--card)] p-5 text-sm font-bold text-[var(--text)] outline-none transition-all focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                        aria-label="tags"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-                      {[
-                        [
-                          "caseProblem",
-                          "Problem",
-                          "What problem does this project solve?",
-                        ],
-                        [
-                          "caseSolution",
-                          "Solution",
-                          "How did you build the solution?",
-                        ],
-                        ["caseResult", "Result", "What was achieved?"],
-                      ].map(([name, label, placeholder]) => (
-                        <div key={name}>
-                          <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
-                            {label}
-                          </label>
-                          <textarea
-                            rows={5}
-                            name={name}
-                            value={editForm[name as keyof ProjectForm]}
-                            onChange={handleEditChange}
-                            placeholder={placeholder}
-                            className="w-full rounded-lg border border-blue-100 bg-[var(--card)] p-4 text-sm font-bold text-[var(--text)] outline-none transition-all focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                          />
-                        </div>
-                      ))}
-                    </div>
-
-                    <div>
-                      <label className="mb-2 block text-xs font-black uppercase tracking-widest text-[var(--muted)]">
-                        Features
-                      </label>
-                      <textarea
-                        rows={4}
-                        name="features"
-                        value={editForm.features}
-                        onChange={handleEditChange}
-                        placeholder="Product catalog, Checkout flow, Admin dashboard"
-                        className="w-full rounded-lg border border-blue-100 bg-[var(--card)] p-5 text-sm font-bold text-[var(--text)] outline-none transition-all focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10"
-                        aria-label="features"
-                      />
-                      <p className="mt-2 text-xs font-bold uppercase tracking-widest text-[var(--muted)]">
-                        Separate tags and features with comma or new line
-                      </p>
-                    </div>
+                  {field("caseType", "Project type", { placeholder: "E-commerce platform, chat application…" })}
+                  {field("tags", "Tech stack", {
+                    rows: 3,
+                    placeholder: "Next.js, TypeScript, Tailwind",
+                    hint: "Separate with commas or new lines.",
+                  })}
+                  <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+                    {field("caseProblem", "Problem", { rows: 5, placeholder: "What problem does this project solve?" })}
+                    {field("caseSolution", "Solution", { rows: 5, placeholder: "How did you build the solution?" })}
+                    {field("caseResult", "Result", { rows: 5, placeholder: "What was achieved?" })}
                   </div>
-                </div>
+                  {field("features", "Features", {
+                    rows: 4,
+                    placeholder: "Product catalog, Checkout flow, Admin dashboard",
+                    hint: "Separate with commas or new lines.",
+                  })}
+                </section>
               </div>
 
-              <div className="space-y-5">
-                <div className="rounded-lg border-2 border-dashed border-[var(--border)] bg-[var(--card)] p-2">
-                  <div className="relative aspect-video overflow-hidden rounded-[26px] bg-[var(--section)]">
+              <div className="dash-stack lg:sticky lg:top-0 lg:self-start">
+                <section className="dash-panel dash-stack" aria-labelledby="edit-cover">
+                  <h3 id="edit-cover" className="dash-panel-title">Cover image</h3>
+                  <div className="dash-media">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={editPreview || editingProject.imageUrl}
-                      alt={editingProject.title}
-                      className="h-full w-full object-cover"
-                    />
+                    <img src={editPreview || editingProject.imageUrl} alt={editingProject.title} />
                   </div>
-
-                  <label className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-[var(--section)] px-4 py-4 text-xs font-black uppercase tracking-widest text-[var(--muted)] transition-colors hover:bg-[var(--section)] hover:text-[var(--primary)]">
-                    <LuImagePlus size={18} />
-                    Change Image
+                  <label className="button secondary block">
+                    <LuImagePlus size={18} aria-hidden="true" />
+                    Change image
                     <input
                       type="file"
-                      className="hidden"
+                      className="sr-only"
                       accept="image/*"
                       onChange={handleEditFileChange}
                     />
                   </label>
-                </div>
+                </section>
 
                 <ProjectGallery items={gallery} onChange={setGallery} disabled={updating} />
 
-                <button
-                  type="submit"
-                  disabled={updating}
-                  className="flex w-full items-center justify-center gap-3 rounded-lg bg-[var(--background)] py-5 text-xs font-black uppercase tracking-[0.2em] text-white shadow-xl shadow-purple-200 transition-all hover:bg-[var(--background)] active:scale-95 disabled:opacity-50"
-                >
-                  {updating ? (
-                    <LuLoader className="animate-spin" />
-                  ) : (
-                    <LuSave size={18} />
-                  )}
-                  {updating ? progress || "Updating..." : "Save Changes"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={closeEditModal}
-                  className="w-full rounded-lg bg-[var(--section)] py-4 text-[11px] font-bold uppercase tracking-widest text-[var(--muted)] transition-colors hover:text-red-500"
-                >
-                  Cancel
-                </button>
+                <div className="dash-stack !gap-3">
+                  <button type="submit" disabled={updating} className="button cta block">
+                    {updating ? (
+                      <LuLoader className="animate-spin" aria-hidden="true" />
+                    ) : (
+                      <LuSave size={18} aria-hidden="true" />
+                    )}
+                    {updating ? progress || "Updating…" : "Save Changes"}
+                  </button>
+                  <button type="button" onClick={closeEditModal} className="button secondary block">
+                    Cancel
+                  </button>
+                </div>
               </div>
             </div>
           </form>
         </Modal>
       )}
 
-      <div className="mb-12 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      <div className="admin-page-heading">
         <div>
-          <h1 className="flex items-center gap-3 text-3xl font-extrabold tracking-tighter text-[var(--text)]">
-            <LuLayers className="text-[var(--primary)]" />
-            Portfolio Projects
-          </h1>
-          <p className="mt-1 text-sm font-medium text-[var(--muted)]">
-            Showcase your best work to the world.
-          </p>
+          <p className="eyebrow">Content</p>
+          <h1>Projects</h1>
+          <p>The case studies visitors see on your portfolio, newest first.</p>
         </div>
-
-        <Link href="/admin/portofolio/upload">
-          <button className="flex items-center gap-2 rounded-lg bg-green-600 px-6 py-3 text-sm font-bold text-white shadow-lg shadow-green-100 transition-all hover:bg-green-700 active:scale-95">
-            <LuPlus size={20} />
-            Upload New Project
-          </button>
+        <Link href="/admin/portofolio/upload" className="button">
+          <LuPlus size={18} aria-hidden="true" />
+          New project
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-        {projects.length > 0 ? (
-          projects.map((project) => (
-            <div
-              key={project.id}
-              className={`group flex flex-col overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-sm transition-all duration-500 hover:shadow-2xl hover:shadow-slate-200 ${deletingId === project.id ? "opacity-50 grayscale" : ""}`}
-            >
-              <div className="relative h-56 overflow-hidden bg-[var(--section)]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={project.imageUrl}
-                  className="h-full w-full object-cover transition-all duration-700 group-hover:rotate-2 group-hover:scale-110"
-                  alt={project.title}
-                />
-
-                <div className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 transition-opacity group-hover:opacity-100">
-                  <a
-                    aria-label={`Open ${project.title} website`}
-                    href={project.demoUrl || `/projects/${project.id}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="rounded-full bg-[var(--card)] p-3 text-[var(--text)] shadow-xl transition-transform hover:scale-110"
-                  >
-                    <LuExternalLink size={20} />
-                  </a>
-                </div>
-              </div>
-
-              <div className="flex flex-1 flex-col p-6">
-                <div className="mb-4">
-                  <h3 className="text-xl font-bold leading-tight text-[var(--text)] transition-colors group-hover:text-[var(--primary)]">
-                    {project.title}
-                  </h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-[var(--muted)]">
-                    {project.description}
-                  </p>
-                </div>
-
-                <div className="mt-auto flex gap-3 border-t border-slate-50 pt-6">
-                  <button
-                    type="button"
-                    onClick={() => openEditModal(project)}
-                    className="flex flex-2 items-center justify-center gap-2 rounded-lg bg-[var(--section)] py-3 text-xs font-bold uppercase tracking-widest text-[var(--text)] transition-all hover:bg-[var(--background)] hover:text-white"
-                  >
-                    <LuPencilLine size={16} />
-                    Edit
-                  </button>
-
-                  <button
-                    aria-label={`Delete ${project.title}`}
-                    onClick={() => handleDelete(project.id, project.title)}
-                    disabled={deletingId === project.id}
-                    className="flex flex-1 items-center justify-center rounded-lg bg-red-50 text-red-500 shadow-sm shadow-red-100 transition-all hover:bg-red-500 hover:text-white disabled:cursor-not-allowed"
-                  >
-                    {deletingId === project.id ? (
-                      <LuLoader size={18} className="animate-spin" />
-                    ) : (
-                      <LuTrash2 size={18} />
-                    )}
-                  </button>
-                </div>
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+        {projects.map((project) => (
+          <article
+            key={project.id}
+            className="dash-card"
+            data-busy={deletingId === project.id ? "true" : undefined}
+          >
+            <div className="dash-media">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={project.imageUrl} alt="" loading="lazy" />
+            </div>
+            <div className="dash-card-body">
+              <h2>{project.title}</h2>
+              <p className="line-clamp-2">{project.description}</p>
+              <div className="dash-card-actions">
+                <button
+                  type="button"
+                  onClick={() => openEditModal(project)}
+                  className="button secondary flex-1"
+                >
+                  <LuPencilLine size={16} aria-hidden="true" />
+                  Edit
+                </button>
+                <a
+                  aria-label={`Open ${project.title} website`}
+                  href={project.demoUrl || `/projects/${project.id}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="icon-button"
+                >
+                  <LuExternalLink size={18} aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  aria-label={`Delete ${project.title}`}
+                  onClick={() => handleDelete(project.id, project.title)}
+                  disabled={deletingId === project.id}
+                  className="icon-button danger"
+                >
+                  {deletingId === project.id ? (
+                    <LuLoader size={18} className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <LuTrash2 size={18} aria-hidden="true" />
+                  )}
+                </button>
               </div>
             </div>
-          ))
-        ) : (
-          <div className="col-span-full py-20 text-center">
-            <p className="font-bold uppercase tracking-widest text-[var(--muted)]">
-              No projects have been uploaded yet.
-            </p>
-          </div>
-        )}
+          </article>
+        ))}
 
-        <Link
-          href="/admin/portofolio/upload"
-          className="group flex flex-col items-center justify-center rounded-lg border-4 border-dashed border-[var(--border)] p-8 text-slate-300 transition-all hover:border-[var(--primary)] hover:bg-[var(--section)] hover:text-[var(--primary)]"
-        >
-          <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border-4 border-[var(--border)] transition-all group-hover:border-[var(--primary)]">
-            <LuPlus size={32} />
-          </div>
-          <p className="text-lg font-black uppercase tracking-tighter">
-            Add New Case Study
-          </p>
+        <Link href="/admin/portofolio/upload" className="dash-add-tile">
+          <span>
+            <LuPlus size={22} aria-hidden="true" />
+          </span>
+          {projects.length ? "Add another project" : "Add your first project"}
         </Link>
       </div>
     </div>

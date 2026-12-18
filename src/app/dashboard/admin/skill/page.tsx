@@ -3,8 +3,7 @@ import { useConfirm } from "@/components/admin/Confirmation";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { skillIcons } from "@/lib/skill-icons";
-import { LuShieldCheck } from "react-icons/lu";
-import { LuPlus, LuTrash2, LuSearch, LuLoader } from "react-icons/lu";
+import { LuPlus, LuTrash2, LuSearch, LuLoader, LuShieldCheck } from "react-icons/lu";
 import Link from "next/link";
 
 // Import icon libraries
@@ -32,7 +31,7 @@ const DynamicIcon = ({ name }: { name: string }) => {
     return <Icon className="w-full h-full" />;
   }
 
-  return <LuShieldCheck className="w-full h-full opacity-20" />;
+  return <LuShieldCheck className="w-full h-full text-[var(--subtle)]" aria-hidden="true" />;
 };
 export default function SkillPage() {
   const confirm = useConfirm();
@@ -112,106 +111,81 @@ export default function SkillPage() {
     );
 
   return (
-    <div className="p-6 lg:p-8 min-h-screen bg-[var(--section)]">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-10">
+    <div>
+      <div className="admin-page-heading">
         <div>
-          <h1 className="text-2xl font-bold text-[var(--text)] tracking-tight flex items-center gap-2">
-            <LuShieldCheck aria-hidden="true" className="text-[var(--secondary)]" />
-            Manage Skills
-          </h1>
-          <p className="text-[var(--muted)] text-sm mt-1">
-            Your technical skills list.
-          </p>
+          <p className="eyebrow">Content</p>
+          <h1>Manage Skills</h1>
+          <p>The technologies listed in the Stack section of your portfolio.</p>
         </div>
-
-        <Link
-          href="/admin/skill/manage"
-          className="bg-[var(--primary-strong)] hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2"
-        >
-          <LuPlus size={18} />
+        <Link href="/admin/skill/manage" className="button">
+          <LuPlus size={18} aria-hidden="true" />
           Add Skill
         </Link>
       </div>
 
-      {/* Search Bar */}
-      <div className="bg-[var(--card)] px-4 py-1.5 rounded-lg border border-[var(--border)] mb-8 flex items-center gap-3 shadow-sm focus-within:ring-2 focus-within:ring-indigo-100 transition-all">
-        <LuSearch className="text-[var(--muted)] ml-2" />
-        <input
-          aria-label="Search skills (example: Next.js)..."
-          type="text"
-          placeholder="Search skills (example: Next.js)..."
-          className="min-h-11 bg-transparent border-none focus:ring-0 text-sm w-full outline-none text-[var(--muted)]"
-          value={searchQuery}
-          onChange={(e) => setSearchQuery(e.target.value)}
-        />
-      </div>
-
-      {/* Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {loading ? (
-          [...Array(4)].map((_, i) => (
-            <div
-              key={i}
-              className="h-52 bg-[var(--card)] rounded-lg border border-[var(--border)] animate-pulse"
-            />
-          ))
-        ) : (
-          <>
-            {filteredSkills.map((skill) => (
-              <div
-                key={skill.id}
-                className={`group bg-[var(--card)] p-6 rounded-lg border border-[var(--border)] shadow-sm hover:shadow-md hover:border-indigo-300 transition-all duration-300 relative overflow-hidden ${deletingId === skill.id ? "opacity-50 grayscale" : ""}`}
-              >
-                <div className="absolute -right-4 -top-4 w-20 h-20 bg-[var(--section)] rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-
-                <div className="flex flex-col items-center text-center relative z-10">
-                  {/* Container Icon */}
-                  <div className="w-16 h-16 rounded-lg bg-[var(--section)] border border-[var(--border)] p-4 mb-4 group-hover:scale-110 group-hover:text-[var(--secondary)] transition-all duration-300 text-[var(--muted)] flex items-center justify-center">
-                    <DynamicIcon name={skill.iconName || skill.name} />
-                  </div>
-
-                  <h3 className="font-bold text-[var(--text)] text-lg">
-                    {skill.name}
-                  </h3>
-                  <div className="mt-2 px-3 py-1 bg-[var(--section)] text-[var(--secondary)] text-xs font-black uppercase tracking-widest rounded-full">
-                    Published capability
-                  </div>
-
-                  <div className="mt-8 pt-4 border-t border-slate-50 w-full flex justify-center">
-                    <button
-                      aria-label={`Delete ${skill.name}`}
-                      onClick={() => handleDelete(skill.id, skill.name)}
-                      disabled={deletingId === skill.id}
-                      className="flex items-center gap-2 text-[var(--muted)] hover:text-red-500 text-xs font-bold uppercase transition-colors disabled:cursor-not-allowed"
-                    >
-                      {deletingId === skill.id ? (
-                        <LuLoader size={14} className="animate-spin" />
-                      ) : (
-                        <LuTrash2 size={14} />
-                      )}
-                      {deletingId === skill.id ? "Deleting..." : "Delete Skill"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))}
-
-            {/* Add New Button Card */}
-            <Link
-              href="/admin/skill/manage"
-              className="border-2 border-dashed border-[var(--border)] rounded-lg p-6 flex flex-col items-center justify-center text-[var(--muted)] hover:bg-[var(--card)] hover:border-indigo-300 transition-all cursor-pointer group min-h-52.5"
-            >
-              <div className="w-12 h-12 rounded-full border-2 border-[var(--border)] flex items-center justify-center mb-3 group-hover:border-indigo-400 group-hover:text-[var(--secondary)] transition-colors">
-                <LuPlus size={24} />
-              </div>
-              <span className="text-xs font-bold uppercase tracking-widest">
-                New Skill
-              </span>
-            </Link>
-          </>
+      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="dash-search w-full sm:max-w-sm">
+          <LuSearch size={18} aria-hidden="true" />
+          <input
+            aria-label="Search skills"
+            type="search"
+            placeholder="Search skills, e.g. Next.js"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+        </div>
+        {!loading && (
+          <p className="text-sm" role="status">
+            {filteredSkills.length} of {skills.length} skills
+          </p>
         )}
       </div>
+
+      <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" aria-busy={loading}>
+        {loading
+          ? [...Array(8)].map((_, i) => (
+              <li key={i} className="h-[70px] animate-pulse rounded-[var(--radius-card)] border border-[var(--border)] bg-[var(--section)]" />
+            ))
+          : filteredSkills.map((skill) => (
+              <li
+                key={skill.id}
+                className="dash-row-tile"
+                data-busy={deletingId === skill.id ? "true" : undefined}
+              >
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--background)] p-2.5 text-[var(--text)]">
+                  <DynamicIcon name={skill.iconName || skill.name} />
+                </span>
+                <span className="min-w-0 flex-1 truncate font-semibold">{skill.name}</span>
+                <button
+                  type="button"
+                  aria-label={`Delete ${skill.name}`}
+                  onClick={() => handleDelete(skill.id, skill.name)}
+                  disabled={deletingId === skill.id}
+                  className="icon-button danger"
+                >
+                  {deletingId === skill.id ? (
+                    <LuLoader size={18} className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <LuTrash2 size={18} aria-hidden="true" />
+                  )}
+                </button>
+              </li>
+            ))}
+        {!loading && (
+          <li className="contents">
+            <Link href="/admin/skill/manage" className="dash-add-tile inline">
+              <span>
+                <LuPlus size={18} aria-hidden="true" />
+              </span>
+              New skill
+            </Link>
+          </li>
+        )}
+      </ul>
+      {!loading && searchQuery && filteredSkills.length === 0 && (
+        <p className="collection-state mt-3">No skills match “{searchQuery}”.</p>
+      )}
     </div>
   );
 }

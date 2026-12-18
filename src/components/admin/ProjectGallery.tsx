@@ -164,41 +164,66 @@ export function ProjectGallery({
     onChange(items.filter((entry) => entry.key !== key));
   };
 
-  const input =
-    "w-full rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 py-2 text-xs font-bold text-[var(--text)] outline-none transition-all focus:border-[var(--primary)] focus:ring-4 focus:ring-purple-500/10";
-  const iconButton =
-    "flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--card)] text-[var(--muted)] transition-colors hover:text-[var(--primary)] disabled:opacity-30";
+  const full = disabled || room <= 0;
 
   return (
-    <section aria-labelledby="gallery-title" className="rounded-lg border border-[var(--border)] bg-[var(--section)] p-5">
+    <section aria-labelledby="gallery-title" className="dash-panel">
       <div className="mb-4 flex items-start justify-between gap-4">
         <div>
-          <p id="gallery-title" className="text-xs font-black uppercase tracking-[0.3em] text-[var(--primary)]">
+          <h3 id="gallery-title" className="dash-panel-title">
             Gallery
-          </p>
-          <p className="mt-1 text-xs font-medium text-[var(--muted)]">
+          </h3>
+          <p className="dash-hint mt-1">
             Extra screenshots shown after the cover on the case study. JPG, PNG or WebP, up to 4 MB each.
           </p>
         </div>
-        <span className="shrink-0 text-xs font-black uppercase tracking-widest text-[var(--muted)]">
+        <span className="dash-chip mono">
           {items.length} / {MAX_GALLERY_IMAGES}
         </span>
       </div>
 
       {items.length > 0 && (
-        <ol className="mb-4 space-y-3">
+        <ol className="mb-4 grid gap-3">
           {items.map((item, index) => (
-            <li key={item.key} className="grid grid-cols-[6rem_1fr] gap-3 rounded-lg border border-[var(--border)] bg-[var(--card)] p-3">
-              <div className="relative h-16 w-24 overflow-hidden overflow-hidden rounded-md bg-[var(--section)]">
+            <li
+              key={item.key}
+              className="grid grid-cols-[6rem_1fr] gap-3 rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--background)] p-3"
+            >
+              <div className="relative h-[3.375rem] w-24 overflow-hidden rounded-md bg-[var(--section)]">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.kind === "new" ? item.preview : item.url} alt="" className="h-full w-full object-cover" />
-                {item.kind === "new" && (
-                  <span className="absolute left-1 top-1 rounded bg-emerald-600 px-1.5 py-0.5 text-[11px] font-black uppercase tracking-widest text-white">
-                    New
-                  </span>
-                )}
+                {item.kind === "new" && <span className="dash-thumb-badge">New</span>}
               </div>
-              <div className="col-span-2 min-w-0 space-y-2">
+              <div className="col-start-2 row-start-1 flex items-start justify-end gap-1">
+                <button
+                  type="button"
+                  className="icon-button small"
+                  disabled={disabled || index === 0}
+                  onClick={() => move(index, -1)}
+                  aria-label={`Move image ${index + 1} up`}
+                >
+                  <LuArrowUp size={16} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="icon-button small"
+                  disabled={disabled || index === items.length - 1}
+                  onClick={() => move(index, 1)}
+                  aria-label={`Move image ${index + 1} down`}
+                >
+                  <LuArrowDown size={16} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className="icon-button small danger"
+                  disabled={disabled}
+                  onClick={() => remove(item.key)}
+                  aria-label={`Remove image ${index + 1}`}
+                >
+                  <LuTrash2 size={16} aria-hidden="true" />
+                </button>
+              </div>
+              <div className="col-span-2 grid min-w-0 gap-2">
                 <input
                   type="text"
                   value={item.alt}
@@ -207,7 +232,7 @@ export function ProjectGallery({
                   onChange={(event) => update(item.key, { alt: event.target.value })}
                   placeholder="Alt text: what the screenshot shows"
                   aria-label={`Alt text for image ${index + 1}`}
-                  className={input}
+                  className="dash-input"
                 />
                 <input
                   type="text"
@@ -217,50 +242,25 @@ export function ProjectGallery({
                   onChange={(event) => update(item.key, { caption: event.target.value })}
                   placeholder="Caption (optional)"
                   aria-label={`Caption for image ${index + 1}`}
-                  className={input}
+                  className="dash-input"
                 />
-              </div>
-              <div className="row-start-1 col-start-2 flex items-start justify-end gap-1">
-                <button type="button" className={iconButton} disabled={disabled || index === 0} onClick={() => move(index, -1)} aria-label={`Move image ${index + 1} up`}>
-                  <LuArrowUp size={14} />
-                </button>
-                <button
-                  type="button"
-                  className={iconButton}
-                  disabled={disabled || index === items.length - 1}
-                  onClick={() => move(index, 1)}
-                  aria-label={`Move image ${index + 1} down`}
-                >
-                  <LuArrowDown size={14} />
-                </button>
-                <button
-                  type="button"
-                  className={`${iconButton} hover:!text-red-500`}
-                  disabled={disabled}
-                  onClick={() => remove(item.key)}
-                  aria-label={`Remove image ${index + 1}`}
-                >
-                  <LuTrash2 size={14} />
-                </button>
               </div>
             </li>
           ))}
         </ol>
       )}
 
-      <label
-        className={`flex items-center justify-center gap-2 rounded-lg border-2 border-dashed border-[var(--border)] bg-[var(--card)] px-4 py-4 text-xs font-black uppercase tracking-widest text-[var(--muted)] transition-colors ${
-          disabled || room <= 0 ? "cursor-not-allowed opacity-50" : "cursor-pointer hover:border-[var(--primary)] hover:text-[var(--primary)]"
-        }`}
-      >
-        <LuImagePlus size={18} />
-        {room > 0 ? "Add images" : "Gallery is full"}
+      <label className="dash-dropzone !py-4" aria-disabled={full ? "true" : undefined}>
+        <span className="inline-flex items-center gap-2">
+          <LuImagePlus size={18} aria-hidden="true" />
+          <strong>{room > 0 ? "Add images" : "Gallery is full"}</strong>
+        </span>
         <input
           type="file"
-          className="hidden"
+          className="sr-only"
           accept={ACCEPT.join(",")}
           multiple
-          disabled={disabled || room <= 0}
+          disabled={full}
           onChange={add}
           aria-label="Add gallery images"
         />

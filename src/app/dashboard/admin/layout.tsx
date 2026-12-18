@@ -13,7 +13,9 @@ import {
   Folder,
   FileText,
   Route,
+  ChevronRight,
 } from "lucide-react";
+import { BrandMark } from "@/components/site/BrandMark";
 import { apiFetch } from "@/lib/api-client";
 const navigation = [
   { name: "Overview", href: "/admin/home", icon: LayoutDashboard },
@@ -85,7 +87,8 @@ export default function DashboardLayout({
   if (!user)
     return (
       <div className="admin-gate">
-        <p className="eyebrow">FARHAN ZULKARNAIN / ADMIN</p>
+        <BrandMark id="admin-gate-mark" />
+        <p className="eyebrow">Farhan Zulkarnain · Admin</p>
         <h1>{error ? "Connection interrupted." : "Verifying your session…"}</h1>
         {error && (
           <>
@@ -101,8 +104,8 @@ export default function DashboardLayout({
             </button>
           </>
         )}
-        <Link className="text-link" href="/">
-          ← Return to portfolio
+        <Link className="text-link muted" href="/">
+          Return to portfolio
         </Link>
       </div>
     );
@@ -120,15 +123,14 @@ export default function DashboardLayout({
         />
       )}
       <aside className={`admin-sidebar ${open ? "open" : ""}`}>
-        <Link href="/admin/home" className="brand">
-          <span className="brand-mark">
-            FZ<span>↗</span>
-          </span>
-          <span className="brand-name">
-            FARHAN<span>CONTENT WORKSPACE</span>
+        <Link href="/admin/home" className="admin-brand">
+          <BrandMark id="admin-sidebar-mark" />
+          <span>
+            <strong>Farhan Zulkarnain</strong>
+            <small>Content workspace</small>
           </span>
         </Link>
-        <p className="eyebrow">MANAGE YOUR PORTFOLIO</p>
+        <p className="eyebrow">Manage</p>
         <nav aria-label="Admin navigation">
           {navigation.map(({ name, href, icon: Icon }) => (
             <Link
@@ -137,17 +139,18 @@ export default function DashboardLayout({
               aria-current={current?.href === href ? "page" : undefined}
               onClick={() => setOpen(false)}
             >
-              <Icon size={17} />
+              <Icon size={18} aria-hidden="true" />
               {name}
             </Link>
           ))}
         </nav>
         <div className="admin-sidebar-bottom">
           <Link href="/">
-            View portfolio <ArrowUpRight size={16} />
+            <ArrowUpRight size={18} aria-hidden="true" />
+            View portfolio
           </Link>
           <button onClick={logout} disabled={loggingOut}>
-            <LogOut size={16} />
+            <LogOut size={18} aria-hidden="true" />
             {loggingOut ? "Signing out…" : "Sign out"}
           </button>
         </div>
@@ -162,14 +165,15 @@ export default function DashboardLayout({
           >
             {open ? <X size={20} /> : <Menu size={20} />}
           </button>
-          <div>
-            <p className="eyebrow">WORKSPACE / {current?.name || "ADMIN"}</p>
-            <span>Portfolio control room</span>
-          </div>
+          <p className="admin-crumbs">
+            <span>Workspace</span>
+            <ChevronRight size={14} aria-hidden="true" />
+            <strong>{current?.name || "Admin"}</strong>
+          </p>
           <div className="admin-user">
             <span className="status-dot" />
             <span>
-              {user.name}
+              <span>{user.name}</span>
               <small>{user.role}</small>
             </span>
           </div>

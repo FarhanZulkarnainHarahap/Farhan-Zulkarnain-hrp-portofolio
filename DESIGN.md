@@ -2,7 +2,8 @@
 
 Source of truth for the public site's visual and motion language. Tokens live in
 `src/app/globals.css` (primitives → semantic `--ui-*` / `@theme` → component). The admin dashboard
-is out of scope and keeps `src/app/dashboard/admin.css`.
+uses the same primitives through its own scoped stylesheet, `src/app/dashboard/admin.css` (calmer,
+denser UI: no motion system, amber only on the main save/publish action of a view).
 
 ## 1. Identity
 

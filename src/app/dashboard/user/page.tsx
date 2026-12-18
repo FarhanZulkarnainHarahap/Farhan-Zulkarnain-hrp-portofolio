@@ -8,11 +8,11 @@ export default function UserPage() {
         <h1>Welcome back.</h1>
         <p>Explore Farhan’s projects, capabilities, and latest work.</p>
         <div className="button-row">
-          <Link className="button" href="/projects">
-            Explore projects ↗
+          <Link className="button cta" href="/projects">
+            Explore projects
           </Link>
           <Link className="text-link" href="/contact">
-            Contact Farhan ↗
+            Contact Farhan
           </Link>
         </div>
       </div>

@@ -8,8 +8,6 @@ import {
   LuTrash2,
   LuPlus,
   LuCalendar,
-  LuLoader,
-  LuSignature,
   LuHardDrive,
 } from "react-icons/lu";
 import Link from "next/link";
@@ -107,152 +105,106 @@ export default function DocumentsPage() {
 
   if (loading) {
     return (
-      <div className="flex h-[60vh] items-center justify-center">
-        <LuLoader className="h-10 w-10 animate-spin text-[var(--primary)]" />
+      <div className="collection-state" role="status">
+        <span className="loading-line" />
+        Loading documents…
       </div>
     );
   }
 
   return (
-    <div className="p-6 lg:p-8">
-      {/* Header */}
-      <div className="mb-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+    <div>
+      <div className="admin-page-heading">
         <div>
-          <h1 className="flex items-center gap-3 text-3xl font-black tracking-tighter text-[var(--text)] uppercase italic">
-            <LuSignature className="text-[var(--primary)]" />
-            Documents
-          </h1>
-          <p className="text-sm font-medium text-[var(--muted)] mt-1 uppercase tracking-widest">
-            Cloud storage management system
-          </p>
+          <p className="eyebrow">Content</p>
+          <h1>Documents</h1>
+          <p>CV, certificates and diplomas offered for download on your portfolio.</p>
         </div>
-
-        <Link href="/admin/document/upload">
-          <button className="flex items-center gap-2 rounded-lg bg-[var(--primary-strong)] px-6 py-3 text-sm font-bold text-[var(--text)] shadow-lg shadow-indigo-100 transition-all hover:bg-indigo-700 active:scale-95">
-            <LuPlus size={20} />
-            Upload New File
-          </button>
+        <Link href="/admin/document/upload" className="button">
+          <LuPlus size={18} aria-hidden="true" />
+          Upload document
         </Link>
       </div>
 
-      {/* Modern Table Card */}
-      <div className="overflow-hidden rounded-lg border border-[var(--border)] bg-[var(--card)] shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left">
-            <thead>
-              <tr className="border-b border-[var(--border)] bg-[var(--section)]">
-                <th className="px-8 py-5 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)]">
-                  File Info
-                </th>
-                <th className="px-6 py-5 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)]">
-                  Category
-                </th>
-                <th className="px-6 py-5 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)]">
-                  Size
-                </th>
-                <th className="px-8 py-5 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)] text-right">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-50">
-              {docs.length > 0 ? (
-                docs.map((doc) => (
-                  <tr
-                    key={doc.id}
-                    className="group transition-colors hover:bg-[var(--section)]"
-                  >
-                    {/* Column: Name & Date */}
-                    <td className="px-8 py-5">
-                      <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-red-50 text-red-500 transition-all duration-300 group-hover:bg-red-500 group-hover:text-white group-hover:rotate-6">
-                          <LuFileText size={24} />
-                        </div>
-                        <div>
-                          <p className="font-bold text-[var(--text)] transition-colors group-hover:text-[var(--secondary)]">
-                            {doc.name}
-                          </p>
-                          <div className="mt-1 flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-[var(--muted)]">
-                            <LuCalendar size={12} className="text-slate-300" />
-                            <span>
-                              {new Date(doc.createdAt).toLocaleDateString(
-                                "id-ID",
-                                {
-                                  day: "2-digit",
-                                  month: "short",
-                                  year: "numeric",
-                                },
-                              )}
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </td>
-
-                    {/* Column: Category */}
-                    <td className="px-6 py-5 text-center md:text-left">
-                      <span className="rounded-full border border-[var(--border)] bg-[var(--section)] px-3 py-1 text-[11px] font-black uppercase tracking-widest text-[var(--muted)]">
-                        {doc.category}
+      <div className="dash-table-wrap">
+        <table className="dash-table">
+          <thead>
+            <tr>
+              <th scope="col">Document</th>
+              <th scope="col">Category</th>
+              <th scope="col">Size</th>
+              <th scope="col" className="text-right">
+                <span className="sr-only">Actions</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {docs.length > 0 ? (
+              docs.map((doc) => (
+                <tr key={doc.id}>
+                  <td>
+                    <div className="flex items-center gap-4">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-control)] border border-[var(--border)] bg-[var(--background)] text-[var(--primary)]">
+                        <LuFileText size={20} aria-hidden="true" />
                       </span>
-                    </td>
-
-                    {/* Column: SIZE (Sudah Diformat) */}
-                    <td className="px-6 py-5">
-                      <div className="flex items-center gap-2 text-[var(--muted)]">
-                        <LuHardDrive size={14} className="text-slate-300" />
-                        <span className="text-xs font-bold font-mono">
-                          {formatFileSize(doc.size)}
-                        </span>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[var(--text)]">{doc.name}</p>
+                        <p className="mt-0.5 flex items-center gap-1.5 text-[13px]">
+                          <LuCalendar size={13} aria-hidden="true" />
+                          {new Date(doc.createdAt).toLocaleDateString("en-GB", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric",
+                          })}
+                        </p>
                       </div>
-                    </td>
-
-                    {/* Column: Actions */}
-                    <td className="px-8 py-5 text-right">
-                      <div className="flex items-center justify-end gap-2 opacity-0 transition-opacity group-hover:opacity-100">
-                        <a
-                          href={doc.fileUrl}
-                          target="_blank"
-                          className="rounded-xl border border-[var(--border)] p-2.5 text-[var(--muted)] transition-all hover:bg-[var(--card)] hover:text-[var(--secondary)] hover:shadow-md"
-                          title="Download"
-                        >
-                          <LuDownload size={18} />
-                        </a>
-                        <button
-                          aria-label={`Delete ${doc.name}`}
-                          onClick={() => handleDelete(doc.id)}
-                          className="rounded-xl border border-[var(--border)] p-2.5 text-[var(--muted)] transition-all hover:bg-[var(--card)] hover:text-red-500 hover:shadow-md"
-                          title="Delete"
-                        >
-                          <LuTrash2 size={18} />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td colSpan={4} className="py-24 text-center">
-                    <div className="flex flex-col items-center opacity-20 italic">
-                      <LuFileText size={48} className="mb-2" />
-                      <p className="text-xs font-bold uppercase tracking-widest">
-                        No vault items found
-                      </p>
+                    </div>
+                  </td>
+                  <td>
+                    <span className="dash-chip">{doc.category}</span>
+                  </td>
+                  <td>
+                    <span className="flex items-center gap-2 font-mono text-[13px] text-[var(--muted)]">
+                      <LuHardDrive size={14} aria-hidden="true" />
+                      {formatFileSize(doc.size)}
+                    </span>
+                  </td>
+                  <td>
+                    <div className="flex items-center justify-end gap-2">
+                      <a
+                        href={doc.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="icon-button"
+                        aria-label={`Open ${doc.name}`}
+                      >
+                        <LuDownload size={18} aria-hidden="true" />
+                      </a>
+                      <button
+                        type="button"
+                        aria-label={`Delete ${doc.name}`}
+                        onClick={() => handleDelete(doc.id)}
+                        className="icon-button danger"
+                      >
+                        <LuTrash2 size={18} aria-hidden="true" />
+                      </button>
                     </div>
                   </td>
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Footer Summary */}
-        <div className="flex items-center justify-between border-t border-[var(--border)] bg-[var(--section)] px-8 py-6">
-          <div className="flex items-center gap-4 text-xs font-black uppercase tracking-[0.2em] text-[var(--muted)]">
-            <p>Total Items: {docs.length}</p>
-            <p className="hidden md:block border-l border-[var(--border)] pl-4 uppercase tracking-tighter italic">
-              Status: Secured by Nexxus
-            </p>
-          </div>
+              ))
+            ) : (
+              <tr>
+                <td colSpan={4} className="!py-16 text-center">
+                  <p>No documents uploaded yet.</p>
+                </td>
+              </tr>
+            )}
+          </tbody>
+        </table>
+        <div className="dash-table-foot">
+          <p>
+            {docs.length} {docs.length === 1 ? "document" : "documents"}
+          </p>
         </div>
       </div>
     </div>
